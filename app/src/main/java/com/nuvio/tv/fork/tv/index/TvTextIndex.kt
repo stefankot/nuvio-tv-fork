@@ -50,8 +50,12 @@ object TvTextIndex {
     /** Znormalizowany tytuł → klucze przewodnika kanałów, które go nadają (zbiór niezmienny, podmieniany przy zmianie). */
     private val keysByTitle = ConcurrentHashMap<String, Set<String>>()
 
-    /** Tylko wątek indeksu: poprzedni odczyt przewodnika (listy po kluczu) — do porównania po tożsamości. */
-    private var lastSchedule: Map<String, List<LiveTvProgramme>> = emptyMap()
+    /**
+     * Tylko wątek indeksu: tytuły (po [norm]) każdego kanału z poprzedniego odczytu. 05.12 (JMGO: sterta 511/512 MB, GC co 3 s,
+     * awaria FinalizerWatchdog w czasie przeglądu przewodnika): dawniej cały poprzedni odczyt (listy programów ~0,5 mln emisji),
+     * czyli druga kopia przewodnika w pamięci w czasie wczytywania nowej; teraz zbiory tytułów (wspólne napisy z pamięci [titleNorm]).
+     */
+    private var lastTitles: Map<String, Set<String>> = emptyMap()
 
     @Volatile var version = 0
         private set
@@ -99,23 +103,31 @@ object TvTextIndex {
         var newTitles = 0
         fun titleOf(raw: String): String = titleNorm[raw] ?: norm(raw.trim()).also { titleNorm.put(raw, it); newTitles++ }
         var sameAsSaved = 0
-        val previous = lastSchedule
+        val previous = lastTitles
+        val firstRead = previous.isEmpty()
+        val next = HashMap<String, Set<String>>(schedule.size * 2)
         // Kanały, które zniknęły z przewodnika.
-        for ((key, old) in previous) if (!schedule.containsKey(key)) { remove(key, old.mapTo(HashSet()) { titleOf(it.title) }); TvIndexStore.fingerprints.remove(key); changed++ }
+        for ((key, old) in previous) if (!schedule.containsKey(key)) { remove(key, old); TvIndexStore.fingerprints.remove(key); changed++ }
         for ((key, list) in schedule) {
+            val now = HashSet<String>(list.size * 2)
+            for (p in list) titleOf(p.title).takeIf { it.isNotEmpty() }?.let { now += it }
+            next[key] = now
             val old = previous[key]
-            if (old === list) continue
-            // Po restarcie (brak poprzedniego odczytu w pamięci): lista taka sama jak przy ostatnim zapisie → nic do liczenia.
-            val fp = fingerprint(list)
+            // 05.12: okno przewodnika przesuwa się z czasem, więc listy programów zawsze się różnią — liczy się zbiór tytułów.
+            if (old != null && old == now) continue
+            // Po restarcie (brak poprzedniego odczytu w pamięci): te same tytuły co przy ostatnim zapisie → nic do liczenia.
+            val fp = fingerprint(now)
             if (old == null && TvIndexStore.fingerprints[key] == fp) { sameAsSaved++; continue }
             TvIndexStore.fingerprints.put(key, fp)
             changed++
-            val now = list.mapTo(HashSet()) { titleOf(it.title) }
-            val before = old?.mapTo(HashSet()) { titleOf(it.title) }.orEmpty()
+            val before = old.orEmpty()
             remove(key, before - now)
-            for (t in now) if (t.isNotEmpty() && t !in before) keysByTitle.merge(t, setOf(key)) { a, b -> a + b }?.let { saveTitle(t, it) }
+            for (t in now) if (t !in before) keysByTitle.merge(t, setOf(key)) { a, b -> a + b }?.let { saveTitle(t, it) }
         }
-        lastSchedule = schedule
+        // 05.12: pierwszy odczyt po starcie — spis z dysku miał też kanały spoza odczytu i tytuły, których kanał już nie nadaje
+        // (JMGO: 368 tys. tytułów z 31 tys. przewodników, a lista właściciela ma 905 kanałów) — zostaje dokładnie to, co w odczycie.
+        if (firstRead && keysByTitle.isNotEmpty()) prune(next)
+        lastTitles = next
         version++
         Log.i(TAG, "indeks: ${channels.size} kanałów (+$newNames nazw), ${schedule.size} przewodników ($changed zmienionych, $sameAsSaved jak w zapisie, +$newTitles tytułów), " +
             "tytułów ${keysByTitle.size}, ${(System.nanoTime() - t0) / 1_000_000} ms")
@@ -140,11 +152,33 @@ object TvTextIndex {
         if (keysByTitle.isNotEmpty()) { version++; Log.i(TAG, "indeks: spis ${keysByTitle.size} tytułów wczytany z dysku") }
     }
 
-    /** Skrót listy programów kanału (liczba + tytuły + początki) — porównanie z zapisem po restarcie. */
-    internal fun fingerprint(list: List<LiveTvProgramme>): String {
-        var h = 1125899906842597L
-        for (p in list) { h = 31 * h + p.title.hashCode(); h = 31 * h + p.startEpochMs }
-        return list.size.toString(36) + ":" + java.lang.Long.toString(h, 36)
+    /** Skrót zbioru tytułów kanału (liczba + tytuły, bez kolejności) — porównanie z zapisem po restarcie. 05.12: „t” = nowy sposób. */
+    internal fun fingerprint(titles: Set<String>): String {
+        var h = 0L
+        for (t in titles) h += t.hashCode().toLong() * 1_000_003L + t.length
+        return "t" + titles.size.toString(36) + ":" + java.lang.Long.toString(h, 36)
+    }
+
+    /** 05.12: spis tytułów tylko z kanałami, które w [titlesByKey] nadają dany tytuł (pierwszy odczyt po starcie). */
+    private fun prune(titlesByKey: Map<String, Set<String>>) {
+        val t0 = System.nanoTime()
+        val before = keysByTitle.size
+        var dropped = 0
+        val it = keysByTitle.entries.iterator()
+        while (it.hasNext()) {
+            val e = it.next()
+            val keep = e.value.filterTo(HashSet()) { k -> titlesByKey[k]?.contains(e.key) == true }
+            when {
+                keep.isEmpty() -> { it.remove(); TvIndexStore.titleKeys.remove(e.key); dropped++ }
+                keep.size != e.value.size -> { e.setValue(keep); saveTitle(e.key, keep) }
+            }
+        }
+        TvIndexStore.fingerprints.retainOnly(titlesByKey.keys, minStale = 500)
+        // Pamięć „tytuł → tekst do szukania” bez tytułów, których żaden kanał już nie nadaje.
+        val raws = HashSet<String>(keysByTitle.size * 2)
+        titleNorm.map.forEach { (raw, n) -> if (keysByTitle.containsKey(n)) raws += raw }
+        titleNorm.retainOnly(raws, minStale = 5_000)
+        Log.i(TAG, "indeks: spis po starcie oczyszczony — tytułów $before → ${keysByTitle.size} (−$dropped) w ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
     /** Tekst nazwy kanału do szukania (z indeksu; brakująca nazwa liczona i zapamiętana od razu). */
@@ -210,16 +244,16 @@ object TvTextIndex {
 
     /** 23.11 (TvRam): po wyjściu z telewizji spis tytułów i poprzedni odczyt przewodnika wychodzą z RAM (spis jest na dysku). */
     fun releaseMemory() = synchronized(this) {
-        keysByTitle.clear(); lastSchedule = emptyMap(); restored = false; version++
+        keysByTitle.clear(); lastTitles = emptyMap(); restored = false; version++
     }
 
     /** Testy: „restart aplikacji” — pamięć w RAM znika, trwała pamięć (TvIndexStore) zostaje. */
     internal fun forgetMemoryForTests() = synchronized(this) {
-        keysByTitle.clear(); lastSchedule = emptyMap(); version = 0; restored = false
+        keysByTitle.clear(); lastTitles = emptyMap(); version = 0; restored = false
     }
 
     internal fun clearForTests() = synchronized(this) {
         names.map.clear(); keys.map.clear(); titleNorm.map.clear(); TvIndexStore.titleKeys.map.clear(); TvIndexStore.fingerprints.map.clear()
-        keysByTitle.clear(); lastSchedule = emptyMap(); version = 0; restored = false
+        keysByTitle.clear(); lastTitles = emptyMap(); version = 0; restored = false
     }
 }

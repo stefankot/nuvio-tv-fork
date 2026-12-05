@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Niunia Live TV (05.12): rząd kafelków nad przewodnikiem — tylko programy do obejrzenia teraz (NiuniaLiveRail). -->
+<resources>
+    <string name="niunia_rail_loading">Wczytuję programy…</string>
+</resources>

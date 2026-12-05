@@ -282,24 +282,6 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
         else if (next.size != favUrls.size) Log.i(TAG, "live tv: ulubione kanały ${favUrls.size} → ${next.size}")
         favUrls = next
     }
-    // UX JMGO 25.11 (#60): obserwowane programy, które lecą teraz — liczone w tle (5,2 s na wątku UI przy 59 tys. kanałów).
-    var favShowLive by remember { mutableStateOf(NiuniaFavShowsCache.last) }
-    val favFilter = filter == NiuniaLiveFilter.Favourites
-    LaunchedEffect(favFilter, base, state.currentProgrammes, now / (5 * MIN_MS), favShows) {
-        if (!favFilter) return@LaunchedEffect
-        if (favShows.isEmpty()) { favShowLive = emptyList(); NiuniaFavShowsCache.last = emptyList(); return@LaunchedEffect }
-        val b = base; val cur = state.currentProgrammes; val t = now; val shows = favShows
-        val t0 = android.os.SystemClock.elapsedRealtime()
-        favShowLive = try {
-            withContext(Dispatchers.Default) { liveFavouriteShows(b, cur, t, shows) }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "live tv: obserwowane programy: ${e.javaClass.simpleName}: ${e.message}"); emptyList()
-        }
-        NiuniaFavShowsCache.last = favShowLive
-        Log.i(TAG, "live tv: obserwowane programy na żywo: ${favShowLive.size} z ${b.size} kanałów w tle (${android.os.SystemClock.elapsedRealtime() - t0} ms)")
-    }
     val filtered = remember(base, filter, favUrls, favShows, alerts) {
         when (val f = filter) {
             is NiuniaLiveFilter.Category -> ForgeEpgCategories.filter(base, f.key, state.hiddenChannelKeys, "") ?: base
@@ -314,16 +296,41 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
         val lists = com.nuvio.tv.fork.tv.guide.ExtraGuides.countryBySource
         if (!countryMode.prefer) { _ -> 0 } else { ch -> com.nuvio.tv.fork.tv.country.TvCountry.rank(ch, countryMode.country, providerNames) { lists[it] } }
     }
-    val tiles = remember(filter, filtered, base, shown, state.currentProgrammes, now / (5 * MIN_MS), recent, resume, favShows, alerts, statusV, favUrls, favShowLive) {
+    // 05.12 (właściciel: kafelki prowadziły do programów, których jeszcze nie ma; „Oglądaj dalej” puste; „Ulubione” tylko na
+    // żywo; minuta „brak programów” na starcie): rząd osobisty (Wszystkie, Ulubione, Oglądaj dalej) z [NiuniaLiveRail] — tylko
+    // programy do obejrzenia teraz, liczony w tle, od razu z dysku. Kategoria: to, co w niej leci teraz.
+    var railTiles by remember(filter.id) { mutableStateOf<List<NiuniaLiveTile>?>(null) }
+    val railList = shown
+    LaunchedEffect(filter.id, railList, favShows, recent, resume, alerts, favUrls, now / (5 * MIN_MS)) {
+        val f = filter
+        if (f is NiuniaLiveFilter.Category || railList.isEmpty()) return@LaunchedEffect
+        val t = now
+        val pid = viewModel.profileId
+        if (railTiles == null) {
+            val cached = withContext(Dispatchers.IO) { NiuniaLiveRail.load(context, pid, f.id, railList, t) }
+            if (railTiles == null && cached.isNotEmpty()) railTiles = cached
+        }
+        val fresh = try {
+            withContext(Dispatchers.Default) { NiuniaLiveRail.compute(context, f, railList, favUrls, t) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "live tv: rząd ${f.id}: ${e.javaClass.simpleName}: ${e.message}"); null
+        }
+        if (fresh != null) {
+            railTiles = fresh
+            withContext(Dispatchers.IO) { NiuniaLiveRail.save(context, pid, f.id, fresh) }
+        } else if (railTiles == null) railTiles = emptyList()
+    }
+    val tiles = remember(filter, filtered, state.currentProgrammes, now / (5 * MIN_MS), statusV, railTiles) {
         val all = when (filter) {
-            NiuniaLiveFilter.All -> recentTiles(base, state.currentProgrammes, now)
-            // Przegląd 27.11, ekran 20: Ulubione i Oglądaj dalej to listy osobiste — bez filtra kraju i języka.
-            NiuniaLiveFilter.Favourites -> favouriteTiles(shown, favUrls, state.currentProgrammes, now, favShowLive)
-            NiuniaLiveFilter.Continue -> continueTiles(shown, now)
-            is NiuniaLiveFilter.Category -> categoryTiles(filtered, state.currentProgrammes, now, countryRank)
+            is NiuniaLiveFilter.Category -> categoryTiles(filtered, state.currentProgrammes, now, countryRank).filter { it.mark == NiuniaTileMark.LIVE }
+            else -> railTiles.orEmpty()
         }
         if (filter is NiuniaLiveFilter.All || filter is NiuniaLiveFilter.Category) all.filterNot { NiuniaLiveStatus.unavailable(context, it.channel.streamUrl) } else all
     }
+    // Zanim rząd jest policzony (albo wczytany z dysku): „Wczytuję programy…”, nie „Nic tu jeszcze nie ma”.
+    val tilesLoading = filter !is NiuniaLiveFilter.Category && railTiles == null
     // UX JMGO 25.11 (#56): kanały, na których leciał obserwowany program, znikały z „Ulubione” o pełnej godzinie (koniec
     // programu) razem z fokusem — zostają na liście do zmiany filtra albo wyjścia z Live TV.
     val favSticky = remember(filter.id) { LinkedHashSet<String>() }
@@ -344,9 +351,38 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
         Log.i(TAG, "live tv: filtr=${filterName(filter)}, kafelki=${tiles.size}, kanały=${guideChannels.size} (lista ${base.size}, ulubione kanały ${favUrls.size})")
     }
 
-    fun play(channel: LiveTvChannel, programme: LiveTvProgramme?, list: List<LiveTvChannel>) {
+    fun play(channel: LiveTvChannel, programme: LiveTvProgramme?, list: List<LiveTvChannel>, fromTile: NiuniaLiveTile? = null) {
         if (launching) return
         val t = System.currentTimeMillis()
+        // 05.12: kafelek „Oglądaj dalej” (i zaczęta emisja z archiwum) — od miejsca, w którym skończono, gdy kanał ma archiwum.
+        val resumeAt = fromTile?.takeIf { programme != null && (it.mark == NiuniaTileMark.RESUME || it.mark == NiuniaTileMark.ARCHIVE) }
+            ?.let { TvStore.resumeFor(channel.streamUrl, programme!!.startEpochMs)?.takeIf { r -> r.started } }
+        if (resumeAt != null && channel.catchup != null) {
+            launching = true
+            scope.launch {
+                try {
+                    val route = NiuniaLiveRail.resumeRoute(channel, programme!!, resumeAt.positionMs, viewModel.profileId)
+                    if (route != null) {
+                        LiveTvRepository.setZapList(list.takeIf { l -> l.any { it.streamUrl == channel.streamUrl } } ?: shown, folderKey = (filter as? NiuniaLiveFilter.Category)?.key)
+                        Log.i(TAG, "live tv: oglądaj dalej „${programme.title}” od ${(resumeAt.fraction * 100).toInt()} % (${channel.name})")
+                        viewModel.launchedUrl = channel.streamUrl
+                        NiuniaLiveReturn.commit(filter, dayOffset, channel.streamUrl)
+                        NiuniaLivePreview.release("pełny ekran")
+                        onPlay(route)
+                        return@launch
+                    }
+                    Log.i(TAG, "live tv: oglądaj dalej „${programme.title}” — archiwum bez tego miejsca, włączam zwykle")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "live tv: oglądaj dalej ${channel.id}: ${e.javaClass.simpleName}: ${e.message}")
+                } finally {
+                    launching = false
+                }
+                play(channel, programme, list)
+            }
+            return
+        }
         if (programme != null && programme.startEpochMs > t) {
             Log.i(TAG, "live tv: „${programme.title}” jeszcze nie leci (${hhmm(programme.startEpochMs)})")
             Toast.makeText(context, context.getString(R.string.niunia_tv_not_yet, whenLabel(programme.startEpochMs, t)), Toast.LENGTH_SHORT).show()
@@ -413,7 +449,7 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
     Box(Modifier.fillMaxSize().background(NiuniaColors.Bg)) {
         when (mode) {
             LiveMode.GUIDE -> Guide(
-                tiles = tiles, filter = filter, categories = categories, channels = guideChannels, numbers = numbers,
+                tiles = tiles, tilesLoading = tilesLoading, filter = filter, categories = categories, channels = guideChannels, numbers = numbers,
                 now = now, dayOffset = dayOffset, guideVersion = state.guideVersion, newKeys = newKeys, allFocus = allFocus, returnTo = returnTo,
                 openerBack = openerBack, onOpenerUsed = { openerBack = null },
                 regionActive = regionChoice.active, regionChip = regionChip,
@@ -427,6 +463,7 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
                 },
                 onFocusFilter = { f -> filter = f },
                 onPlay = { ch, p -> play(ch, p, guideChannels) },
+                onTile = { t -> play(t.channel, t.programme, guideChannels, fromTile = t) },
                 focusGuideTick = dayPicked,
                 onBackToNow = { if (dayOffset != 0) { Log.i(TAG, "live tv: Wstecz z przewodnika → dzień Dziś"); returnTo = null; dayOffset = 0 } },
             )
@@ -481,6 +518,7 @@ private fun dpFor(ms: Long): Dp = HALF_DP * (ms.toFloat() / HALF_MS)
 @Composable
 private fun Guide(
     tiles: List<NiuniaLiveTile>,
+    tilesLoading: Boolean,
     filter: NiuniaLiveFilter,
     categories: List<NiuniaLiveFilter.Category>,
     channels: List<LiveTvChannel>,
@@ -503,6 +541,7 @@ private fun Guide(
     onFilter: (NiuniaLiveFilter) -> Unit,
     onFocusFilter: (NiuniaLiveFilter) -> Unit = onFilter,
     onPlay: (LiveTvChannel, LiveTvProgramme?) -> Unit,
+    onTile: (NiuniaLiveTile) -> Unit = { onPlay(it.channel, it.programme) },
     focusGuideTick: Int = 0,
     onBackToNow: () -> Unit = {},
 ) {
@@ -610,14 +649,15 @@ private fun Guide(
                     NiuniaLiveFilter.Favourites -> R.string.niunia_review_live_fav_empty
                     else -> R.string.niunia_tv_rail_empty
                 }
-                if (!noGuide || guideWaited) Text(stringResource(if (noGuide) R.string.niunia_tv_rail_no_guide else emptyText), style = NiuniaText.Body, color = NiuniaColors.Text50, modifier = Modifier.padding(start = NiuniaDims.Gutter, end = NiuniaDims.Gutter, top = 128.dp))
+                if (tilesLoading) Text(stringResource(R.string.niunia_rail_loading), style = NiuniaText.Body, color = NiuniaColors.Text50, modifier = Modifier.padding(start = NiuniaDims.Gutter, end = NiuniaDims.Gutter, top = 128.dp))
+                else if (!noGuide || guideWaited) Text(stringResource(if (noGuide) R.string.niunia_tv_rail_no_guide else emptyText), style = NiuniaText.Body, color = NiuniaColors.Text50, modifier = Modifier.padding(start = NiuniaDims.Gutter, end = NiuniaDims.Gutter, top = 128.dp))
             } else com.nuvio.tv.skin.niunia.components.NiuniaRowScroll {
                 LazyRow(Modifier.padding(top = 74.dp).focusRequester(tilesFocus).focusRestorer(), state = tilesState, contentPadding = PaddingValues(start = NiuniaDims.Gutter, end = NiuniaDims.Gutter, top = 6.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(NiuniaDims.RowGap)) {
                     items(tiles, key = { it.key }) { t ->
                         NiuniaLiveTileCard(t, longBadge = true, focusRequester = if (t.key == restoreTileKey) restoreFocus else if (optionsFrom == "tile:" + t.key) optionsReturn else null,
                             onFocus = { if (it) info = t.channel to t.programme }, onLongOk = { onOptions(t.channel, "tile:" + t.key) },
-                            onOk = { NiuniaLiveReturn.fromTile(t.key); onPlay(t.channel, t.programme) })
+                            onOk = { NiuniaLiveReturn.fromTile(t.key); onTile(t) })
                     }
                 }
             }

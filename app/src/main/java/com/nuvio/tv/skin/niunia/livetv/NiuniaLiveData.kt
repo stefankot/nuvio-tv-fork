@@ -126,9 +126,9 @@ internal object NiuniaListMaps {
  *  każdym przeliczeniu kafelków „Wszystkie” zabierało 328 ms wątku UI przy wejściu w kanał. */
 internal fun bestAiring(ch: LiveTvChannel, titleKey: String, now: Long): LiveTvProgramme? {
     val all = LiveTvRepository.schedule(ch.guideKey).filter { NiuniaFavShowsCache.key(it.title) == titleKey }
+    // 05.12 (właściciel: kafelki prowadziły do programów, których jeszcze nie ma): bez przyszłych emisji.
     return all.firstOrNull { isLive(it, now) }
         ?: all.filter { it.stopEpochMs <= now && LiveTvCatchupLinks.isPlayable(ch.catchup, it, now) }.maxByOrNull { it.startEpochMs }
-        ?: all.filter { it.startEpochMs > now }.minByOrNull { it.startEpochMs }
 }
 
 /** „Wszystkie”: ostatnio oglądane z postępem (kropka czerwona, gdy dalej leci; zielona, gdy już w archiwum). */
@@ -163,6 +163,7 @@ internal fun favouriteTiles(channels: List<LiveTvChannel>, favUrls: Set<String>,
     TvStore.alerts.value.filter { it.kind == AlertKind.NEW_EPISODE && it.showKey in favShows }.sortedBy { it.airing.startMs }.forEach { a ->
         val ch = guides[a.airing.guideKey] ?: return@forEach
         val p = LiveTvRepository.schedule(ch.guideKey).firstOrNull { it.startEpochMs == a.airing.startMs } ?: return@forEach
+        if (!NiuniaLiveRail.watchable(ch, p, now)) return@forEach // 05.12: tylko odcinki, które da się obejrzeć teraz
         out += tileFor(ch, p, now).copy(mark = NiuniaTileMark.NEW, progress = null, extra = p.episode)
     }
     out += showTiles ?: liveFavouriteShows(channels, current, now, favShows)

@@ -49,6 +49,15 @@ object TvBridge {
         TvStore.releaseMemory()
     }
 
+    /**
+     * 05.12 (JMGO: sterta 511/512 MB w czasie przeglądu przewodnika): poprzedni pełny odczyt wychodzi z pamięci, zanim
+     * [com.nuvio.tv.fork.tv.plus.GuideDbBridge] wczyta nowy — dawniej obie kopie (~0,5 mln emisji każda) były naraz.
+     */
+    fun dropFullGuide() {
+        if (lastKept.isNotEmpty()) android.util.Log.i("ForkTv", "przewodnik modułu TV: poprzedni odczyt (${lastKept.size} kanałów) zwolniony przed nowym")
+        lastKept = emptyMap()
+    }
+
     fun onGuideRead(channels: List<LiveTvChannel>, kept: Map<String, List<LiveTvProgramme>>, nowMs: Long) {
         // 23.11 (przewodnik w bazie, etap 1b): ekran dostaje tylko „teraz i następny” — indeks szukania i odcinki liczy pełny
         // przegląd w tle (GuideDbBridge.fullPass), inaczej każdy częściowy odczyt przebudowywałby indeks.
@@ -115,13 +124,35 @@ object TvBridge {
         val now = System.currentTimeMillis()
         io.execute {
             try {
-                val guideKey = channels.firstOrNull { it.streamUrl == listUrl }?.guideKey ?: return@execute
+                val channel = channels.firstOrNull { it.streamUrl == listUrl } ?: return@execute
+                val guideKey = channel.guideKey
                 data?.onPosition(guideKey, playheadEpochMs, now) { key, ms ->
                     lastKept[key]?.firstOrNull { it.startEpochMs <= ms && ms < it.stopEpochMs }?.toGuide()
                 }
+                if (!catchup) liveResume(channel, playheadEpochMs)
             } catch (e: Exception) {
                 android.util.Log.w("ForkTv", "pozycja w historii: ${e.javaClass.simpleName}: ${e.message}")
             }
         }
+    }
+
+    /**
+     * 05.12 (właściciel: „Oglądaj dalej jest na przykład puste”): miejsce zapisywało tylko oglądanie z archiwum. Teraz także
+     * program oglądany na żywo — gdy ten sam program leci w odtwarzaczu co najmniej [LIVE_RESUME_AFTER_MS] (przełączanie
+     * kanałów niczego nie zapisuje). Tylko wątek „fork-tv-io”.
+     */
+    private const val LIVE_RESUME_AFTER_MS = 3 * 60_000L
+    private var liveWatchKey: String? = null
+    private var liveWatchSinceMs = 0L
+
+    private fun liveResume(channel: LiveTvChannel, playheadMs: Long) {
+        val p = com.nuvio.tv.reshaped.livetv.LiveTvRepository.schedule(channel.guideKey)
+            .firstOrNull { it.startEpochMs <= playheadMs && playheadMs < it.stopEpochMs } ?: run { liveWatchKey = null; return }
+        val key = channel.streamUrl + "|" + p.startEpochMs
+        val t = android.os.SystemClock.elapsedRealtime()
+        if (key != liveWatchKey) { liveWatchKey = key; liveWatchSinceMs = t; return }
+        if (t - liveWatchSinceMs < LIVE_RESUME_AFTER_MS) return
+        if (TvStore.resumeFor(channel.streamUrl, p.startEpochMs) == null) android.util.Log.i("ForkTv", "oglądaj dalej: „${p.title}” oglądany na żywo — zapisuję miejsce")
+        TvStore.recordReplay(channel, p, playheadMs)
     }
 }

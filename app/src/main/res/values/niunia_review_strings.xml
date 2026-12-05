@@ -2,8 +2,8 @@
 <!-- Przegląd ekranów z właścicielem 27.11 (plan/ux/przeglad-ekranow/NOTATKA.md): nowe teksty skórki Niunia. -->
 <resources>
     <string name="player_subs_other_languages">Inne języki</string>
-    <string name="niunia_review_live_continue_empty">Nie masz rozpoczętych programów z archiwum. Włącz program z przewodnika — wróci tutaj.</string>
-    <string name="niunia_review_live_fav_empty">Nie masz ulubionych kanałów ani programów. Przytrzymaj OK na kanale, aby go dodać.</string>
+    <string name="niunia_review_live_continue_empty">Nie masz rozpoczętych programów. Włącz program z przewodnika albo z archiwum — wróci tutaj.</string>
+    <string name="niunia_review_live_fav_empty">Żaden ulubiony program nie jest teraz dostępny. Przytrzymaj OK na programie, aby dodać go do ulubionych.</string>
     <string name="niunia_review_about_below">Opis i obsada są niżej na stronie — naciśnij ▼</string>
     <string name="niunia_review_live_prev_episodes">Poprzednie odcinki</string>
     <string name="niunia_review_live_from_archive">Z archiwum: %1$s</string>

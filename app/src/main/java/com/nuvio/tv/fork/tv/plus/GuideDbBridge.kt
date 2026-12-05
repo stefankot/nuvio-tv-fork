@@ -280,11 +280,43 @@ object GuideDbBridge {
                 out.getOrPut(ch) { ArrayList() } += LiveTvProgramme(GuideText.clean(p.title)!!, p.startMs, p.stopMs, GuideText.clean(p.description), p.icon, GuideText.clean(p.episode)) // #71
             }
             Log.i(TAG, "emisje tytułu z bazy: ${got.size} wierszy na ${out.size} kanałach w ${System.currentTimeMillis() - t0} ms")
+            fillDetails(db, out)
             out
         } catch (e: Exception) {
             Log.w(TAG, "emisje tytułu z bazy: ${e.javaClass.simpleName}: ${e.message}")
             null
         }
+    }
+
+    /** Najwięcej kanałów, dla których [fillDetails] dopełnia obrazki (jedno zapytanie po kanałach i czasie). */
+    private const val DETAIL_CHANNELS = 60
+
+    /**
+     * 05.12 (właściciel: „programy nie mają miniaturek, mimo że takie są dostępne w EPG”): szukanie po słowie tytułu
+     * (kopia NuvioPlusIPTV) nie czyta obrazka ani odcinka — emisje dostają je z tych samych kanałów i godzin bazy.
+     */
+    private fun fillDetails(db: EpgDatabase, out: HashMap<String, MutableList<LiveTvProgramme>>) {
+        if (out.isEmpty()) return
+        val keys = out.keys.take(DETAIL_CHANNELS)
+        val from = keys.minOf { k -> out.getValue(k).minOf { it.startEpochMs } }
+        val to = keys.maxOf { k -> out.getValue(k).maxOf { it.startEpochMs } } + 1
+        val t0 = System.currentTimeMillis()
+        val got = try {
+            db.range(from, to, channels = keys, light = true)
+        } catch (e: Exception) {
+            Log.w(TAG, "emisje tytułu: obrazki: ${e.javaClass.simpleName}: ${e.message}")
+            return
+        }
+        var images = 0
+        for (k in keys) {
+            val byStart = got[k]?.associateBy { it.startMs } ?: continue
+            out[k] = out.getValue(k).mapTo(ArrayList()) { p ->
+                val d = byStart[p.startEpochMs] ?: return@mapTo p
+                if (p.image == null && !d.icon.isNullOrBlank()) images++
+                p.copy(image = p.image ?: d.icon?.takeIf { it.isNotBlank() }, episode = p.episode ?: GuideText.clean(d.episode))
+            }
+        }
+        Log.i(TAG, "emisje tytułu: obrazki dla $images emisji z ${keys.size} kanałów w ${System.currentTimeMillis() - t0} ms")
     }
 
     /**
@@ -304,6 +336,38 @@ object GuideDbBridge {
      * tylko gdy baza się zmieniła od ostatniego przeglądu albo pierwszy raz po starcie aplikacji. Mapa puszczana po przeglądzie.
      */
     private var passRevision = 0L
+
+    /** Odtwarzacz otwarty — gra, stoi na pauzie albo buforuje (PlayerBridge znika dopiero przy zamknięciu ekranu). */
+    private fun playerOpen(): Boolean = com.nuvio.tv.fork.sources.PlayerBridge.current() != null
+
+    private fun heapUsedShare(): Double {
+        val rt = Runtime.getRuntime()
+        return (rt.totalMemory() - rt.freeMemory()).toDouble() / rt.maxMemory()
+    }
+
+    /** Sterta, powyżej której przegląd czeka (JMGO: 512 MB; przegląd wszystkich kanałów dokładał ~200 MB). */
+    private const val PASS_HEAP_MAX = 0.6
+
+    /** Czeka, aż nic nie jest otwarte w odtwarzaczu i sterta ma miejsce na przegląd. */
+    private suspend fun awaitQuiet() {
+        var logged = 0L
+        while (true) {
+            val open = playerOpen()
+            if (!open) {
+                if (heapUsedShare() < PASS_HEAP_MAX) return
+                System.gc()
+                kotlinx.coroutines.delay(5_000)
+                if (!playerOpen() && heapUsedShare() < PASS_HEAP_MAX) return
+            }
+            val t = System.currentTimeMillis()
+            if (t - logged > 10 * 60_000L) {
+                logged = t
+                Log.i(TAG, "przegląd czeka: " + (if (open) "odtwarzacz otwarty" else "sterta ${(heapUsedShare() * 100).toInt()} % (próg ${(PASS_HEAP_MAX * 100).toInt()} %)"))
+            }
+            kotlinx.coroutines.delay(30_000)
+        }
+    }
+
     private fun fullPass(c: Context, channels: List<LiveTvChannel>, dbChanged: Boolean, publish: (Map<String, List<LiveTvProgramme>>, Map<String, String>?, Set<String>?) -> Unit) {
         val db = db(c)
         val revision = try { db.revision() } catch (e: Exception) { Log.w(TAG, "przegląd: rewizja: ${e.javaClass.simpleName}: ${e.message}"); return }
@@ -311,16 +375,24 @@ object GuideDbBridge {
         if (passJob?.isActive == true) return
         passJob = background.launch {
             kotlinx.coroutines.delay(60_000)
-            // Nie w czasie oglądania (jak BackgroundWork NuvioPlusIPTV): czeka, aż nic nie gra.
-            while (com.nuvio.tv.fork.sources.PlayerBridge.current()?.isPlaying == true) kotlinx.coroutines.delay(30_000)
+            // Nie w czasie oglądania (jak BackgroundWork NuvioPlusIPTV). 05.12: dawniej czekał tylko, gdy coś GRA — pauza
+            // uruchamiała przegląd, który po wznowieniu dławił odtwarzanie; teraz czeka na zamknięcie odtwarzacza i wolną pamięć.
+            awaitQuiet()
             val t0 = System.currentTimeMillis()
             val now = LiveTvClock.nowEpochMs()
+            // 05.12: poprzedni pełny odczyt wychodzi z pamięci, zanim przyjdzie nowy (dawniej dwie kopie naraz).
+            com.nuvio.tv.fork.tv.most.TvBridge.dropFullGuide()
             if (dbChanged || com.nuvio.tv.skin.kicia.livetv.ForgeEpgCategories.needsGuideRead()) recordCategories(db, now)
             val all = convert(safeRange(db, now - PAST_MS, now + AHEAD_MS, light = true, channels = null))
             if (all.isEmpty()) return@launch
+            if (playerOpen()) {
+                Log.i(TAG, "przegląd przerwany: odtwarzacz otwarty w czasie odczytu (${all.size} kanałów) — następnym razem")
+                return@launch
+            }
             com.nuvio.tv.fork.tv.most.TvBridge.onGuideRead(channels, all, now)
             passRevision = revision
-            Log.i(TAG, "przegląd w tle: ${all.size} kanałów, ${all.values.sumOf { it.size }} programów (indeks, odcinki, archiwum) w ${System.currentTimeMillis() - t0} ms")
+            Log.i(TAG, "przegląd w tle: ${all.size} kanałów, ${all.values.sumOf { it.size }} programów " +
+                "(indeks, odcinki, archiwum) w ${System.currentTimeMillis() - t0} ms, sterta ${(heapUsedShare() * 100).toInt()} %")
         }
     }
 

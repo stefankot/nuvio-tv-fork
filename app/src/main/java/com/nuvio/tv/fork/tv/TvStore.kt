@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.SetSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -85,7 +86,24 @@ object TvStore {
         val now = if (key in _favoriteShows.value) _favoriteShows.value - key else _favoriteShows.value + key
         _favoriteShows.value = now
         save("favorite_shows_$profileId.json", json.encodeToString(SetSerializer(String.serializer()), now))
+        if (key in now) rememberShowTitle(key, title)
         key in now
+    }
+
+    /**
+     * 05.12 (właściciel: „ulubione nie wyświetla programów, które polubiłem, o ile nie są na żywo”): pełny tytuł ulubionego
+     * programu (z polskimi znakami) — klucz [ShowIdentity.normalizeTitle] ich nie ma, a baza przewodnika szuka po tytule.
+     * Osobny plik obok `favorite_shows_*.json` (stary format bez zmian).
+     */
+    private var showTitles: Map<String, String> = emptyMap()
+
+    fun favoriteShowTitle(key: String): String? = showTitles[key]
+
+    fun rememberShowTitle(key: String, title: String) = synchronized(lock) {
+        val t = title.trim()
+        if (key.isEmpty() || t.isEmpty() || showTitles[key] == t) return@synchronized
+        showTitles = (showTitles + (key to t)).let { m -> if (m.size > 300) m.filterKeys { it in _favoriteShows.value } else m }
+        save("favorite_show_titles_$profileId.json", json.encodeToString(MapSerializer(String.serializer(), String.serializer()), showTitles))
     }
 
     private var dir: File? = null
@@ -115,6 +133,9 @@ object TvStore {
         _favoriteShows.value = runCatching {
             json.decodeFromString(SetSerializer(String.serializer()), read(folder, "favorite_shows_$profileId.json").takeUnless { it.isNullOrBlank() } ?: "[]")
         }.logged("ForkTv", "TvStore.kt:111").getOrDefault(emptySet())
+        showTitles = runCatching {
+            json.decodeFromString(MapSerializer(String.serializer(), String.serializer()), read(folder, "favorite_show_titles_$profileId.json").takeUnless { it.isNullOrBlank() } ?: "{}")
+        }.logged("ForkTv", "TvStore.kt:favorite_show_titles").getOrDefault(emptyMap())
         _resume.value = runCatching {
             json.decodeFromString(ListSerializer(TvResume.serializer()), read(folder, "resume_$profileId.json").takeUnless { it.isNullOrBlank() } ?: "[]")
         }.logged("ForkTv", "TvStore.kt:114").getOrDefault(emptyList())
