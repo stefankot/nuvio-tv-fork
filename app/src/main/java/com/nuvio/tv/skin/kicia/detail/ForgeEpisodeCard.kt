@@ -44,7 +44,7 @@ fun ForgeEpisodeCard(
     watched: Boolean,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
-    upFocusRequester: FocusRequester,
+    upFocusRequester: FocusRequester?, // 05.12: baza 1.2.0-beta.5 ma tu FocusRequester?
     downFocusRequester: FocusRequester?,
     focusRequester: FocusRequester,
     isFocusEnabled: Boolean,
@@ -56,7 +56,7 @@ fun ForgeEpisodeCard(
             radius = ForgeDims.RadiusCard,
             modifier = Modifier.size(ForgeDims.Wide, ForgeDims.WideHeight).focusProperties {
                 canFocus = isFocusEnabled
-                up = upFocusRequester
+                if (upFocusRequester != null) up = upFocusRequester
                 if (downFocusRequester != null) down = downFocusRequester
             },
             focusRequester = focusRequester,
