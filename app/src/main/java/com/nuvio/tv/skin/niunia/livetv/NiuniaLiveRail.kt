@@ -192,7 +192,8 @@ internal object NiuniaLiveRail {
             playable = { ch, p -> LiveTvCatchupLinks.isPlayable(ch.catchup, p, now) })
             .filter { it.kind != NiuniaAiringKind.SOON }
         val list = shareImages(picked)
-        cache[showKey] = now to list
+        // Pusty wynik (np. zaraz po starcie, zanim baza przewodnika jest gotowa) nie zostaje w pamięci.
+        if (list.isNotEmpty()) cache[showKey] = now to list
         Log.i(TAG, "rząd: „${show.title ?: showKey}” — ${list.size} emisji do obejrzenia (na żywo ${list.count { it.kind == NiuniaAiringKind.LIVE }}, " +
             "z obrazkiem ${list.count { !it.programme.image.isNullOrBlank() }}), źródło: $from, kanały ${show.keys.size}, ${SystemClock.elapsedRealtime() - t0} ms")
         return list

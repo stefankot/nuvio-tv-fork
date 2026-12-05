@@ -301,7 +301,9 @@ fun NiuniaLiveTv(onPlay: (String) -> Unit, viewModel: LiveTvScreenModel = hiltVi
     // programy do obejrzenia teraz, liczony w tle, od razu z dysku. Kategoria: to, co w niej leci teraz.
     var railTiles by remember(filter.id) { mutableStateOf<List<NiuniaLiveTile>?>(null) }
     val railList = shown
-    LaunchedEffect(filter.id, railList, favShows, recent, resume, alerts, favUrls, now / (5 * MIN_MS)) {
+    // Raz jeszcze, gdy przewodnik się wczyta (po starcie bywa pusty przez kilka sekund).
+    val guideReady = state.currentProgrammes.isNotEmpty()
+    LaunchedEffect(filter.id, railList, favShows, recent, resume, alerts, favUrls, now / (5 * MIN_MS), guideReady) {
         val f = filter
         if (f is NiuniaLiveFilter.Category || railList.isEmpty()) return@LaunchedEffect
         val t = now
