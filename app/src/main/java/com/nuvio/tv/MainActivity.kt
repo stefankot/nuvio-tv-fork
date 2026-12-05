@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -49,6 +50,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -1112,16 +1114,15 @@ open class MainActivity : ComponentActivity() {
                     }
 
                     val liveTvMenuItem = com.nuvio.tv.ui.reshaped.livetv.rememberLiveTvMenuItem(currentRoute, navController) // Nuvio RS hook: Live TV menu entry
-                    val calendarMenuItem = com.nuvio.tv.fork.echo.rememberCalendarMenuItem() // Fork hook: echo-calendar
                     val toolsMenuItem = com.nuvio.tv.fork.settings.rememberToolsMenuItem() // Fork hook: tools menu
-                    val rootRoutes = remember(discoverLocation, liveTvMenuItem, calendarMenuItem) {
+                    val rootRoutes = remember(discoverLocation, liveTvMenuItem) {
                         buildSet {
                             liveTvMenuItem?.let { add(it.route) } // Nuvio RS hook: Live TV menu entry
-                            calendarMenuItem?.let { add(it.route) } // Fork hook: echo-calendar
                             toolsMenuItem?.let { add(it.route) } // Fork hook: tools menu
                             add(Screen.Home.route)
                             add(Screen.Search.route)
                             add(Screen.Library.route)
+                            add(Screen.Calendar.route)
                             add(Screen.Settings.route)
                             if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
                                 add(Screen.Discover.route)
@@ -1134,16 +1135,17 @@ open class MainActivity : ComponentActivity() {
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
                     val strNavLibrary = stringResource(R.string.nav_library)
+                    val strNavCalendar = stringResource(R.string.nav_calendar)
                     val strNavSettings = stringResource(R.string.nav_settings)
                     val drawerItems = remember(
                         strNavHome,
                         strNavDiscover,
                         strNavSearch,
                         strNavLibrary,
+                        strNavCalendar,
                         strNavSettings,
                         discoverLocation,
-                        liveTvMenuItem,
-                        calendarMenuItem
+                        liveTvMenuItem
                     ) {
                         buildList {
                             add(
@@ -1177,8 +1179,14 @@ open class MainActivity : ComponentActivity() {
                                 )
                             )
                             liveTvMenuItem?.let(::add) // Nuvio RS hook: Live TV menu entry
-                            calendarMenuItem?.let(::add) // Fork hook: echo-calendar
                             toolsMenuItem?.let(::add) // Fork hook: tools menu
+                            add(
+                                DrawerItem(
+                                    route = Screen.Calendar.route,
+                                    label = strNavCalendar,
+                                    icon = Icons.Default.CalendarMonth
+                                )
+                            )
                             add(
                                 DrawerItem(
                                     route = Screen.Settings.route,
@@ -1227,6 +1235,9 @@ open class MainActivity : ComponentActivity() {
                         onDismissBanner = updateViewModel::dismissBanner,
                         onDownload = updateViewModel::downloadUpdate,
                         onInstall = updateViewModel::installUpdateOrRequestPermission,
+                        onConfirmOptimizedInstall = updateViewModel::confirmOptimizedInstall,
+                        onUseSystemInstaller = updateViewModel::installWithSystemInstaller,
+                        onDismissOptimizedInstallNotice = updateViewModel::dismissOptimizedInstallNotice,
                         onDismissUnknownSources = updateViewModel::dismissUnknownSourcesDialog,
                         onOpenUnknownSources = updateViewModel::openUnknownSourcesSettings,
                         onFeedbackShown = updateViewModel::consumeFeedbackMessage
@@ -1542,7 +1553,7 @@ private fun LegacySidebarScaffold(
     val openDrawerItemWidth = sidebarTokens.itemWidth
 
     val focusManager = LocalFocusManager.current
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val contentFocusRequester = remember { FocusRequester() }
     var pendingContentFocusTransfer by remember { mutableStateOf(false) }
     var pendingSidebarFocusRequest by remember { mutableStateOf(false) }
@@ -1942,7 +1953,7 @@ private fun ModernSidebarScaffold(
     val openSidebarWidth = sidebarTokens.expandedWidth
 
     val focusManager = LocalFocusManager.current
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val contentFocusRequester = remember { FocusRequester() }
     val drawerItemFocusRequesters = rememberDrawerItemFocusRequesters(drawerItems)
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -2286,8 +2297,6 @@ private fun ModernSidebarScaffold(
                         sidebarLabelAlpha = sidebarLabelAlpha,
                         sidebarIconScale = sidebarIconScale,
                         sidebarExpandProgress = sidebarExpandProgress,
-                        isSidebarExpanded = isSidebarExpanded,
-                        sidebarCollapsePending = sidebarCollapsePending,
                         blurEnabled = modernSidebarBlurEnabled,
                         sidebarHazeState = sidebarHazeState,
                         panelShape = panelShape,

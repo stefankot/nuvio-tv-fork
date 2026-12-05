@@ -4,7 +4,6 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.getValue
@@ -27,7 +26,6 @@ private fun LazyListScope.forkSwitch(key: String, icon: ImageVector, title: Stri
 
 /** Przełączniki funkcji forka (jedna wspólna kategoria). Zmiany działają po ponownym otwarciu ekranu. */
 internal fun LazyListScope.forkSwitchesSettingsItems() {
-    forkSwitch("fork_calendar", Icons.Default.CalendarMonth, "Kalendarz (Echo)", "Pozycja Kalendarz w menu")
     forkSwitch("fork_settings_search", Icons.Default.Search, "Wyszukiwarka ustawień", "Przycisk wyszukiwania w Ustawieniach")
     forkSwitch("fork_settings_nav", Icons.Default.Tune, "Menu ustawień w kategoriach", "Tryb zaawansowany: 7 kategorii z podkategoriami zamiast długiej listy")
     if (com.nuvio.tv.BuildConfig.APPLICATION_ID.contains("debug")) forkSwitch(com.nuvio.tv.fork.devprefs.DevPrefsServer.KEY, Icons.Default.Tune, "Zdalne ustawienia (testy)", "Pozwala zmieniać ustawienia z komputera przez kabel. Działa po ponownym uruchomieniu")

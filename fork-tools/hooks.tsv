@@ -6,12 +6,6 @@ app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt	ForkFeatures.bind(n
 app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt	// Nuvio One hook	data object	one	Screen.YouTube
 app/src/main/java/com/nuvio/tv/MainActivity.kt	// Fork hook: arc-remote	override fun dispatchKeyEvent	arc	pilot poza odtwarzaczem
 app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsScreen.kt	// Fork hook: settings-search	var allowDetailAutofocus	one	wyszukiwarka ustawień (stan, overlay, 2 wiersze)
-app/src/main/java/com/nuvio/tv/data/remote/api/TmdbApi.kt	// Fork hook: echo-calendar	fun getTvShowDetails	echo	getTvSchedule + klasy dla kalendarza
-app/src/main/java/com/nuvio/tv/MainActivity.kt	// Fork hook: echo-calendar	val rootRoutes	echo	menu Kalendarz
-app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt	// Fork hook: echo-calendar	composable(Screen	echo	trasa Kalendarz
-app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt	// Fork hook: echo-calendar	data object	echo	Screen.Calendar
-app/src/main/java/com/nuvio/tv/MainActivity.kt	calendarMenuItem) {	val rootRoutes	echo	klucz remember (rootRoutes)	val rootRoutes = remember(discoverLocation, liveTvMenuItem) {
-app/src/main/java/com/nuvio/tv/MainActivity.kt	calendarMenuItem	liveTvMenuItem	echo	klucz remember (drawerItems)	liveTvMenuItem
 app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt	Fork hook: skin	NetflixHomeRoute	skin	skin: ekran Home	if (com.nuvio.tv.ui.reshaped.netflix.rememberNetflixUiEnabled()) {
 app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt	Fork hook: skin	// Controls overlay	skin	skin: nakładka odtwarzacza	PlayerControlsOverlay(
 app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerUiState.kt	// Fork hook: echo	val pendingSeekPosition	echo	pola UiState, zdarzenia, SourceAudioFilter	

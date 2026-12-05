@@ -3,104 +3,131 @@ package com.nuvio.tv.ui.screens.calendar
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nuvio.tv.core.calendar.CalendarEpisode
 import com.nuvio.tv.core.calendar.CalendarRepository
-import com.nuvio.tv.core.calendar.CalendarShow
+import com.nuvio.tv.data.local.LayoutPreferenceDataStore
+import com.nuvio.tv.domain.model.CalendarViewMode
+import com.nuvio.tv.domain.repository.WatchProgressRepository
+import com.nuvio.tv.ui.util.formatEpisodeAirDateLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 
-enum class CalendarGroup { TODAY, WEEK, LATER, NO_DATE }
-
-/** One show in the Calendar: its next episode when one is announced, else the last one that aired. */
-@Immutable
-data class CalendarEntry(
-    val show: CalendarShow,
-    /** The episode the row is about: the next one, or for shows without a date the latest that aired. */
-    val episode: CalendarEpisode?,
-    /** The next episode's day; null when none is announced. */
-    val date: LocalDate?,
-    val daysAway: Long?,
-    val group: CalendarGroup,
-    val reminder: Boolean
-)
+private const val REFRESH_DEBOUNCE_MS = 400L
+private const val STATE_SHARE_TIMEOUT_MS = 5_000L
 
 @Immutable
 data class CalendarUiState(
-    /** Dated shows soonest first, then the ones without a date (returning before ended), each once. */
-    val entries: List<CalendarEntry> = emptyList(),
-    val byDate: Map<LocalDate, List<CalendarEntry>> = emptyMap(),
-    val dated: Int = 0,
-    val followed: Int = 0,
-    val refreshing: Boolean = false,
-    val loaded: Boolean = false,
-    val today: LocalDate = LocalDate.now()
+    val days: List<CalendarDay> = emptyList(),
+    val daysByDate: Map<LocalDate, CalendarDay> = emptyMap(),
+    val today: LocalDate = LocalDate.now(),
+    val firstMonth: YearMonth = YearMonth.now(),
+    val lastMonth: YearMonth = YearMonth.now(),
+    val focusDayIndex: Int = 0,
+    val focusReady: Boolean = false,
+    val isLoaded: Boolean = false,
+    val isRefreshing: Boolean = false,
+    val blurUnwatchedEpisodes: Boolean = false,
+    val useEpisodeThumbnails: Boolean = true,
+    val watchedKeys: Set<String> = emptySet()
 )
 
+private data class CalendarArtwork(
+    val blurUnwatchedEpisodes: Boolean,
+    val useEpisodeThumbnails: Boolean
+)
+
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
-    private val repository: CalendarRepository
+    private val calendarRepository: CalendarRepository,
+    private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
+    private val watchProgressRepository: WatchProgressRepository
 ) : ViewModel() {
+    private val refreshBaseline = calendarRepository.completedRefreshes.value
+    private var startedWithCache: Boolean? = null
 
-    val uiState: StateFlow<CalendarUiState> = repository.state
-        .map { build(it, LocalDate.now()) }
+    val viewMode: StateFlow<CalendarViewMode?> = layoutPreferenceDataStore.calendarViewMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val artwork = combine(
+        layoutPreferenceDataStore.blurContinueWatchingNextUp,
+        layoutPreferenceDataStore.useEpisodeThumbnailsInCw
+    ) { blur, useEpisodeThumbnails ->
+        CalendarArtwork(blurUnwatchedEpisodes = blur, useEpisodeThumbnails = useEpisodeThumbnails)
+    }
+
+    val uiState: StateFlow<CalendarUiState> = combine(
+        calendarRepository.series,
+        calendarRepository.isRefreshing,
+        calendarRepository.completedRefreshes,
+        artwork,
+        watchProgressRepository.allProgress
+    ) { series, refreshing, completed, artwork, _ ->
+        val zone = ZoneId.systemDefault()
+        val nowMs = System.currentTimeMillis()
+        val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        val firstMonth = YearMonth.from(today).minusMonths(1)
+        val horizon = today.plusDays(CALENDAR_FUTURE_DAYS)
+        val allDays = buildCalendarDays(series, nowMs, zone, firstMonth.atDay(1), horizon, ::formatEpisodeAirDateLabel)
+        val agendaStart = today.minusDays(CALENDAR_PAST_DAYS)
+        val days = allDays.filter { !it.date.isBefore(agendaStart) }
+        val lastDataMonth = allDays.lastOrNull()?.let { YearMonth.from(it.date) }
+        val lastMonth = listOfNotNull(YearMonth.from(today).plusMonths(1), lastDataMonth).max()
+        val cached = startedWithCache ?: days.isNotEmpty().also { startedWithCache = it }
+        val refreshed = completed > refreshBaseline
+        CalendarUiState(
+            days = days,
+            daysByDate = allDays.associateBy { it.date },
+            today = today,
+            firstMonth = firstMonth,
+            lastMonth = lastMonth,
+            focusDayIndex = calendarFocusDayIndex(days, today),
+            focusReady = days.isNotEmpty() && (cached || refreshed),
+            isLoaded = allDays.isNotEmpty() || refreshed,
+            isRefreshing = refreshing,
+            blurUnwatchedEpisodes = artwork.blurUnwatchedEpisodes,
+            useEpisodeThumbnails = artwork.useEpisodeThumbnails,
+            watchedKeys = if (artwork.blurUnwatchedEpisodes) {
+                calendarWatchedKeys(
+                    allDays,
+                    watchProgressRepository.getWatchedShowEpisodes(),
+                    watchProgressRepository.getShowIdSiblings()
+                )
+            } else {
+                emptySet()
+            }
+        )
+    }
+        .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, build(repository.state.value, LocalDate.now()))
-
-    /** The show focus was last on, so coming back from its page lands on it again. */
-    var lastFocusedId: String? = null
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SHARE_TIMEOUT_MS), CalendarUiState())
 
     init {
-        viewModelScope.launch { repository.refresh() }
+        calendarRepository.targets
+            .map { targets -> targets.map { it.contentId } }
+            .distinctUntilChanged()
+            .debounce(REFRESH_DEBOUNCE_MS)
+            .onEach { calendarRepository.refresh() }
+            .launchIn(viewModelScope)
     }
 
-    fun toggleReminder(showId: String) {
-        viewModelScope.launch { repository.toggleReminder(showId) }
-    }
-
-    companion object {
-        internal fun build(snapshot: CalendarRepository.Snapshot, today: LocalDate): CalendarUiState {
-            val dated = ArrayList<CalendarEntry>()
-            val undated = ArrayList<CalendarEntry>()
-            for (show in snapshot.shows) {
-                val reminder = show.id in snapshot.reminders
-                val next = show.upcoming(today)
-                val date = next?.airDate
-                if (next != null && date != null) {
-                    val days = ChronoUnit.DAYS.between(today, date)
-                    val group = when {
-                        days <= 0L -> CalendarGroup.TODAY
-                        days < 7L -> CalendarGroup.WEEK
-                        else -> CalendarGroup.LATER
-                    }
-                    dated += CalendarEntry(show, next, date, days, group, reminder)
-                } else {
-                    // Not asked yet: it may well turn out to have a date, or to have ended.
-                    if (show.fetchedAt == 0L) continue
-                    // Finished shows without a new episode have nothing left to wait for.
-                    if (show.status.finished) continue
-                    undated += CalendarEntry(show, show.last, null, null, CalendarGroup.NO_DATE, reminder)
-                }
-            }
-            dated.sortWith(compareBy<CalendarEntry> { it.date }.thenBy { it.show.title.lowercase() })
-            undated.sortWith(compareBy<CalendarEntry> { it.show.status.ordinal }.thenBy { it.show.title.lowercase() })
-            return CalendarUiState(
-                entries = dated + undated,
-                byDate = dated.groupBy { it.date!! },
-                dated = dated.size,
-                followed = snapshot.followed,
-                refreshing = snapshot.refreshing,
-                loaded = snapshot.loaded,
-                today = today
-            )
-        }
+    fun setViewMode(mode: CalendarViewMode) {
+        viewModelScope.launch { layoutPreferenceDataStore.setCalendarViewMode(mode) }
     }
 }
