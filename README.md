@@ -28,8 +28,16 @@ Detektor dla aplikacji IPTV na Android TV. Przy włączeniu programu z catch-upu
 - `gemini/`: wszystko w 9 plikach do czytania przez model (8 × tekst i PDF z klatkami 36 błędnych programów).
 - `gemini_pelna/`: tekst wszystkich ~900 plików projektu w 5 plikach, ze spisem w `00_START_TUTAJ.txt`.
 
-Nie ma tu:
-- arkuszy klatek JPG (~200 MB) i paczek ZIP;
+**Gałęzie:**
+- `adskip-catchup` (lekka, ~32 MB): bez arkuszy JPG, mieści się w limicie importu kodu w Gemini (100 MB).
+- `adskip-catchup-klatki`: to samo plus wszystkie arkusze klatek JPG (840 plików, ~200 MB):
+  - `prototype/out*/…/arkusz.jpg`: próbki detektora z wynikiem klatki;
+  - `prototype/out*/…/granica.jpg`: klatki przy granicy;
+  - `prototype/out_holdout2/gt/`: arkusze, z których na ślepo oznaczono prawdziwe starty;
+  - `results/klatki_*`: klatki z pomiaru dostawcy.
+
+W żadnej gałęzi nie ma:
+- paczek ZIP;
 - pamięci podręcznej fragmentów wideo;
 - adresów strumieni z tokenami.
 
