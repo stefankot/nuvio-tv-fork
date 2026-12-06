@@ -8,6 +8,7 @@ Detektor dla aplikacji IPTV na Android TV. Przy włączeniu programu z catch-upu
 
 | Dla kogo | Plik |
 |---|---|
+| **Wdrożenie w Nuvio (model AI / programista)** | [`handoff_nuvio/HANDOFF_NUVIO.md`](handoff_nuvio/HANDOFF_NUVIO.md): specyfikacja v2.1, plan integracji z forkiem Nuvio, dekodowanie na Androidzie, złote dane testowe (120 programów), gotowy prompt |
 | Model AI (np. Gemini) | [`gemini/00_START_TUTAJ.txt`](gemini/00_START_TUTAJ.txt): cel, ograniczenia, przyczyny błędów, pytania do analizy, mapa plików |
 | Szybki przegląd | [`HANDOFF.md`](HANDOFF.md) |
 | Pełne zadanie i historia wyników | [`PROMPT.md`](PROMPT.md) |

@@ -1,0 +1,1076 @@
+[
+{
+"name": "PL: 13 Ulica",
+"id": "ch854",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Active Family",
+"id": "ch855",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Adventure",
+"id": "ch856",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Ale Kino+ HD",
+"id": "ch857",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Animal Planet HD",
+"id": "ch858",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: AXN",
+"id": "ch859",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: AXN Black",
+"id": "ch860",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: AXN White",
+"id": "ch861",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: AXN Spin HD",
+"id": "ch862",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: AMC HD",
+"id": "ch2141",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: BBC Earth HD",
+"id": "ch863",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: BBC First HD",
+"id": "ch864",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: BBC Brit HD",
+"id": "ch2143",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: BBC Lifestyle HD",
+"id": "ch2147",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: BBC CBeebies",
+"id": "ch2175",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Biznes24 HD",
+"id": "ch2157",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Premium HD",
+"id": "ch865",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ 1",
+"id": "ch866",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Dokument HD",
+"id": "ch867",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ 360 HD",
+"id": "ch868",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Film HD",
+"id": "ch869",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Now",
+"id": "ch870",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Seriale HD",
+"id": "ch871",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Domo HD",
+"id": "ch885",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Sport HD",
+"id": "ch872",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Sport 2 HD",
+"id": "ch873",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Sport 3 HD",
+"id": "ch874",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Sport 4 HD",
+"id": "ch875",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Sport 5 HD",
+"id": "ch920",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 1 HD (without guarantee)",
+"id": "ch2188",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 2 HD (without guarantee)",
+"id": "ch2148",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 3 HD",
+"id": "ch2149",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 4 HD",
+"id": "ch2152",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 5 HD",
+"id": "ch3731",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 6 HD",
+"id": "ch3732",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Canal+ Extra 7 HD",
+"id": "ch3733",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Cinemax HD",
+"id": "ch878",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Cinemax 2",
+"id": "ch877",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Comedy Сentral HD",
+"id": "ch879",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Cartoon Network",
+"id": "ch2182",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Crime and Investigation HD",
+"id": "ch880",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Discovery HD",
+"id": "ch881",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Discovery Historia",
+"id": "ch882",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Discovery Life HD",
+"id": "ch883",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Discovery Science",
+"id": "ch884",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Discovery Turbo Xtra HD",
+"id": "ch915",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Da Vinci HD",
+"id": "ch2176",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Disney Jr",
+"id": "ch2204",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: E! Entertainment",
+"id": "ch886",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eleven Sports 1 4K",
+"id": "ch637",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eleven Sports 1 HD",
+"id": "ch887",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eleven Sports 2 HD",
+"id": "ch888",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eleven Sports 3 HD",
+"id": "ch889",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eleven Sports 4 HD",
+"id": "ch890",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eurosport 1 HD",
+"id": "ch891",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eurosport 2 HD",
+"id": "ch892",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eurosport 3 HD",
+"id": "ch4046",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eurosport 4 HD",
+"id": "ch4047",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Extreme Sports",
+"id": "ch893",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Epic Drama HD",
+"id": "ch2144",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Eska TV HD",
+"id": "ch3734",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FightBox",
+"id": "ch894",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Fokus TV HD",
+"id": "ch3724",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Fightklub HD",
+"id": "ch895",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ Action",
+"id": "ch896",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ Festival",
+"id": "ch897",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ Emotion",
+"id": "ch898",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ Comedy",
+"id": "ch899",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ Hits",
+"id": "ch900",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Food Network",
+"id": "ch901",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FX HD",
+"id": "ch903",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FX Comedy",
+"id": "ch902",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: History HD",
+"id": "ch909",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: H2",
+"id": "ch904",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: HBO HD",
+"id": "ch907",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: HBO 2 HD",
+"id": "ch905",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: HBO 3 HD",
+"id": "ch906",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Home TV HD",
+"id": "ch2146",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: HGTV",
+"id": "ch908",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Investigation Discovery HD",
+"id": "ch876",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Kino Polska",
+"id": "ch911",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Kino Polska Muzyka",
+"id": "ch912",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: FilmBox+ One HD",
+"id": "ch913",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Kuchnia+ HD",
+"id": "ch914",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Kanal Zero TV HD",
+"id": "ch4148",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Love Nature UHD",
+"id": "ch3725",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: MiniMini HD",
+"id": "ch916",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Motowizja",
+"id": "ch917",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: MTV Music Polska",
+"id": "ch2110",
+"ts": "0",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Metro HD",
+"id": "ch2185",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Museum 4K",
+"id": "ch3728",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: MyZen TV UHD",
+"id": "ch3727",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nat Geo HD",
+"id": "ch919",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nat Geo Wild HD",
+"id": "ch918",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nuta TV HD",
+"id": "ch2191",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nickelodeon Polska",
+"id": "ch2192",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nicktoons HD",
+"id": "ch2156",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Novelas+ HD",
+"id": "ch3722",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Nowa TV HD",
+"id": "ch3730",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Planete+ HD",
+"id": "ch921",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat HD",
+"id": "ch926",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat 2 HD",
+"id": "ch922",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Comedy Central Extra",
+"id": "ch942",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Cafe HD",
+"id": "ch923",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Doku",
+"id": "ch924",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Film HD",
+"id": "ch925",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Film 2 HD",
+"id": "ch3736",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Seriale HD",
+"id": "ch3211",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Music HD",
+"id": "ch927",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat News HD",
+"id": "ch929",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat News 2 HD",
+"id": "ch928",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Play HD",
+"id": "ch930",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Rodzina",
+"id": "ch931",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat X HD",
+"id": "ch3723",
+"ts": "3",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat JimJam",
+"id": "ch910",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport 1 HD",
+"id": "ch932",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport 2 HD",
+"id": "ch933",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport 3 HD",
+"id": "ch2489",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Premium 1 HD",
+"id": "ch934",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Premium 2 HD",
+"id": "ch935",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Extra 1 HD",
+"id": "ch2092",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Extra 2 HD",
+"id": "ch2089",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Extra 3 HD",
+"id": "ch2090",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Extra 4 HD",
+"id": "ch2091",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polsat Sport Fight HD",
+"id": "ch2200",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Power TV HD",
+"id": "ch2190",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Polo TV HD",
+"id": "ch3735",
+"ts": "6",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Paramount Network HD",
+"id": "ch3729",
+"ts": "3",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Romance TV HD",
+"id": "ch2150",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Show TV HD",
+"id": "ch2153",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: SkyShowtime 1 HD",
+"id": "ch2194",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: SkyShowtime 2 HD",
+"id": "ch2155",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: SciFi HD",
+"id": "ch936",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Stars TV",
+"id": "ch2145",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Sport Klub HD",
+"id": "ch937",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Super Polsat HD",
+"id": "ch939",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Sundance Channel HD",
+"id": "ch938",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: StudioMed TV HD",
+"id": "ch2187",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Stopklatka TV",
+"id": "ch2201",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Travelxp 4k",
+"id": "ch3726",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Teletoon+ HD",
+"id": "ch940",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TLC HD",
+"id": "ch941",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Travel Channel",
+"id": "ch943",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TTV",
+"id": "ch944",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TV 6",
+"id": "ch945",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TV Puls",
+"id": "ch946",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TV Puls 2",
+"id": "ch947",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TV4 HD",
+"id": "ch948",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN",
+"id": "ch949",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN 24",
+"id": "ch950",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN 24 BiS",
+"id": "ch951",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN 7",
+"id": "ch952",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN Fabula",
+"id": "ch953",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN Style",
+"id": "ch954",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVN Turbo",
+"id": "ch955",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP HD",
+"id": "ch959",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP 1 HD",
+"id": "ch956",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP 2 HD",
+"id": "ch957",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP 3",
+"id": "ch966",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP ABC",
+"id": "ch958",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Historia",
+"id": "ch960",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Rozrywka",
+"id": "ch961",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Seriale",
+"id": "ch962",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Sport HD",
+"id": "ch963",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Info",
+"id": "ch964",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Kultura",
+"id": "ch965",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVP Polonia",
+"id": "ch2183",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TVS",
+"id": "ch2135",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Tele5 HD",
+"id": "ch2186",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: TV Republika",
+"id": "ch2136",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Viasat History",
+"id": "ch967",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Viasat Nature HD",
+"id": "ch2139",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Viasat Explore HD",
+"id": "ch2140",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: WP",
+"id": "ch968",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: wPolsce.pl HD",
+"id": "ch2184",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Warner TV HD",
+"id": "ch2065",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Wydarzenia 24 HD",
+"id": "ch2206",
+"ts": "7",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Water Planet",
+"id": "ch3737",
+"ts": "3",
+"grp": "2. Poland"
+},
+{
+"name": "PL: Zoom TV",
+"id": "ch2205",
+"ts": "7",
+"grp": "2. Poland"
+}
+]
