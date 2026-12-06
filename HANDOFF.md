@@ -1,5 +1,8 @@
 # Handoff: pomijanie reklam w catch-upie IPTV (polskie kanały), stan na 6.12.2026 (wieczór)
 
+> **Wdrożenie w aplikacji Nuvio:** paczka [`handoff_nuvio/`](handoff_nuvio/HANDOFF_NUVIO.md): specyfikacja v2.1,
+> plan integracji, dekodowanie na Androidzie, fixtures 120 programów z kontrolą 120/120, prompt dla modelu.
+>
 > **Najnowsze (6.12 wieczór): AdSkip v2 i ślepy holdout 3**, szczegóły w `ADSKIP_V2_2026-12-06.md`.
 >
 > Wdrożone rekomendacje #1–#7 z analizy zewnętrznej (`docs/analiza_zewnetrzna_v2/`).

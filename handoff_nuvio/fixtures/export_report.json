@@ -1,0 +1,722 @@
+[
+ {
+  "id": "PL_TVN_20261201_1030Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_20261202_1240Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_20261201_1915Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_HD_20261202_0720Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_HD_20261201_1555Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_HD_20261202_1855Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_20261206_0735Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_20261202_1100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_20261201_1940Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_News_HD_20261201_1000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_News_HD_20261201_1100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_News_HD_20261202_1700Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Info_20261202_1030Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Info_20261202_1400Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Info_20261201_1858Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV4_HD_20261206_0705Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV4_HD_20261201_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV4_HD_20261202_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_1_HD_20261201_0715Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_1_HD_20261202_1625Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_1_HD_20261201_1705Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_2_HD_20261202_1035Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_2_HD_20261201_1620Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_2_HD_20261202_2050Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_7_20261206_0610Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_7_20261202_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_7_20261201_1700Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_2_HD_20261201_0830Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_2_HD_20261201_1400Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_2_HD_20261202_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_20261202_0900Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_20261202_1200Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_20261201_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_6_20261206_1050Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_6_20261201_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_6_20261202_1700Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TTV_20261201_0935Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TTV_20261202_1610Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TTV_20261201_2100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Cafe_HD_20261202_0800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Cafe_HD_20261201_1330Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Cafe_HD_20261202_2100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Style_20261206_1030Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Style_20261202_1225Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Style_20261201_1950Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Turbo_20261201_0725Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Turbo_20261201_1330Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Turbo_20261202_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Stopklatka_TV_20261202_0800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Stopklatka_TV_20261202_1300Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Stopklatka_TV_20261201_1700Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Nowa_TV_HD_20261206_0630Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Nowa_TV_HD_20261201_1630Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Nowa_TV_HD_20261202_1810Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Republika_20261201_1001Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Republika_20261202_1400Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Republika_20261201_1950Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_wPolsce_pl_HD_20261202_1000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_wPolsce_pl_HD_20261201_1300Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_wPolsce_pl_HD_20261202_1925Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_BiS_20261206_0615Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_BiS_20261202_1330Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_24_BiS_20261201_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Metro_HD_20261201_1040Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Metro_HD_20261201_1620Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Metro_HD_20261202_2005Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Zoom_TV_20261202_0755Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Zoom_TV_20261202_1425Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Zoom_TV_20261201_2105Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_WP_20261206_1010Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_WP_20261201_1400Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_WP_20261202_2000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Fokus_TV_HD_20261201_0900Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Fokus_TV_HD_20261202_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Fokus_TV_HD_20261201_2000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Super_Polsat_HD_20261202_0730Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Super_Polsat_HD_20261201_1130Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Super_Polsat_HD_20261202_1900Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_2_20261206_0750Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_2_20261202_1100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TV_Puls_2_20261201_2000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Play_HD_20261201_0825Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Play_HD_20261201_1610Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Play_HD_20261202_1835Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Seriale_20261202_0725Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Seriale_20261202_1340Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVP_Seriale_20261201_2125Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_20261206_0940Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_20261201_1520Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_20261202_1810Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Comedy_Сentral_HD_20261201_0725Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Comedy_Сentral_HD_20261202_1500Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Comedy_Сentral_HD_20261201_2030Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Discovery_HD_20261202_0800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Discovery_HD_20261201_1200Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Discovery_HD_20261202_2100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TLC_HD_20261206_0600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TLC_HD_20261202_1500Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TLC_HD_20261201_2100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Fabula_20261201_0820Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Fabula_20261201_1505Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_TVN_Fabula_20261202_2110Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Sport_1_HD_20261202_0730Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Sport_1_HD_20261202_1230Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Polsat_Sport_1_HD_20261201_1955Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_1_HD_20261206_0920Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_1_HD_20261201_1630Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_1_HD_20261202_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Animal_Planet_HD_20261201_1000Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Animal_Planet_HD_20261202_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Animal_Planet_HD_20261201_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Investigation_Discovery_HD_20261202_0800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Investigation_Discovery_HD_20261201_1600Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Investigation_Discovery_HD_20261202_1800Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_White_20261206_0710Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_White_20261202_1230Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_AXN_White_20261201_2055Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_2_HD_20261201_0959Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_2_HD_20261201_1100Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ },
+ {
+  "id": "PL_Eurosport_2_HD_20261202_1759Z",
+  "error": null,
+  "diffs": [],
+  "network_attempts": 0
+ }
+]
