@@ -70,7 +70,7 @@ Kotlin 2.3.0, Gradle 8.13, Hilt 2.58, Media3 1.8.0 → jeden build Gradle dla ob
 | Brak trwałych grup scalania (reguły wersji liczone w locie) | `core/live/ChannelVersions.kt`, `core/catalog/ProviderCatalogMetadata.kt` | P5, słaby punkt #3 |
 | Szukanie w EPG: `LIKE` / skan w Kotlinie dla znaków spoza ASCII, brak FTS EPG, brak odrzucania pustych wpisów, brak ETag/304 | `core/database/dao/EpgDao.kt:152–169` | P7 (krytyczna) |
 | `#EXTGRP` ignorowane | `core/parser/M3uParser.kt:132` | S2 |
-| Cache Coil zależny od `isLowRamDevice` → do 64 MB na boksie bez tej flagi | `app/.../OwnTVApp.kt:184, 205, 255` | P6 (krytyczna) |
+| Cache Coil liczony od sterty, nie od fizycznego RAM: bez flagi `isLowRamDevice` = 15% sterty (max 64 MB) → przy `heapgrowthlimit` > ~213 MB przekracza budżet 24–32 MB | `app/.../OwnTVApp.kt:184, 205, 255` | P6 (krytyczna) |
 | Brak współdzielonego połączenia (StreamHub) | `player-core` | P8 |
 | Login i hasło źródła jawnym tekstem w Room; adresy strumieni Xtream z loginem/hasłem budowane w syncu i zapisywane w każdym wierszu | `core/database/entity/ProfileEntities.kt:53–54`; `core/parser/XtreamClient.kt:614–616`; `XtreamSyncer.kt:92, 139` | P12 → decyzja D11 |
 
