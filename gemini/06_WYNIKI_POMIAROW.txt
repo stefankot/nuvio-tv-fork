@@ -1,0 +1,1438 @@
+06 Tabele wyników i pomiarów
+============================
+Pierwsze trzy to ocena holdout 2:
+- skuteczność z 95% CI;
+- skutek dla widza;
+- podziały;
+- każdy program przy 4, 6 i 8 naraz.
+Dalej:
+- eksperyment bez yadif;
+- M per kanał;
+- pobieranie pełnych fragmentów przy 1–8 naraz;
+- pomiary optymalizacji z 6.12 (na 21 starszych programach).
+Zawartość (pliki źródłowe w tej kolejności):
+  - results/holdout2_2026-12-06/ocena_holdout2.md
+  - results/holdout2_2026-12-06/ocena_holdout2_100Mb.md
+  - results/holdout2_2026-12-06/ocena_holdout2_50Mb.md
+  - results/holdout2_2026-12-06/exp2_bez_yadif.md
+  - results/holdout2_2026-12-06/exp2_dekodowanie.log
+  - results/holdout2_2026-12-06/m_per_kanal.log
+  - results/full_bench_2026-12-06/full_bench.log
+  - results/full_bench_2026-12-06/compare_measured_full.md
+  - results/full_bench_2026-12-06/compare_old_model.md
+  - results/opt_2026-12-06/par_bench.log
+  - results/opt_2026-12-06/compare.md
+  - results/opt_2026-12-06/replay_par4_6_8.txt
+  - results/opt_2026-12-06/fail_sim.txt
+  - results/opt_2026-12-06/ncc_check.txt
+  - results/opt_2026-12-06/idr_size.log
+  - results/opt_2026-12-06/evaluate_out_opt.txt
+  - results/opt_2026-12-06/test_adskip.txt
+
+
+===== PLIK: results/holdout2_2026-12-06/ocena_holdout2.md =====
+
+## Holdout 2: 95 programów z oceną, 39 z 36 kanałów nowych
+
+- poza oceną: PL: Metro HD|2026-12-05 21:20 (brak wyniki.json)
+
+### Skuteczność i czas (model czasu: zmierzony 6.12, bez ograniczenia łącza (jak w pomiarze z chmury))
+
+| Wariant | zbiór | n | ścisła | 95 % CI | łagodna | 95 % CI | ucina program | czas śr. | mediana | p90 | ≤ 5 s | odtworzenie = zapis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| par6 (cięcie TS, runda 1.11 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 5.57 s | 5.01 s | 7.77 s | 47/95 | 92/95 |
+| par6 (cięcie TS, runda 1.11 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 5.50 s | 5.01 s | 7.60 s | 43/88 | 85/88 |
+| par4 (cięcie TS, runda 1.07 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 6.55 s | 6.27 s | 8.56 s | 19/95 | 93/95 |
+| par4 (cięcie TS, runda 1.07 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 6.54 s | 6.27 s | 8.46 s | 15/88 | 86/88 |
+| par8 (cięcie TS, runda 1.17 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 4.99 s | 4.19 s | 7.02 s | 66/95 | 91/95 |
+| par8 (cięcie TS, runda 1.17 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 4.96 s | 4.19 s | 7.02 s | 62/88 | 84/88 |
+
+### Wariant par6 według: typ kanału
+
+| typ kanału | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| informacyjny | 15 | 7 (47 %) | 7 (47 %) | 6 | 5.72 s |
+| naziemny tematyczny | 28 | 17 (61 %) | 17 (61 %) | 2 | 5.34 s |
+| ogólny | 17 | 13 (76 %) | 13 (76 %) | 1 | 5.33 s |
+| płatny rozrywkowy | 29 | 19 (66 %) | 19 (66 %) | 2 | 5.19 s |
+| sportowy | 6 | 3 (50 %) | 3 (50 %) | 1 | 8.74 s |
+
+### Wariant par6 według: kanał nowy / ze starych zbiorów
+
+| kanał nowy / ze starych zbiorów | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| kanał ze starych zbiorów | 56 | 38 (68 %) | 38 (68 %) | 9 | 5.54 s |
+| nowy kanał | 39 | 21 (54 %) | 21 (54 %) | 3 | 5.60 s |
+
+### Wariant par6 według: pora
+
+| pora | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| popołudnie | 33 | 20 (61 %) | 20 (61 %) | 5 | 5.13 s |
+| rano | 30 | 16 (53 %) | 16 (53 %) | 4 | 5.18 s |
+| wieczór | 32 | 23 (72 %) | 23 (72 %) | 3 | 6.38 s |
+
+### Wariant par6 według: dzień (EPG, czas polski)
+
+| dzień (EPG, czas polski) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| 03.12 | 30 | 17 (57 %) | 17 (57 %) | 4 | 5.44 s |
+| 04.12 | 35 | 23 (66 %) | 23 (66 %) | 3 | 5.64 s |
+| 05.12 | 30 | 19 (63 %) | 19 (63 %) | 5 | 5.62 s |
+
+### Wariant par6 według: rodzaj przejścia (prawda)
+
+| rodzaj przejścia (prawda) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| bez reklam (zmiana programu / ciągła transmisja) | 10 | 10 (100 %) | 10 (100 %) | 0 | 4.44 s |
+| reklamy przed startem | 76 | 49 (64 %) | 49 (64 %) | 8 | 5.76 s |
+| start poza oknem −120…+480 s | 6 | 0 (0 %) | 0 (0 %) | 2 | 5.51 s |
+| tylko zapowiedzi kanału | 3 | 0 (0 %) | 0 (0 %) | 2 | 4.46 s |
+
+### Skutek dla widza (względem odtwarzania od startu z EPG bez tej funkcji)
+
+| Wariant | poprawnie | bez szkody (nie przewinął albo zostaje część reklam) | szkodliwie (przewinął w głąb programu) |
+|---|---|---|---|
+| par6 | 59 (62.1 %) | 27 (28.4 %) | 9 (9.5 %): TVN 24 +18 s, Polsat News HD +8 s, Polsat News HD +4 s, Polsat News HD +7 s, Polsat 2 HD +59 s, wPolsce.pl HD +4 s, wPolsce.pl HD +10 s, TV Puls 2 +2 s, Eurosport 1 HD +686 s |
+| par4 | 59 (62.1 %) | 28 (29.5 %) | 8 (8.4 %): TVN 24 +18 s, Polsat News HD +8 s, Polsat News HD +4 s, Polsat News HD +7 s, Polsat 2 HD +59 s, wPolsce.pl HD +4 s, wPolsce.pl HD +10 s, TV Puls 2 +2 s |
+| par8 | 59 (62.1 %) | 28 (29.5 %) | 8 (8.4 %): TVN 24 +18 s, Polsat News HD +8 s, Polsat News HD +4 s, Polsat News HD +7 s, Polsat 2 HD +59 s, wPolsce.pl HD +4 s, wPolsce.pl HD +10 s, TV Puls 2 +2 s |
+
+### Rodzaje wyników (wariant par6)
+
+- ok: 49
+- nie przewinął (zostaje reklama/zapowiedzi): 16
+- ucina program: 12
+- ok (bez przewijania): 10
+- za wcześnie (zostaje część reklam/zapowiedzi): 8
+
+### Programy z błędem (wariant par6, ścisła)
+
+| program | tytuł | prawda | rodzaj | lądowanie | stan | błąd | wynik |
+|---|---|---|---|---|---|---|---|
+| PL: Polsat HD|2026-12-04 10:40 | Na ratunek 112: Ojcowizna (943) | 772.5 | P→R→P, start poza oknem detektora (> +480 s) | 0.0 | limit | -772.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat HD|2026-12-05 11:55 | Pokochaj lub sprzedaj (4) | -50.5 | R→P | 0.0 | limit | 50.5 | ucina program |
+| PL: TVN 24|2026-12-03 12:00 | Serwis informacyjny, Prognoza pogody | 28.5 | R→P | 46.8 | R→P | 18.3 | ucina program |
+| PL: Polsat News HD|2026-12-03 07:00 | Nowy dzień | 0.0 | R→P | 7.9 | R→P | 7.9 | ucina program |
+| PL: Polsat News HD|2026-12-04 14:00 | W rytmie dnia - serwis informacyjny | 18.4 | R→P | 22.3 | R→P | 3.9 | ucina program |
+| PL: Polsat News HD|2026-12-05 18:15 | Prezydenci i premierzy | 253.8 | R→P (plansza 'za chwilę' 71 s) | 260.9 | R→P | 7.1 | ucina program |
+| PL: TVP 1 HD|2026-12-05 18:00 | Piłka nożna kobiet: Eliminacje mistrzost | 52.4 | P→R→P | 0.0 | samo R | -52.4 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TVP 2 HD|2026-12-04 06:30 | Pytanie na śniadanie - pobudka | 85.3 | R→P (niejednoznaczne: świąteczna zapowiedź z prowadzącymi) | 39.3 | R→P | -46.0 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Polsat 2 HD|2026-12-03 09:30 | Sekrety rodziny: Spalony dom (304) | 56.2 | P→R→P (tylko zapowiedzi kanału) | 115.2 | R→P | 59.0 | ucina program |
+| PL: TTV|2026-12-04 11:35 | Zakup w ciemno 3 (20/40) | 19.7 | P→R→P | 0.0 | brak | -19.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TTV|2026-12-05 20:00 | Gogglebox. Przed telewizorem 23 (7/15) | 220.4 | P→R→P | 126.9 | P→R→P | -93.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-05 06:30 | Interwencja - taka jest Polska (574) | -213.9 | start przed EPG (poza oknem) | 0.0 | samo P | 213.9 | ucina program |
+| PL: Nowa TV HD|2026-12-03 15:00 | Świat według Bundych 4: 976-SHOE (65) | 516.5 | start po oknie (poza oknem) | 0.0 | samo P | -516.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-04 19:10 | Miodowe lata: W pułapce (45) | 184.2 | P→R→P | 0.0 | limit | -184.2 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Republika|2026-12-03 07:30 | Michał #Rachoń | 1925.3 | start po oknie (poza oknem) | 0.0 | samo P | -1925.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: wPolsce.pl HD|2026-12-04 09:00 | Kontra | 34.1 | P→R→P | 38.1 | R→P | 4.0 | ucina program |
+| PL: wPolsce.pl HD|2026-12-05 11:00 | Raport extra | 56.2 | P→R→P | 65.8 | R→P | 9.6 | ucina program |
+| PL: wPolsce.pl HD|2026-12-03 20:45 | Polityka na deser | 149.6 | P→R→P | 0.0 | limit | -149.6 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Metro HD|2026-12-04 12:40 | Fachowcy (5/20) | 484.5 | start po oknie (poza oknem) | 0.0 | samo P | -484.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Zoom TV|2026-12-04 07:00 | Strażnik Teksasu 5: Ostatnia deska ratun | 122.7 | P→R→P | 87.4 | P→R→P | -35.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: WP|2026-12-05 08:05 | Komisarz Cassandre: Zbrodnie w Alpach 7  | 49.5 | P→R→P | 0.0 | samo P | -49.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: WP|2026-12-03 16:00 | Inspektor Vera 3 (2) | 101.4 | P→R→P | -39.7 | R→P | -141.1 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Super Polsat HD|2026-12-03 17:25 | Świat według Kiepskich: Upiór (495) | 169.1 | P→R→P | 0.0 | brak | -169.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Puls 2|2026-12-03 15:00 | Koci domek Gabi: Bandytek Najkotek (23) | 35.1 | P→zapowiedź kanału→P | 37.4 | P→R→P | 2.3 | ucina program |
+| PL: Polsat Play HD|2026-12-03 10:30 | Hardkorowy lombard (33) | 95.3 | P→R→P | 0.0 | samo P | -95.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat Play HD|2026-12-04 12:30 | Hardkorowy lombard (43) | 66.3 | P→R→P | 0.0 | brak | -66.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-05 07:45 | Zabójcza broń (9) | 64.1 | P→R→P | 0.0 | samo P | -64.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-03 11:35 | Detektyw Monk 2 (10) | 199.3 | P→R→P | 0.0 | samo P | -199.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-04 19:05 | Castle 4 (21) | 221.7 | P→R→P | 0.0 | brak | -221.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-03 07:00 | Dwóch i pół: Najgorsze to dorobić się ga | 8.7 | P→R→P | -9.9 | P→R→P | -18.6 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-05 19:00 | Dwoje do poprawki | -33.2 | P→R→P | 0.0 | limit | 33.2 | ucina program |
+| PL: Discovery HD|2026-12-04 10:00 | Złoto drwali: Z powrotem wśród żywych | 26.6 | P→R→P | -68.9 | R→P | -95.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Discovery HD|2026-12-05 14:00 | Celnicy na straży Niemiec: To będzie kos | 42.1 | P→R→P | -1.2 | R→P | -43.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-05 08:25 | Kombinacja norweska kobiet: Zawody Pucha | 18.9 | P→R→P | 0.0 | limit | -18.9 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-03 16:30 | Skeleton: Zawody Pucharu Świata w Altenb | 19.2 | P→R→P | 6.8 | R→P | -12.4 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-04 18:30 | Narciarstwo alpejskie: Zawody Pucharu Św | -508.6 | start przed EPG (poza oknem) | 177.1 | P→R→P | 685.7 | ucina program |
+
+### Wszystkie programy (par6)
+
+| program | prawda | ląd | błąd | wynik | próbki | rundy | pełne | czas |
+|---|---|---|---|---|---|---|---|---|
+| PL: TVN|2026-12-03 10:30 | 39.3 | 39.6 | 0.3 | ok | 11 | 3 | 4 | 4.02 |
+| PL: TVN|2026-12-04 13:40 | -9.4 | -10.9 | -1.5 | ok | 10 | 3 | 4 | 3.90 |
+| PL: TVN|2026-12-05 18:00 | 1.1 | 1.5 | 0.4 | ok | 8 | 2 | 4 | 4.29 |
+| PL: Polsat HD|2026-12-04 10:40 | 772.5 | 0.0 | -772.5 | nie przewinął (zostaje reklama/zapowiedzi) | 38 | 8 | 0 | 8.88 |
+| PL: Polsat HD|2026-12-05 11:55 | -50.5 | 0.0 | 50.5 | ucina program | 40 | 8 | 0 | 8.88 |
+| PL: Polsat HD|2026-12-03 19:30 | 195.5 | 194.7 | -0.8 | ok | 23 | 5 | 4 | 6.12 |
+| PL: TVN 24|2026-12-03 12:00 | 28.5 | 46.8 | 18.3 | ucina program | 10 | 2 | 5 | 4.22 |
+| PL: TVN 24|2026-12-04 18:25 | 157.3 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: Polsat News HD|2026-12-03 07:00 | 0.0 | 7.9 | 7.9 | ucina program | 9 | 2 | 5 | 4.27 |
+| PL: Polsat News HD|2026-12-04 14:00 | 18.4 | 22.3 | 3.9 | ucina program | 10 | 2 | 5 | 5.33 |
+| PL: Polsat News HD|2026-12-05 18:15 | 253.8 | 260.9 | 7.1 | ucina program | 22 | 4 | 5 | 7.55 |
+| PL: TVP Info|2026-12-04 07:05 | 70.2 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: TVP Info|2026-12-05 16:15 | 28.5 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: TVP Info|2026-12-03 20:45 | 12.9 | 13.4 | 0.5 | ok | 10 | 2 | 5 | 5.33 |
+| PL: TV4 HD|2026-12-05 09:35 | 39.9 | 40.7 | 0.8 | ok | 11 | 3 | 4 | 4.02 |
+| PL: TV4 HD|2026-12-03 16:00 | 15.8 | 17.7 | 1.9 | ok | 11 | 3 | 5 | 5.40 |
+| PL: TV4 HD|2026-12-04 18:00 | 42.3 | 41.9 | -0.4 | ok | 12 | 4 | 4 | 4.74 |
+| PL: TVP 1 HD|2026-12-04 16:25 | 288.7 | 288.3 | -0.4 | ok | 27 | 5 | 5 | 7.60 |
+| PL: TVP 1 HD|2026-12-05 18:00 | 52.4 | 0.0 | -52.4 | nie przewinął (zostaje reklama/zapowiedzi) | 24 | 4 | 0 | 4.44 |
+| PL: TVP 2 HD|2026-12-04 06:30 | 85.3 | 39.3 | -46.0 | za wcześnie (zostaje część reklam/zapowiedzi) | 11 | 3 | 4 | 4.02 |
+| PL: TVP 2 HD|2026-12-05 14:20 | 230.3 | 228.5 | -1.8 | ok | 17 | 3 | 4 | 6.39 |
+| PL: TVP 2 HD|2026-12-03 17:50 | 101.1 | 98.4 | -2.7 | ok | 16 | 4 | 4 | 5.06 |
+| PL: TVN 7|2026-12-05 06:35 | 55.1 | 53.6 | -1.5 | ok | 10 | 2 | 4 | 4.17 |
+| PL: TVN 7|2026-12-03 11:25 | 113.5 | 111.8 | -1.7 | ok | 18 | 4 | 4 | 5.13 |
+| PL: TVN 7|2026-12-04 17:00 | -126.7 | 0.0 | None | ok (bez przewijania) | 39 | 11 | 0 | 12.21 |
+| PL: Polsat 2 HD|2026-12-03 09:30 | 56.2 | 115.2 | 59.0 | ucina program | 15 | 3 | 4 | 5.33 |
+| PL: Polsat 2 HD|2026-12-05 19:00 | 164.8 | 166.5 | 1.7 | ok | 22 | 4 | 4 | 7.50 |
+| PL: TV Puls|2026-12-04 07:00 | 29.4 | 29.1 | -0.3 | ok | 10 | 2 | 4 | 4.17 |
+| PL: TV Puls|2026-12-05 14:00 | 143.5 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: TV Puls|2026-12-03 21:10 | 66.8 | 67.1 | 0.3 | ok | 10 | 2 | 4 | 5.28 |
+| PL: TV 6|2026-12-05 06:30 | 51.4 | 51.2 | -0.2 | ok | 10 | 2 | 4 | 5.28 |
+| PL: TV 6|2026-12-03 14:25 | 159.5 | 158.8 | -0.7 | ok | 23 | 5 | 4 | 6.24 |
+| PL: TV 6|2026-12-04 18:05 | 4.8 | 4.7 | -0.1 | ok | 10 | 3 | 4 | 3.95 |
+| PL: TTV|2026-12-04 11:35 | 19.7 | 0.0 | -19.7 | nie przewinął (zostaje reklama/zapowiedzi) | 33 | 8 | 0 | 8.88 |
+| PL: TTV|2026-12-05 20:00 | 220.4 | 126.9 | -93.5 | za wcześnie (zostaje część reklam/zapowiedzi) | 21 | 5 | 4 | 6.12 |
+| PL: Polsat Cafe HD|2026-12-04 09:30 | 51.0 | 49.9 | -1.1 | ok | 10 | 2 | 5 | 4.22 |
+| PL: Polsat Cafe HD|2026-12-05 13:05 | 138.3 | 138.1 | -0.2 | ok | 14 | 3 | 5 | 5.40 |
+| PL: Polsat Cafe HD|2026-12-03 21:00 | 48.1 | 48.0 | -0.1 | ok | 14 | 3 | 4 | 5.33 |
+| PL: TVN Style|2026-12-03 16:40 | 202.8 | 202.4 | -0.4 | ok | 19 | 4 | 5 | 5.18 |
+| PL: TVN Style|2026-12-04 17:45 | 106.0 | 106.0 | 0.0 | ok | 16 | 3 | 5 | 5.33 |
+| PL: TVN Turbo|2026-12-03 10:15 | 11.4 | 10.2 | -1.2 | ok | 9 | 2 | 4 | 4.22 |
+| PL: TVN Turbo|2026-12-04 13:30 | 12.6 | 12.7 | 0.1 | ok | 9 | 2 | 4 | 4.22 |
+| PL: TVN Turbo|2026-12-05 19:00 | 0.8 | 0.9 | 0.1 | ok | 9 | 2 | 5 | 4.27 |
+| PL: Stopklatka TV|2026-12-04 09:55 | 42.7 | 42.7 | 0.0 | ok | 13 | 3 | 4 | 4.02 |
+| PL: Stopklatka TV|2026-12-05 11:00 | 24.0 | 24.3 | 0.3 | ok | 11 | 3 | 4 | 4.02 |
+| PL: Stopklatka TV|2026-12-03 17:35 | 246.4 | 246.4 | 0.0 | ok | 21 | 4 | 5 | 6.44 |
+| PL: Nowa TV HD|2026-12-05 06:30 | -213.9 | 0.0 | 213.9 | ucina program | 16 | 3 | 0 | 3.33 |
+| PL: Nowa TV HD|2026-12-03 15:00 | 516.5 | 0.0 | -516.5 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: Nowa TV HD|2026-12-04 19:10 | 184.2 | 0.0 | -184.2 | nie przewinął (zostaje reklama/zapowiedzi) | 39 | 9 | 0 | 9.99 |
+| PL: TV Republika|2026-12-03 07:30 | 1925.3 | 0.0 | -1925.3 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: TV Republika|2026-12-04 16:10 | 303.5 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: wPolsce.pl HD|2026-12-04 09:00 | 34.1 | 38.1 | 4.0 | ucina program | 11 | 3 | 4 | 4.02 |
+| PL: wPolsce.pl HD|2026-12-05 11:00 | 56.2 | 65.8 | 9.6 | ucina program | 10 | 2 | 4 | 5.28 |
+| PL: wPolsce.pl HD|2026-12-03 20:45 | 149.6 | 0.0 | -149.6 | nie przewinął (zostaje reklama/zapowiedzi) | 38 | 22 | 0 | 22.20 |
+| PL: TVN 24 BiS|2026-12-05 10:35 | -67.8 | -67.8 | 0.0 | ok | 15 | 3 | 5 | 5.33 |
+| PL: TVN 24 BiS|2026-12-04 18:00 | 18.6 | 0.0 | None | ok (bez przewijania) | 30 | 5 | 0 | 5.55 |
+| PL: Metro HD|2026-12-04 12:40 | 484.5 | 0.0 | -484.5 | nie przewinął (zostaje reklama/zapowiedzi) | 13 | 3 | 0 | 3.33 |
+| PL: Zoom TV|2026-12-04 07:00 | 122.7 | 87.4 | -35.3 | za wcześnie (zostaje część reklam/zapowiedzi) | 17 | 4 | 4 | 5.01 |
+| PL: Zoom TV|2026-12-05 14:05 | 62.4 | 62.5 | 0.1 | ok | 12 | 3 | 4 | 4.02 |
+| PL: WP|2026-12-05 08:05 | 49.5 | 0.0 | -49.5 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: WP|2026-12-03 16:00 | 101.4 | -39.7 | -141.1 | za wcześnie (zostaje część reklam/zapowiedzi) | 15 | 3 | 4 | 5.33 |
+| PL: WP|2026-12-04 21:00 | 71.6 | 70.0 | -1.6 | ok | 10 | 2 | 5 | 4.22 |
+| PL: Fokus TV HD|2026-12-03 07:00 | 158.5 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: Fokus TV HD|2026-12-04 14:00 | 67.8 | 69.6 | 1.8 | ok | 15 | 4 | 4 | 6.44 |
+| PL: Fokus TV HD|2026-12-05 20:00 | 9.1 | 10.5 | 1.4 | ok | 9 | 2 | 4 | 4.22 |
+| PL: Super Polsat HD|2026-12-04 09:30 | 50.0 | 50.4 | 0.4 | ok | 11 | 3 | 4 | 3.90 |
+| PL: Super Polsat HD|2026-12-05 11:25 | 159.3 | 159.4 | 0.1 | ok | 22 | 4 | 5 | 7.55 |
+| PL: Super Polsat HD|2026-12-03 17:25 | 169.1 | 0.0 | -169.1 | nie przewinął (zostaje reklama/zapowiedzi) | 31 | 7 | 0 | 7.77 |
+| PL: TV Puls 2|2026-12-03 15:00 | 35.1 | 37.4 | 2.3 | ucina program | 11 | 3 | 4 | 4.02 |
+| PL: TV Puls 2|2026-12-04 20:00 | 36.8 | 38.5 | 1.7 | ok | 11 | 3 | 4 | 4.02 |
+| PL: Polsat Play HD|2026-12-03 10:30 | 95.3 | 0.0 | -95.3 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: Polsat Play HD|2026-12-04 12:30 | 66.3 | 0.0 | -66.3 | nie przewinął (zostaje reklama/zapowiedzi) | 35 | 7 | 0 | 7.77 |
+| PL: Polsat Play HD|2026-12-05 18:35 | 92.1 | 92.4 | 0.3 | ok | 15 | 3 | 4 | 5.33 |
+| PL: TVP Seriale|2026-12-04 08:40 | 129.6 | 130.3 | 0.7 | ok | 17 | 3 | 4 | 6.39 |
+| PL: TVP Seriale|2026-12-05 13:40 | 168.0 | 168.6 | 0.6 | ok | 19 | 4 | 4 | 5.18 |
+| PL: TVP Seriale|2026-12-03 19:25 | 262.3 | 262.4 | 0.1 | ok | 22 | 4 | 4 | 6.39 |
+| PL: AXN|2026-12-05 07:45 | 64.1 | 0.0 | -64.1 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: AXN|2026-12-03 11:35 | 199.3 | 0.0 | -199.3 | nie przewinął (zostaje reklama/zapowiedzi) | 16 | 3 | 0 | 3.33 |
+| PL: AXN|2026-12-04 19:05 | 221.7 | 0.0 | -221.7 | nie przewinął (zostaje reklama/zapowiedzi) | 36 | 8 | 0 | 8.88 |
+| PL: Comedy Сentral HD|2026-12-03 07:00 | 8.7 | -9.9 | -18.6 | za wcześnie (zostaje część reklam/zapowiedzi) | 9 | 2 | 5 | 5.18 |
+| PL: Comedy Сentral HD|2026-12-05 19:00 | -33.2 | 0.0 | 33.2 | ucina program | 41 | 10 | 0 | 3.33 |
+| PL: Discovery HD|2026-12-04 10:00 | 26.6 | -68.9 | -95.5 | za wcześnie (zostaje część reklam/zapowiedzi) | 16 | 4 | 4 | 5.01 |
+| PL: Discovery HD|2026-12-05 14:00 | 42.1 | -1.2 | -43.3 | za wcześnie (zostaje część reklam/zapowiedzi) | 9 | 2 | 4 | 4.22 |
+| PL: TLC HD|2026-12-05 08:00 | 17.5 | 14.1 | -3.4 | ok | 9 | 2 | 4 | 4.22 |
+| PL: TLC HD|2026-12-03 14:00 | 17.6 | 14.0 | -3.6 | ok | 9 | 2 | 4 | 4.22 |
+| PL: TLC HD|2026-12-04 20:00 | 30.4 | 26.9 | -3.5 | ok | 10 | 2 | 4 | 5.28 |
+| PL: TVN Fabula|2026-12-03 09:55 | 92.9 | 91.1 | -1.8 | ok | 16 | 4 | 5 | 6.44 |
+| PL: TVN Fabula|2026-12-04 15:05 | 76.3 | 74.2 | -2.1 | ok | 15 | 3 | 4 | 6.39 |
+| PL: TVN Fabula|2026-12-04 19:00 | 17.1 | 15.8 | -1.3 | ok | 11 | 3 | 5 | 5.40 |
+| PL: Polsat Sport 1 HD|2026-12-04 09:00 | 0.0 | 0.0 | None | ok (bez przewijania) | 16 | 3 | 0 | 3.33 |
+| PL: Polsat Sport 1 HD|2026-12-05 16:50 | 14.4 | 13.7 | -0.7 | ok | 9 | 2 | 4 | 4.22 |
+| PL: Polsat Sport 1 HD|2026-12-03 18:30 | 118.8 | 0.0 | None | ok (bez przewijania) | 15 | 3 | 0 | 3.33 |
+| PL: Eurosport 1 HD|2026-12-05 08:25 | 18.9 | 0.0 | -18.9 | nie przewinął (zostaje reklama/zapowiedzi) | 39 | 24 | 0 | 26.64 |
+| PL: Eurosport 1 HD|2026-12-03 16:30 | 19.2 | 6.8 | -12.4 | za wcześnie (zostaje część reklam/zapowiedzi) | 11 | 3 | 4 | 4.02 |
+| PL: Eurosport 1 HD|2026-12-04 18:30 | -508.6 | 177.1 | 685.7 | ucina program | 25 | 7 | 5 | 10.88 |
+===== KONIEC PLIKU: results/holdout2_2026-12-06/ocena_holdout2.md =====
+
+
+===== PLIK: results/holdout2_2026-12-06/ocena_holdout2_100Mb.md =====
+
+## Holdout 2: 95 programów z oceną, 39 z 36 kanałów nowych
+
+- poza oceną: PL: Metro HD|2026-12-05 21:20 (brak wyniki.json)
+
+### Skuteczność i czas (model czasu: zmierzony 6.12, łącze 100 Mb/s)
+
+| Wariant | zbiór | n | ścisła | 95 % CI | łagodna | 95 % CI | ucina program | czas śr. | mediana | p90 | ≤ 5 s | odtworzenie = zapis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| par6 (cięcie TS, runda 1.11 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 5.71 s | 5.01 s | 7.91 s | 47/95 | 92/95 |
+| par6 (cięcie TS, runda 1.11 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 5.65 s | 5.01 s | 7.77 s | 43/88 | 85/88 |
+| par4 (cięcie TS, runda 1.07 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 6.61 s | 6.27 s | 8.61 s | 18/95 | 93/95 |
+| par4 (cięcie TS, runda 1.07 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 6.60 s | 6.27 s | 8.61 s | 14/88 | 86/88 |
+| par8 (cięcie TS, runda 1.17 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 5.27 s | 4.68 s | 7.02 s | 57/95 | 91/95 |
+| par8 (cięcie TS, runda 1.17 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 5.27 s | 4.68 s | 7.02 s | 53/88 | 84/88 |
+
+### Wariant par6 według: typ kanału
+
+| typ kanału | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| informacyjny | 15 | 7 (47 %) | 7 (47 %) | 6 | 5.81 s |
+| naziemny tematyczny | 28 | 17 (61 %) | 17 (61 %) | 2 | 5.48 s |
+| ogólny | 17 | 13 (76 %) | 13 (76 %) | 1 | 5.47 s |
+| płatny rozrywkowy | 29 | 19 (66 %) | 19 (66 %) | 2 | 5.36 s |
+| sportowy | 6 | 3 (50 %) | 3 (50 %) | 1 | 8.86 s |
+
+### Wariant par6 według: kanał nowy / ze starych zbiorów
+
+| kanał nowy / ze starych zbiorów | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| kanał ze starych zbiorów | 56 | 38 (68 %) | 38 (68 %) | 9 | 5.69 s |
+| nowy kanał | 39 | 21 (54 %) | 21 (54 %) | 3 | 5.74 s |
+
+### Wariant par6 według: pora
+
+| pora | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| popołudnie | 33 | 20 (61 %) | 20 (61 %) | 5 | 5.33 s |
+| rano | 30 | 16 (53 %) | 16 (53 %) | 4 | 5.31 s |
+| wieczór | 32 | 23 (72 %) | 23 (72 %) | 3 | 6.48 s |
+
+### Wariant par6 według: dzień (EPG, czas polski)
+
+| dzień (EPG, czas polski) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| 03.12 | 30 | 17 (57 %) | 17 (57 %) | 4 | 5.63 s |
+| 04.12 | 35 | 23 (66 %) | 23 (66 %) | 3 | 5.74 s |
+| 05.12 | 30 | 19 (63 %) | 19 (63 %) | 5 | 5.76 s |
+
+### Wariant par6 według: rodzaj przejścia (prawda)
+
+| rodzaj przejścia (prawda) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| bez reklam (zmiana programu / ciągła transmisja) | 10 | 10 (100 %) | 10 (100 %) | 0 | 4.44 s |
+| reklamy przed startem | 76 | 49 (64 %) | 49 (64 %) | 8 | 5.93 s |
+| start poza oknem −120…+480 s | 6 | 0 (0 %) | 0 (0 %) | 2 | 5.54 s |
+| tylko zapowiedzi kanału | 3 | 0 (0 %) | 0 (0 %) | 2 | 4.78 s |
+
+### Rodzaje wyników (wariant par6)
+
+- ok: 49
+- nie przewinął (zostaje reklama/zapowiedzi): 16
+- ucina program: 12
+- ok (bez przewijania): 10
+- za wcześnie (zostaje część reklam/zapowiedzi): 8
+
+### Programy z błędem (wariant par6, ścisła)
+
+| program | tytuł | prawda | rodzaj | lądowanie | stan | błąd | wynik |
+|---|---|---|---|---|---|---|---|
+| PL: Polsat HD|2026-12-04 10:40 | Na ratunek 112: Ojcowizna (943) | 772.5 | P→R→P, start poza oknem detektora (> +480 s) | 0.0 | limit | -772.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat HD|2026-12-05 11:55 | Pokochaj lub sprzedaj (4) | -50.5 | R→P | 0.0 | limit | 50.5 | ucina program |
+| PL: TVN 24|2026-12-03 12:00 | Serwis informacyjny, Prognoza pogody | 28.5 | R→P | 46.8 | R→P | 18.3 | ucina program |
+| PL: Polsat News HD|2026-12-03 07:00 | Nowy dzień | 0.0 | R→P | 7.9 | R→P | 7.9 | ucina program |
+| PL: Polsat News HD|2026-12-04 14:00 | W rytmie dnia - serwis informacyjny | 18.4 | R→P | 22.3 | R→P | 3.9 | ucina program |
+| PL: Polsat News HD|2026-12-05 18:15 | Prezydenci i premierzy | 253.8 | R→P (plansza 'za chwilę' 71 s) | 260.9 | R→P | 7.1 | ucina program |
+| PL: TVP 1 HD|2026-12-05 18:00 | Piłka nożna kobiet: Eliminacje mistrzost | 52.4 | P→R→P | 0.0 | samo R | -52.4 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TVP 2 HD|2026-12-04 06:30 | Pytanie na śniadanie - pobudka | 85.3 | R→P (niejednoznaczne: świąteczna zapowiedź z prowadzącymi) | 39.3 | R→P | -46.0 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Polsat 2 HD|2026-12-03 09:30 | Sekrety rodziny: Spalony dom (304) | 56.2 | P→R→P (tylko zapowiedzi kanału) | 115.2 | R→P | 59.0 | ucina program |
+| PL: TTV|2026-12-04 11:35 | Zakup w ciemno 3 (20/40) | 19.7 | P→R→P | 0.0 | brak | -19.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TTV|2026-12-05 20:00 | Gogglebox. Przed telewizorem 23 (7/15) | 220.4 | P→R→P | 126.9 | P→R→P | -93.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-05 06:30 | Interwencja - taka jest Polska (574) | -213.9 | start przed EPG (poza oknem) | 0.0 | samo P | 213.9 | ucina program |
+| PL: Nowa TV HD|2026-12-03 15:00 | Świat według Bundych 4: 976-SHOE (65) | 516.5 | start po oknie (poza oknem) | 0.0 | samo P | -516.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-04 19:10 | Miodowe lata: W pułapce (45) | 184.2 | P→R→P | 0.0 | limit | -184.2 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Republika|2026-12-03 07:30 | Michał #Rachoń | 1925.3 | start po oknie (poza oknem) | 0.0 | samo P | -1925.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: wPolsce.pl HD|2026-12-04 09:00 | Kontra | 34.1 | P→R→P | 38.1 | R→P | 4.0 | ucina program |
+| PL: wPolsce.pl HD|2026-12-05 11:00 | Raport extra | 56.2 | P→R→P | 65.8 | R→P | 9.6 | ucina program |
+| PL: wPolsce.pl HD|2026-12-03 20:45 | Polityka na deser | 149.6 | P→R→P | 0.0 | limit | -149.6 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Metro HD|2026-12-04 12:40 | Fachowcy (5/20) | 484.5 | start po oknie (poza oknem) | 0.0 | samo P | -484.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Zoom TV|2026-12-04 07:00 | Strażnik Teksasu 5: Ostatnia deska ratun | 122.7 | P→R→P | 87.4 | P→R→P | -35.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: WP|2026-12-05 08:05 | Komisarz Cassandre: Zbrodnie w Alpach 7  | 49.5 | P→R→P | 0.0 | samo P | -49.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: WP|2026-12-03 16:00 | Inspektor Vera 3 (2) | 101.4 | P→R→P | -39.7 | R→P | -141.1 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Super Polsat HD|2026-12-03 17:25 | Świat według Kiepskich: Upiór (495) | 169.1 | P→R→P | 0.0 | brak | -169.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Puls 2|2026-12-03 15:00 | Koci domek Gabi: Bandytek Najkotek (23) | 35.1 | P→zapowiedź kanału→P | 37.4 | P→R→P | 2.3 | ucina program |
+| PL: Polsat Play HD|2026-12-03 10:30 | Hardkorowy lombard (33) | 95.3 | P→R→P | 0.0 | samo P | -95.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat Play HD|2026-12-04 12:30 | Hardkorowy lombard (43) | 66.3 | P→R→P | 0.0 | brak | -66.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-05 07:45 | Zabójcza broń (9) | 64.1 | P→R→P | 0.0 | samo P | -64.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-03 11:35 | Detektyw Monk 2 (10) | 199.3 | P→R→P | 0.0 | samo P | -199.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-04 19:05 | Castle 4 (21) | 221.7 | P→R→P | 0.0 | brak | -221.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-03 07:00 | Dwóch i pół: Najgorsze to dorobić się ga | 8.7 | P→R→P | -9.9 | P→R→P | -18.6 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-05 19:00 | Dwoje do poprawki | -33.2 | P→R→P | 0.0 | limit | 33.2 | ucina program |
+| PL: Discovery HD|2026-12-04 10:00 | Złoto drwali: Z powrotem wśród żywych | 26.6 | P→R→P | -68.9 | R→P | -95.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Discovery HD|2026-12-05 14:00 | Celnicy na straży Niemiec: To będzie kos | 42.1 | P→R→P | -1.2 | R→P | -43.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-05 08:25 | Kombinacja norweska kobiet: Zawody Pucha | 18.9 | P→R→P | 0.0 | limit | -18.9 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-03 16:30 | Skeleton: Zawody Pucharu Świata w Altenb | 19.2 | P→R→P | 6.8 | R→P | -12.4 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-04 18:30 | Narciarstwo alpejskie: Zawody Pucharu Św | -508.6 | start przed EPG (poza oknem) | 177.1 | P→R→P | 685.7 | ucina program |
+===== KONIEC PLIKU: results/holdout2_2026-12-06/ocena_holdout2_100Mb.md =====
+
+
+===== PLIK: results/holdout2_2026-12-06/ocena_holdout2_50Mb.md =====
+
+## Holdout 2: 95 programów z oceną, 39 z 36 kanałów nowych
+
+- poza oceną: PL: Metro HD|2026-12-05 21:20 (brak wyniki.json)
+
+### Skuteczność i czas (model czasu: zmierzony 6.12, łącze 50 Mb/s)
+
+| Wariant | zbiór | n | ścisła | 95 % CI | łagodna | 95 % CI | ucina program | czas śr. | mediana | p90 | ≤ 5 s | odtworzenie = zapis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| par6 (cięcie TS, runda 1.11 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 6.52 s | 5.89 s | 8.88 s | 20/95 | 92/95 |
+| par6 (cięcie TS, runda 1.11 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 6.51 s | 5.89 s | 8.69 s | 16/88 | 85/88 |
+| par4 (cięcie TS, runda 1.07 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 7.36 s | 7.33 s | 9.63 s | 17/95 | 93/95 |
+| par4 (cięcie TS, runda 1.07 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 7.42 s | 7.33 s | 9.63 s | 13/88 | 86/88 |
+| par8 (cięcie TS, runda 1.17 s) | wszystkie | 95 | 59 (62.1 %) | 52.1–71.2 % | 59 (62.1 %) | 52.1–71.2 % | 12 | 6.25 s | 5.86 s | 8.29 s | 25/95 | 91/95 |
+| par8 (cięcie TS, runda 1.17 s) | start w oknie | 88 | 58 (65.9 %) | 55.5–75.0 % | 58 (65.9 %) | 55.5–75.0 % | 10 | 6.32 s | 5.91 s | 8.19 s | 21/88 | 84/88 |
+
+### Wariant par6 według: typ kanału
+
+| typ kanału | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| informacyjny | 15 | 7 (47 %) | 7 (47 %) | 6 | 6.50 s |
+| naziemny tematyczny | 28 | 17 (61 %) | 17 (61 %) | 2 | 6.25 s |
+| ogólny | 17 | 13 (76 %) | 13 (76 %) | 1 | 6.34 s |
+| płatny rozrywkowy | 29 | 19 (66 %) | 19 (66 %) | 2 | 6.29 s |
+| sportowy | 6 | 3 (50 %) | 3 (50 %) | 1 | 9.40 s |
+
+### Wariant par6 według: kanał nowy / ze starych zbiorów
+
+| kanał nowy / ze starych zbiorów | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| kanał ze starych zbiorów | 56 | 38 (68 %) | 38 (68 %) | 9 | 6.56 s |
+| nowy kanał | 39 | 21 (54 %) | 21 (54 %) | 3 | 6.46 s |
+
+### Wariant par6 według: pora
+
+| pora | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| popołudnie | 33 | 20 (61 %) | 20 (61 %) | 5 | 6.20 s |
+| rano | 30 | 16 (53 %) | 16 (53 %) | 4 | 6.06 s |
+| wieczór | 32 | 23 (72 %) | 23 (72 %) | 3 | 7.27 s |
+
+### Wariant par6 według: dzień (EPG, czas polski)
+
+| dzień (EPG, czas polski) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| 03.12 | 30 | 17 (57 %) | 17 (57 %) | 4 | 6.53 s |
+| 04.12 | 35 | 23 (66 %) | 23 (66 %) | 3 | 6.45 s |
+| 05.12 | 30 | 19 (63 %) | 19 (63 %) | 5 | 6.58 s |
+
+### Wariant par6 według: rodzaj przejścia (prawda)
+
+| rodzaj przejścia (prawda) | n | ścisła | łagodna | ucina program | czas śr. |
+|---|---|---|---|---|---|
+| bez reklam (zmiana programu / ciągła transmisja) | 10 | 10 (100 %) | 10 (100 %) | 0 | 4.44 s |
+| reklamy przed startem | 76 | 49 (64 %) | 49 (64 %) | 8 | 6.88 s |
+| start poza oknem −120…+480 s | 6 | 0 (0 %) | 0 (0 %) | 2 | 5.70 s |
+| tylko zapowiedzi kanału | 3 | 0 (0 %) | 0 (0 %) | 2 | 5.98 s |
+
+### Rodzaje wyników (wariant par6)
+
+- ok: 49
+- nie przewinął (zostaje reklama/zapowiedzi): 16
+- ucina program: 12
+- ok (bez przewijania): 10
+- za wcześnie (zostaje część reklam/zapowiedzi): 8
+
+### Programy z błędem (wariant par6, ścisła)
+
+| program | tytuł | prawda | rodzaj | lądowanie | stan | błąd | wynik |
+|---|---|---|---|---|---|---|---|
+| PL: Polsat HD|2026-12-04 10:40 | Na ratunek 112: Ojcowizna (943) | 772.5 | P→R→P, start poza oknem detektora (> +480 s) | 0.0 | limit | -772.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat HD|2026-12-05 11:55 | Pokochaj lub sprzedaj (4) | -50.5 | R→P | 0.0 | limit | 50.5 | ucina program |
+| PL: TVN 24|2026-12-03 12:00 | Serwis informacyjny, Prognoza pogody | 28.5 | R→P | 46.8 | R→P | 18.3 | ucina program |
+| PL: Polsat News HD|2026-12-03 07:00 | Nowy dzień | 0.0 | R→P | 7.9 | R→P | 7.9 | ucina program |
+| PL: Polsat News HD|2026-12-04 14:00 | W rytmie dnia - serwis informacyjny | 18.4 | R→P | 22.3 | R→P | 3.9 | ucina program |
+| PL: Polsat News HD|2026-12-05 18:15 | Prezydenci i premierzy | 253.8 | R→P (plansza 'za chwilę' 71 s) | 260.9 | R→P | 7.1 | ucina program |
+| PL: TVP 1 HD|2026-12-05 18:00 | Piłka nożna kobiet: Eliminacje mistrzost | 52.4 | P→R→P | 0.0 | samo R | -52.4 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TVP 2 HD|2026-12-04 06:30 | Pytanie na śniadanie - pobudka | 85.3 | R→P (niejednoznaczne: świąteczna zapowiedź z prowadzącymi) | 39.3 | R→P | -46.0 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Polsat 2 HD|2026-12-03 09:30 | Sekrety rodziny: Spalony dom (304) | 56.2 | P→R→P (tylko zapowiedzi kanału) | 115.2 | R→P | 59.0 | ucina program |
+| PL: TTV|2026-12-04 11:35 | Zakup w ciemno 3 (20/40) | 19.7 | P→R→P | 0.0 | brak | -19.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TTV|2026-12-05 20:00 | Gogglebox. Przed telewizorem 23 (7/15) | 220.4 | P→R→P | 126.9 | P→R→P | -93.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-05 06:30 | Interwencja - taka jest Polska (574) | -213.9 | start przed EPG (poza oknem) | 0.0 | samo P | 213.9 | ucina program |
+| PL: Nowa TV HD|2026-12-03 15:00 | Świat według Bundych 4: 976-SHOE (65) | 516.5 | start po oknie (poza oknem) | 0.0 | samo P | -516.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Nowa TV HD|2026-12-04 19:10 | Miodowe lata: W pułapce (45) | 184.2 | P→R→P | 0.0 | limit | -184.2 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Republika|2026-12-03 07:30 | Michał #Rachoń | 1925.3 | start po oknie (poza oknem) | 0.0 | samo P | -1925.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: wPolsce.pl HD|2026-12-04 09:00 | Kontra | 34.1 | P→R→P | 38.1 | R→P | 4.0 | ucina program |
+| PL: wPolsce.pl HD|2026-12-05 11:00 | Raport extra | 56.2 | P→R→P | 65.8 | R→P | 9.6 | ucina program |
+| PL: wPolsce.pl HD|2026-12-03 20:45 | Polityka na deser | 149.6 | P→R→P | 0.0 | limit | -149.6 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Metro HD|2026-12-04 12:40 | Fachowcy (5/20) | 484.5 | start po oknie (poza oknem) | 0.0 | samo P | -484.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Zoom TV|2026-12-04 07:00 | Strażnik Teksasu 5: Ostatnia deska ratun | 122.7 | P→R→P | 87.4 | P→R→P | -35.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: WP|2026-12-05 08:05 | Komisarz Cassandre: Zbrodnie w Alpach 7  | 49.5 | P→R→P | 0.0 | samo P | -49.5 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: WP|2026-12-03 16:00 | Inspektor Vera 3 (2) | 101.4 | P→R→P | -39.7 | R→P | -141.1 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Super Polsat HD|2026-12-03 17:25 | Świat według Kiepskich: Upiór (495) | 169.1 | P→R→P | 0.0 | brak | -169.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: TV Puls 2|2026-12-03 15:00 | Koci domek Gabi: Bandytek Najkotek (23) | 35.1 | P→zapowiedź kanału→P | 37.4 | P→R→P | 2.3 | ucina program |
+| PL: Polsat Play HD|2026-12-03 10:30 | Hardkorowy lombard (33) | 95.3 | P→R→P | 0.0 | samo P | -95.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Polsat Play HD|2026-12-04 12:30 | Hardkorowy lombard (43) | 66.3 | P→R→P | 0.0 | brak | -66.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-05 07:45 | Zabójcza broń (9) | 64.1 | P→R→P | 0.0 | samo P | -64.1 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-03 11:35 | Detektyw Monk 2 (10) | 199.3 | P→R→P | 0.0 | samo P | -199.3 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: AXN|2026-12-04 19:05 | Castle 4 (21) | 221.7 | P→R→P | 0.0 | brak | -221.7 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-03 07:00 | Dwóch i pół: Najgorsze to dorobić się ga | 8.7 | P→R→P | -9.9 | P→R→P | -18.6 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Comedy Сentral HD|2026-12-05 19:00 | Dwoje do poprawki | -33.2 | P→R→P | 0.0 | limit | 33.2 | ucina program |
+| PL: Discovery HD|2026-12-04 10:00 | Złoto drwali: Z powrotem wśród żywych | 26.6 | P→R→P | -68.9 | R→P | -95.5 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Discovery HD|2026-12-05 14:00 | Celnicy na straży Niemiec: To będzie kos | 42.1 | P→R→P | -1.2 | R→P | -43.3 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-05 08:25 | Kombinacja norweska kobiet: Zawody Pucha | 18.9 | P→R→P | 0.0 | limit | -18.9 | nie przewinął (zostaje reklama/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-03 16:30 | Skeleton: Zawody Pucharu Świata w Altenb | 19.2 | P→R→P | 6.8 | R→P | -12.4 | za wcześnie (zostaje część reklam/zapowiedzi) |
+| PL: Eurosport 1 HD|2026-12-04 18:30 | Narciarstwo alpejskie: Zawody Pucharu Św | -508.6 | start przed EPG (poza oknem) | 177.1 | P→R→P | 685.7 | ucina program |
+===== KONIEC PLIKU: results/holdout2_2026-12-06/ocena_holdout2_50Mb.md =====
+
+
+===== PLIK: results/holdout2_2026-12-06/exp2_bez_yadif.md =====
+
+| program | prawda | z yadif: ląd | bez yadif: ląd | z yadif | bez yadif | dekod. z / bez [ms] |
+|---|---|---|---|---|---|---|
+| PL: TVN|2026-12-03 10:30 | 39.3 | 39.6 (R→P) | 39.6 (R→P) | ok | ok | 94 / 117 |
+| PL: TVN|2026-12-04 13:40 | -9.4 | -10.9 (R→P) | -10.9 (R→P) | ok | ok | 107 / 99 |
+| PL: TVN|2026-12-05 18:00 | 1.1 | 1.5 (R→P) | 1.5 (R→P) | ok | ok | 110 / 104 |
+| PL: TVN 24|2026-12-04 18:25 | 157.3 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 114 / 143 |
+| PL: TVP Info|2026-12-04 07:05 | 70.2 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 153 / 169 |
+| PL: TV4 HD|2026-12-05 09:35 | 39.9 | 40.7 (P→R→P) | 40.7 (P→R→P) | ok | ok | 152 / 144 |
+| PL: TVP 1 HD|2026-12-04 16:25 | 288.7 | 288.3 (R→P) | 288.3 (R→P) | ok | ok | 156 / 126 |
+| PL: TVP 1 HD|2026-12-05 18:00 | 52.4 | 0.0 (samo R) | 0.0 (samo R) | nie przewinął (zostaje reklama/zapowiedzi) | nie przewinął (zostaje reklama/zapowiedzi) | 200 / 121 |
+| PL: TVN 7|2026-12-05 06:35 | 55.1 | 53.6 (R→P) | 53.6 (R→P) | ok | ok | 131 / 95 |
+| PL: TV Puls|2026-12-04 07:00 | 29.4 | 29.1 (R→P) | 29.1 (R→P) | ok | ok | 151 / 143 |
+| PL: TV Puls|2026-12-05 14:00 | 143.5 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 154 / 138 |
+| PL: TTV|2026-12-04 11:35 | 19.7 | 0.0 (brak) | 0.0 (brak) | nie przewinął (zostaje reklama/zapowiedzi) | nie przewinął (zostaje reklama/zapowiedzi) | 131 / 115 |
+| PL: Polsat Cafe HD|2026-12-04 09:30 | 51.0 | 49.9 (P→R→P) | 49.9 (P→R→P) | ok | ok | 170 / 141 |
+| PL: TVN Turbo|2026-12-03 10:15 | 11.4 | 10.2 (R→P) | 10.2 (R→P) | ok | ok | 111 / 95 |
+| PL: TV Republika|2026-12-04 16:10 | 303.5 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 159 / 134 |
+| PL: TVN 24 BiS|2026-12-05 10:35 | -67.8 | -67.8 (R→P) | -67.8 (R→P) | ok | ok | 126 / 100 |
+| PL: Zoom TV|2026-12-05 14:05 | 62.4 | 62.5 (P→R→P) | 62.5 (P→R→P) | ok | ok | 99 / 85 |
+| PL: Polsat Play HD|2026-12-04 12:30 | 66.3 | 0.0 (brak) | 0.0 (brak) | nie przewinął (zostaje reklama/zapowiedzi) | nie przewinął (zostaje reklama/zapowiedzi) | 154 / 124 |
+| PL: AXN|2026-12-05 07:45 | 64.1 | 0.0 (samo P) | 0.0 (samo P) | nie przewinął (zostaje reklama/zapowiedzi) | nie przewinął (zostaje reklama/zapowiedzi) | 139 / 129 |
+| PL: AXN|2026-12-03 11:35 | 199.3 | 0.0 (samo P) | 0.0 (samo P) | nie przewinął (zostaje reklama/zapowiedzi) | nie przewinął (zostaje reklama/zapowiedzi) | 156 / 137 |
+| PL: Comedy Сentral HD|2026-12-03 07:00 | 8.7 | -9.9 (P→R→P) | -9.9 (P→R→P) | za wcześnie (zostaje część reklam/zapowiedzi) | za wcześnie (zostaje część reklam/zapowiedzi) | 167 / 141 |
+| PL: Comedy Сentral HD|2026-12-05 19:00 | -33.2 | 0.0 (limit) | 0.0 (limit) | ucina program | ucina program | 131 / 108 |
+| PL: Polsat Sport 1 HD|2026-12-04 09:00 | 0.0 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 165 / 159 |
+| PL: Polsat Sport 1 HD|2026-12-03 18:30 | 118.8 | 0.0 (samo P) | 0.0 (samo P) | ok | ok | 137 / 121 |
+
+Z yadif: 17/24 poprawnie; bez yadif: 17/24; ten sam wynik (lądowanie i stan): 24/24.
+Średni czas dekodowania klatki (z próbek pobranych w danym przebiegu): z yadif 140 ms, bez yadif 124 ms.
+===== KONIEC PLIKU: results/holdout2_2026-12-06/exp2_bez_yadif.md =====
+
+
+===== PLIK: results/holdout2_2026-12-06/exp2_dekodowanie.log =====
+
+plików 36 pomiarów 108
+yadif mediana 181 ms, średnio 233 ms
+bez mediana 122 ms, średnio 127 ms
+różnica luma (śr. |Δ| na piksel, 0-255): mediana 0.25, maks 7.64
+===== KONIEC PLIKU: results/holdout2_2026-12-06/exp2_dekodowanie.log =====
+
+
+===== PLIK: results/holdout2_2026-12-06/m_per_kanal.log =====
+
+programów z M (LOO, z innych programów kanału w holdout 2): 87 | ta sama granica i stan: 61
+rundy śr. M=0: 3.75  M=LOO: 3.79 | próbki 15.6 → 15.8
+czas śr. M=0: 5.47 s  M=LOO: 5.56 s
+zmienione wyniki:
+   PL: Polsat HD|2026-12-04 10:40 M=72 limit → samo P granica ta sama
+   PL: Polsat HD|2026-12-05 11:55 M=196 limit → samo P granica ta sama
+   PL: Polsat HD|2026-12-03 19:30 M=-50 P→R→P → samo P granica inna
+   PL: TV4 HD|2026-12-05 09:35 M=29 P→R→P → R→P granica ta sama
+   PL: TVP 2 HD|2026-12-05 14:20 M=93 P→R→P → R→P granica ta sama
+   PL: TVN 7|2026-12-04 17:00 M=84 limit → brak granica ta sama
+   PL: Polsat 2 HD|2026-12-05 19:00 M=56 P→R→P → R→P granica ta sama
+   PL: TV 6|2026-12-04 18:05 M=105 R→P → brak granica inna
+   PL: TTV|2026-12-04 11:35 M=220 brak → limit granica ta sama
+   PL: TVN Style|2026-12-03 16:40 M=106 P→R→P → R→P granica ta sama
+   PL: Stopklatka TV|2026-12-04 09:55 M=135 R→P → P→R→P granica ta sama
+   PL: Stopklatka TV|2026-12-05 11:00 M=145 P→R→P → R→P granica ta sama
+   PL: WP|2026-12-03 16:00 M=61 R→P → brak granica inna
+   PL: WP|2026-12-04 21:00 M=75 P→R→P → R→P granica ta sama
+   PL: Fokus TV HD|2026-12-04 14:00 M=9 R→P → P→R→P granica ta sama
+   PL: Fokus TV HD|2026-12-05 20:00 M=68 R→P → P→R→P granica ta sama
+   PL: Super Polsat HD|2026-12-04 09:30 M=164 P→R→P → R→P granica ta sama
+   PL: TV Puls 2|2026-12-03 15:00 M=37 P→R→P → R→P granica ta sama
+   PL: TV Puls 2|2026-12-04 20:00 M=35 P→R→P → R→P granica ta sama
+   PL: Polsat Play HD|2026-12-04 12:30 M=94 brak → samo P granica ta sama
+   PL: AXN|2026-12-05 07:45 M=210 samo P → limit granica ta sama
+   PL: AXN|2026-12-03 11:35 M=143 samo P → limit granica ta sama
+   PL: AXN|2026-12-04 19:05 M=132 brak → P→R→P granica inna
+   PL: Comedy Сentral HD|2026-12-05 19:00 M=9 samo P → P→R→P granica inna
+   PL: TVN Fabula|2026-12-04 15:05 M=55 P→R→P → R→P granica ta sama
+   PL: Eurosport 1 HD|2026-12-04 18:30 M=19 P→R→P → R→P granica ta sama
+===== KONIEC PLIKU: results/holdout2_2026-12-06/m_per_kanal.log =====
+
+
+===== PLIK: results/full_bench_2026-12-06/full_bench.log =====
+
+## PL: TVP 1 HD  fragmentów w puli: 1476
+  mixed c=2 f=6  fala 1.76 s  pełne: med 1.49 s (4.6×)  próbki: maks 1.07 s  błędy 0
+  full  c=0 f=3  fala 1.31 s  pełne: med 1.30 s (5.4×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.28 s  pełne: med 1.26 s (5.3×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.43 s  pełne: med 1.39 s (4.9×)  próbki: maks 0.98 s  błędy 0
+  full  c=0 f=6  fala 1.58 s  pełne: med 1.39 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.28 s  pełne: med 1.28 s (5.3×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.45 s  pełne: med 1.32 s (4.7×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.30 s  pełne: med 1.29 s (5.2×)  próbki: maks 0.94 s  błędy 0
+  mixed c=2 f=4  fala 1.49 s  pełne: med 1.46 s (4.7×)  próbki: maks 0.93 s  błędy 0
+  full  c=0 f=8  fala 1.57 s  pełne: med 1.38 s (4.8×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.34 s  pełne: med 1.29 s (5.2×)  próbki: maks 0.90 s  błędy 0
+  full  c=0 f=8  fala 1.47 s  pełne: med 1.33 s (5.1×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.38 s  pełne: med 1.32 s (5.1×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.32 s  pełne: med 1.27 s (5.3×)  próbki: maks 1.00 s  błędy 0
+  mixed c=2 f=6  fala 1.45 s  pełne: med 1.40 s (4.5×)  próbki: maks 0.84 s  błędy 0
+  full  c=0 f=4  fala 1.34 s  pełne: med 1.32 s (4.8×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.37 s  pełne: med 1.34 s (5.0×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.41 s  pełne: med 1.41 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=3  fala 1.35 s  pełne: med 1.32 s (5.3×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.56 s  pełne: med 1.35 s (4.8×)  próbki: maks 0.94 s  błędy 0
+## PL: TVP 2 HD  fragmentów w puli: 1480
+  mixed c=4 f=4  fala 1.57 s  pełne: med 1.44 s (4.5×)  próbki: maks 0.84 s  błędy 0
+  mixed c=2 f=6  fala 1.56 s  pełne: med 1.38 s (4.8×)  próbki: maks 0.96 s  błędy 0
+  full  c=0 f=1  fala 1.35 s  pełne: med 1.35 s (5.4×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.36 s  pełne: med 1.29 s (5.2×)  próbki: maks -  błędy 0
+  full  c=0 f=3  fala 1.29 s  pełne: med 1.26 s (5.6×)  próbki: maks -  błędy 0
+  full  c=0 f=8  fala 1.56 s  pełne: med 1.31 s (5.2×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.80 s  pełne: med 1.77 s (3.7×)  próbki: maks 1.26 s  błędy 0
+  full  c=0 f=6  fala 1.52 s  pełne: med 1.40 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.40 s  pełne: med 1.32 s (5.2×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.43 s  pełne: med 1.36 s (5.0×)  próbki: maks 0.99 s  błędy 0
+  full  c=0 f=2  fala 1.29 s  pełne: med 1.27 s (5.0×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.47 s  pełne: med 1.40 s (4.8×)  próbki: maks 0.95 s  błędy 0
+  full  c=0 f=6  fala 1.53 s  pełne: med 1.36 s (4.7×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.35 s  pełne: med 1.28 s (5.3×)  próbki: maks 0.93 s  błędy 0
+  full  c=0 f=3  fala 1.38 s  pełne: med 1.33 s (4.9×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.61 s  pełne: med 1.46 s (4.5×)  próbki: maks 0.87 s  błędy 0
+  full  c=0 f=1  fala 1.32 s  pełne: med 1.31 s (5.0×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.42 s  pełne: med 1.40 s (5.0×)  próbki: maks -  błędy 0
+  mixed c=2 f=6  fala 1.63 s  pełne: med 1.36 s (4.9×)  próbki: maks 0.99 s  błędy 0
+  full  c=0 f=8  fala 1.41 s  pełne: med 1.33 s (5.1×)  próbki: maks -  błędy 0
+## PL: TVN 7  fragmentów w puli: 1537
+  full  c=0 f=8  fala 1.54 s  pełne: med 1.43 s (4.4×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.59 s  pełne: med 1.38 s (4.5×)  próbki: maks 0.97 s  błędy 0
+  full  c=0 f=2  fala 1.35 s  pełne: med 1.34 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.52 s  pełne: med 1.49 s (4.2×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.49 s  pełne: med 1.35 s (4.6×)  próbki: maks 1.01 s  błędy 0
+  mixed c=4 f=4  fala 1.76 s  pełne: med 1.55 s (4.0×)  próbki: maks 1.16 s  błędy 0
+  mixed c=2 f=6  fala 1.68 s  pełne: med 1.51 s (4.3×)  próbki: maks 0.94 s  błędy 0
+  full  c=0 f=3  fala 1.43 s  pełne: med 1.41 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.38 s  pełne: med 1.38 s (4.4×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.50 s  pełne: med 1.38 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.55 s  pełne: med 1.50 s (4.0×)  próbki: maks 1.05 s  błędy 0
+  full  c=0 f=6  fala 1.61 s  pełne: med 1.53 s (4.2×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.43 s  pełne: med 1.38 s (4.6×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.54 s  pełne: med 1.43 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=3  fala 1.41 s  pełne: med 1.25 s (4.8×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.56 s  pełne: med 1.42 s (4.4×)  próbki: maks 0.94 s  błędy 0
+  mixed c=4 f=2  fala 1.52 s  pełne: med 1.50 s (4.1×)  próbki: maks 1.01 s  błędy 0
+  full  c=0 f=8  fala 1.69 s  pełne: med 1.53 s (4.2×)  próbki: maks -  błędy 0
+  mixed c=2 f=6  fala 1.64 s  pełne: med 1.48 s (4.4×)  próbki: maks 1.04 s  błędy 0
+  full  c=0 f=1  fala 1.37 s  pełne: med 1.37 s (5.0×)  próbki: maks -  błędy 0
+## PL: Polsat 2 HD  fragmentów w puli: 1487
+  full  c=0 f=3  fala 1.45 s  pełne: med 1.32 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 2.70 s  pełne: med 2.50 s (2.7×)  próbki: maks 2.30 s  błędy 0
+  mixed c=2 f=6  fala 1.56 s  pełne: med 1.48 s (4.4×)  próbki: maks 1.05 s  błędy 0
+  full  c=0 f=8  fala 1.61 s  pełne: med 1.44 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.25 s  pełne: med 1.25 s (5.3×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.39 s  pełne: med 1.38 s (4.5×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.70 s  pełne: med 1.54 s (4.4×)  próbki: maks 1.09 s  błędy 0
+  full  c=0 f=4  fala 1.53 s  pełne: med 1.46 s (4.5×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.57 s  pełne: med 1.47 s (4.4×)  próbki: maks 1.05 s  błędy 0
+  full  c=0 f=6  fala 1.57 s  pełne: med 1.44 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.52 s  pełne: med 1.47 s (4.6×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.55 s  pełne: med 1.43 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 2.64 s  pełne: med 2.24 s (3.0×)  próbki: maks 2.28 s  błędy 0
+  full  c=0 f=1  fala 1.33 s  pełne: med 1.33 s (4.6×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.48 s  pełne: med 1.46 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.63 s  pełne: med 1.57 s (4.1×)  próbki: maks 1.15 s  błędy 0
+  full  c=0 f=3  fala 1.52 s  pełne: med 1.40 s (4.9×)  próbki: maks -  błędy 0
+  mixed c=2 f=6  fala 1.74 s  pełne: med 1.52 s (4.2×)  próbki: maks 1.08 s  błędy 0
+  full  c=0 f=8  fala 1.62 s  pełne: med 1.47 s (4.5×)  próbki: maks -  błędy 0
+  mixed c=2 f=4  fala 1.49 s  pełne: med 1.41 s (4.7×)  próbki: maks 1.10 s  błędy 0
+## PL: TV Puls  fragmentów w puli: 1485
+  full  c=0 f=4  fala 1.52 s  pełne: med 1.41 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.46 s  pełne: med 1.43 s (5.0×)  próbki: maks 1.09 s  błędy 0
+  mixed c=2 f=4  fala 1.57 s  pełne: med 1.54 s (4.1×)  próbki: maks 0.93 s  błędy 0
+  full  c=0 f=8  fala 1.57 s  pełne: med 1.44 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.39 s  pełne: med 1.38 s (4.6×)  próbki: maks -  błędy 0
+  full  c=0 f=3  fala 1.49 s  pełne: med 1.40 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.44 s  pełne: med 1.44 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.65 s  pełne: med 1.47 s (4.3×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.40 s  pełne: med 1.37 s (4.9×)  próbki: maks 1.08 s  błędy 0
+  mixed c=2 f=6  fala 1.64 s  pełne: med 1.55 s (4.2×)  próbki: maks 0.95 s  błędy 0
+  mixed c=4 f=4  fala 1.61 s  pełne: med 1.49 s (4.4×)  próbki: maks 0.95 s  błędy 0
+  mixed c=2 f=6  fala 1.57 s  pełne: med 1.47 s (4.5×)  próbki: maks 0.93 s  błędy 0
+  full  c=0 f=4  fala 1.50 s  pełne: med 1.44 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=8  fala 1.56 s  pełne: med 1.45 s (4.6×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.43 s  pełne: med 1.43 s (4.7×)  próbki: maks -  błędy 0
+  full  c=0 f=2  fala 1.38 s  pełne: med 1.37 s (4.7×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.42 s  pełne: med 1.40 s (5.0×)  próbki: maks 1.02 s  błędy 0
+  mixed c=2 f=4  fala 1.50 s  pełne: med 1.43 s (4.4×)  próbki: maks 1.01 s  błędy 0
+  full  c=0 f=3  fala 1.48 s  pełne: med 1.42 s (4.5×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.66 s  pełne: med 1.42 s (4.5×)  próbki: maks -  błędy 0
+## PL: TV 6  fragmentów w puli: 1489
+  full  c=0 f=2  fala 1.60 s  pełne: med 1.47 s (4.7×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.52 s  pełne: med 1.42 s (5.0×)  próbki: maks 1.09 s  błędy 0
+  full  c=0 f=6  fala 1.74 s  pełne: med 1.54 s (4.2×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.51 s  pełne: med 1.41 s (4.7×)  próbki: maks -  błędy 0
+  mixed c=4 f=4  fala 1.52 s  pełne: med 1.49 s (4.3×)  próbki: maks 1.13 s  błędy 0
+  mixed c=2 f=4  fala 1.77 s  pełne: med 1.48 s (4.7×)  próbki: maks 1.10 s  błędy 0
+  full  c=0 f=1  fala 1.48 s  pełne: med 1.48 s (4.1×)  próbki: maks -  błędy 0
+  full  c=0 f=3  fala 1.58 s  pełne: med 1.57 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=2 f=6  fala 1.75 s  pełne: med 1.57 s (4.0×)  próbki: maks 1.05 s  błędy 0
+  full  c=0 f=8  fala 1.67 s  pełne: med 1.55 s (4.4×)  próbki: maks -  błędy 0
+  mixed c=4 f=2  fala 1.56 s  pełne: med 1.45 s (4.5×)  próbki: maks 1.26 s  błędy 0
+  mixed c=4 f=4  fala 1.65 s  pełne: med 1.62 s (4.2×)  próbki: maks 1.20 s  błędy 0
+  full  c=0 f=2  fala 1.46 s  pełne: med 1.44 s (4.3×)  próbki: maks -  błędy 0
+  full  c=0 f=8  fala 1.55 s  pełne: med 1.48 s (4.6×)  próbki: maks -  błędy 0
+  mixed c=2 f=6  fala 1.66 s  pełne: med 1.49 s (4.4×)  próbki: maks 1.18 s  błędy 0
+  mixed c=2 f=4  fala 1.59 s  pełne: med 1.47 s (4.6×)  próbki: maks 1.02 s  błędy 0
+  full  c=0 f=3  fala 1.43 s  pełne: med 1.30 s (5.2×)  próbki: maks -  błędy 0
+  full  c=0 f=4  fala 1.50 s  pełne: med 1.48 s (4.3×)  próbki: maks -  błędy 0
+  full  c=0 f=6  fala 1.95 s  pełne: med 1.86 s (3.6×)  próbki: maks -  błędy 0
+  full  c=0 f=1  fala 1.48 s  pełne: med 1.48 s (4.4×)  próbki: maks -  błędy 0
+
+Pełne fragmenty, N naraz (bez próbek):
+  N   fal  fala med / p90 / maks [s]   jeden fragm. med [s]  prędkość med / p10 [×]  suma Mb/s med   MB/fragm.  błędy
+  1     12  1.38 / 1.48 / 1.48           1.38                  4.7 / 4.4                 25          4.20       0/12
+  2     12  1.38 / 1.48 / 1.60           1.37                  4.7 / 4.3                 44          3.85       0/24
+  3     12  1.43 / 1.52 / 1.58           1.36                  4.8 / 4.3                 56          3.46       0/36
+  4     12  1.50 / 1.53 / 1.54           1.43                  4.6 / 4.3                 92          4.21       0/48
+  6     12  1.57 / 1.74 / 1.95           1.44                  4.5 / 3.9                123          4.12       0/72
+  8     12  1.57 / 1.67 / 1.69           1.43                  4.6 / 4.0                163          3.80       0/96
+Fale mieszane (próbki cięte + pełne fragmenty naraz):
+  c+f   fal  fala med / p90 [s]  próbka med / p90 [s]  pełny med / p90 [s]  prędkość pełnych med [×]  błędy
+  2+4    12  1.56 / 1.70          0.95 / 1.09 (runda 0.98)  1.44 / 1.58          4.6                     0/72
+  4+2    12  1.50 / 1.63          0.95 / 1.09 (runda 1.04)  1.41 / 1.63          4.8                     0/72
+  4+4    12  1.59 / 2.64          0.97 / 1.99 (runda 1.06)  1.49 / 2.36          4.4                     0/96
+  2+6    12  1.64 / 1.75          0.95 / 1.08 (runda 1.02)  1.46 / 1.63          4.4                     0/96
+===== KONIEC PLIKU: results/full_bench_2026-12-06/full_bench.log =====
+
+
+===== PLIK: results/full_bench_2026-12-06/compare_measured_full.md =====
+
+Model pełnych fragmentów: measured
+| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |
+|---|---|---|---|---|---|---|---|---|
+| Przed (5.12): par=4, 700 KB — model 1,35 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.8–12.5 | 8.04 | 0/21 |
+| Przed (5.12): par=4, 700 KB — zmierzone 1,32 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.7–12.3 | 7.90 | 0/21 |
+| Po: par=4, 700 KB, bez zapasu — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–12.3 | 7.65 | 0/21 |
+| Po: par=4, 700 KB, z zapasem — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–9.7 | 6.90 | 0/21 |
+| Po: par=4, cięcie TS, z zapasem — zmierzone 1.07 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 4.3–8.5 | 6.04 | 5/21 |
+| Po: par=6, 700 KB, z zapasem — zmierzone 1.36 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 4.1–8.5 | 5.38 | 8/21 |
+| Po: par=6, cięcie TS, z zapasem — zmierzone 1.11 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 3.3–7.3 | 4.76 | 10/21 |
+| Po: par=8, 700 KB, z zapasem — zmierzone 1.41 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.8–8.7 | 4.70 | 15/21 |
+| Po: par=8, cięcie TS, z zapasem — zmierzone 1.17 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.3–7.7 | 4.20 | 16/21 |
+
+Model pełnych fragmentów: measured, łącze 100 Mb/s
+| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |
+|---|---|---|---|---|---|---|---|---|
+| Przed (5.12): par=4, 700 KB — model 1,35 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 6.0–12.5 | 8.11 | 0/21 |
+| Przed (5.12): par=4, 700 KB — zmierzone 1,32 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.9–12.3 | 7.95 | 0/21 |
+| Po: par=4, 700 KB, bez zapasu — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–12.3 | 7.70 | 0/21 |
+| Po: par=4, 700 KB, z zapasem — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–9.9 | 6.96 | 0/21 |
+| Po: par=4, cięcie TS, z zapasem — zmierzone 1.07 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 4.3–8.6 | 6.11 | 5/21 |
+| Po: par=6, 700 KB, z zapasem — zmierzone 1.36 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 4.1–8.7 | 5.57 | 8/21 |
+| Po: par=6, cięcie TS, z zapasem — zmierzone 1.11 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 3.3–7.4 | 4.95 | 10/21 |
+| Po: par=8, 700 KB, z zapasem — zmierzone 1.41 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.8–8.7 | 4.98 | 10/21 |
+| Po: par=8, cięcie TS, z zapasem — zmierzone 1.17 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.3–7.7 | 4.50 | 12/21 |
+
+Model pełnych fragmentów: measured, łącze 50 Mb/s
+| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |
+|---|---|---|---|---|---|---|---|---|
+| Przed (5.12): par=4, 700 KB — model 1,35 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 6.8–13.6 | 9.17 | 0/21 |
+| Przed (5.12): par=4, 700 KB — zmierzone 1,32 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 6.6–13.4 | 9.04 | 0/21 |
+| Po: par=4, 700 KB, bez zapasu — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–13.4 | 8.79 | 0/21 |
+| Po: par=4, 700 KB, z zapasem — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–10.8 | 7.91 | 0/21 |
+| Po: par=4, cięcie TS, z zapasem — zmierzone 1.07 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 4.3–9.6 | 7.07 | 5/21 |
+| Po: par=6, 700 KB, z zapasem — zmierzone 1.36 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 4.1–9.7 | 6.50 | 4/21 |
+| Po: par=6, cięcie TS, z zapasem — zmierzone 1.11 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 3.3–8.4 | 5.92 | 4/21 |
+| Po: par=8, 700 KB, z zapasem — zmierzone 1.41 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.8–9.8 | 6.07 | 5/21 |
+| Po: par=8, cięcie TS, z zapasem — zmierzone 1.17 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.3–8.8 | 5.69 | 5/21 |
+===== KONIEC PLIKU: results/full_bench_2026-12-06/compare_measured_full.md =====
+
+
+===== PLIK: results/full_bench_2026-12-06/compare_old_model.md =====
+
+Model pełnych fragmentów: old
+| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |
+|---|---|---|---|---|---|---|---|---|
+| Przed (5.12): par=4, 700 KB — model 1,35 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.6–11.1 | 7.46 | 0/21 |
+| Przed (5.12): par=4, 700 KB — zmierzone 1,32 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.5–10.9 | 7.31 | 0/21 |
+| Po: par=4, 700 KB, bez zapasu — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–10.9 | 7.06 | 0/21 |
+| Po: par=4, 700 KB, z zapasem — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–9.5 | 6.55 | 0/21 |
+| Po: par=4, cięcie TS, z zapasem — zmierzone 1.07 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 4.3–7.8 | 5.57 | 10/21 |
+| Po: par=6, 700 KB, z zapasem — zmierzone 1.36 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 4.1–8.5 | 5.22 | 9/21 |
+| Po: par=6, cięcie TS, z zapasem — zmierzone 1.11 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 3.3–7.0 | 4.44 | 20/21 |
+| Po: par=8, 700 KB, z zapasem — zmierzone 1.41 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.8–7.3 | 4.50 | 15/21 |
+| Po: par=8, cięcie TS, z zapasem — zmierzone 1.17 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.3–6.3 | 3.88 | 16/21 |
+===== KONIEC PLIKU: results/full_bench_2026-12-06/compare_old_model.md =====
+
+
+===== PLIK: results/opt_2026-12-06/par_bench.log =====
+
+## PL: TVP 1 HD fragmentów w oknie: 100
+  par=6 700k runda 1.39 s  ok 6/6  śr. 700 KB  TTFB maks 0.68 s
+  par=8 cut  runda 1.20 s  ok 8/8  śr. 141 KB  TTFB maks 0.69 s
+  par=4 cut  runda 1.17 s  ok 4/4  śr. 113 KB  TTFB maks 0.75 s
+  par=6 cut  runda 1.99 s  ok 6/6  śr. 127 KB  TTFB maks 1.58 s
+  par=4 700k runda 1.35 s  ok 4/4  śr. 700 KB  TTFB maks 0.65 s
+  par=8 700k runda 1.48 s  ok 8/8  śr. 700 KB  TTFB maks 0.75 s
+  par=8 700k runda 1.41 s  ok 8/8  śr. 700 KB  TTFB maks 0.72 s
+  par=6 cut  runda 1.12 s  ok 6/6  śr. 118 KB  TTFB maks 0.67 s
+  par=6 700k runda 1.43 s  ok 6/6  śr. 700 KB  TTFB maks 0.72 s
+  par=4 cut  runda 1.08 s  ok 4/4  śr. 92 KB  TTFB maks 0.68 s
+  par=4 700k runda 1.37 s  ok 4/4  śr. 700 KB  TTFB maks 0.65 s
+  par=8 cut  runda 1.10 s  ok 8/8  śr. 131 KB  TTFB maks 0.68 s
+  par=8 cut  runda 1.08 s  ok 8/8  śr. 119 KB  TTFB maks 0.65 s
+  par=4 700k runda 1.42 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=6 700k runda 1.32 s  ok 6/6  śr. 700 KB  TTFB maks 0.62 s
+  par=8 700k runda 1.42 s  ok 8/8  śr. 700 KB  TTFB maks 0.65 s
+  par=4 cut  runda 1.08 s  ok 4/4  śr. 110 KB  TTFB maks 0.64 s
+  par=6 cut  runda 1.09 s  ok 6/6  śr. 140 KB  TTFB maks 0.66 s
+## PL: TVP 2 HD fragmentów w oknie: 100
+  par=8 cut  runda 1.15 s  ok 8/8  śr. 90 KB  TTFB maks 0.69 s
+  par=6 700k runda 1.36 s  ok 6/6  śr. 700 KB  TTFB maks 0.62 s
+  par=4 cut  runda 1.05 s  ok 4/4  śr. 78 KB  TTFB maks 0.64 s
+  par=6 cut  runda 1.29 s  ok 6/6  śr. 72 KB  TTFB maks 1.04 s
+  par=8 700k runda 1.42 s  ok 8/8  śr. 700 KB  TTFB maks 0.70 s
+  par=4 700k runda 1.33 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=4 700k runda 1.33 s  ok 4/4  śr. 700 KB  TTFB maks 0.65 s
+  par=8 700k runda 1.37 s  ok 8/8  śr. 700 KB  TTFB maks 0.64 s
+  par=4 cut  runda 0.94 s  ok 4/4  śr. 51 KB  TTFB maks 0.62 s
+  par=8 cut  runda 1.05 s  ok 8/8  śr. 71 KB  TTFB maks 0.71 s
+  par=6 700k runda 1.35 s  ok 6/6  śr. 700 KB  TTFB maks 0.68 s
+  par=6 cut  runda 0.91 s  ok 6/6  śr. 65 KB  TTFB maks 0.63 s
+  par=6 700k runda 1.38 s  ok 6/6  śr. 700 KB  TTFB maks 0.67 s
+  par=4 cut  runda 0.90 s  ok 4/4  śr. 47 KB  TTFB maks 0.62 s
+  par=8 cut  runda 1.17 s  ok 8/8  śr. 83 KB  TTFB maks 0.76 s
+  par=8 700k runda 1.40 s  ok 8/8  śr. 700 KB  TTFB maks 0.74 s
+  par=6 cut  runda 1.02 s  ok 6/6  śr. 77 KB  TTFB maks 0.63 s
+  par=4 700k runda 1.26 s  ok 4/4  śr. 700 KB  TTFB maks 0.63 s
+## PL: TVN 7 fragmentów w oknie: 105
+  par=6 700k runda 1.35 s  ok 6/6  śr. 700 KB  TTFB maks 0.69 s
+  par=8 cut  runda 1.10 s  ok 8/8  śr. 82 KB  TTFB maks 0.74 s
+  par=8 700k runda 1.38 s  ok 8/8  śr. 700 KB  TTFB maks 0.71 s
+  par=4 cut  runda 0.94 s  ok 4/4  śr. 88 KB  TTFB maks 0.61 s
+  par=4 700k runda 1.31 s  ok 4/4  śr. 700 KB  TTFB maks 0.63 s
+  par=6 cut  runda 1.21 s  ok 6/6  śr. 209 KB  TTFB maks 0.62 s
+  par=4 cut  runda 0.93 s  ok 4/4  śr. 60 KB  TTFB maks 0.64 s
+  par=8 700k runda 1.53 s  ok 8/8  śr. 700 KB  TTFB maks 0.92 s
+  par=6 cut  runda 0.96 s  ok 6/6  śr. 81 KB  TTFB maks 0.62 s
+  par=4 700k runda 1.32 s  ok 4/4  śr. 690 KB  TTFB maks 0.65 s
+  par=8 cut  runda 1.06 s  ok 8/8  śr. 73 KB  TTFB maks 0.70 s
+  par=6 700k runda 1.29 s  ok 6/6  śr. 700 KB  TTFB maks 0.64 s
+  par=8 700k runda 1.34 s  ok 8/8  śr. 700 KB  TTFB maks 0.68 s
+  par=8 cut  runda 1.05 s  ok 8/8  śr. 81 KB  TTFB maks 0.69 s
+  par=4 700k runda 1.32 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=6 700k runda 1.31 s  ok 6/6  śr. 700 KB  TTFB maks 0.64 s
+  par=4 cut  runda 1.01 s  ok 4/4  śr. 77 KB  TTFB maks 0.66 s
+  par=6 cut  runda 0.93 s  ok 6/6  śr. 79 KB  TTFB maks 0.62 s
+## PL: Polsat 2 HD fragmentów w oknie: 101
+  par=6 cut  runda 1.30 s  ok 6/6  śr. 175 KB  TTFB maks 0.84 s
+  par=4 cut  runda 1.20 s  ok 4/4  śr. 166 KB  TTFB maks 0.65 s
+  par=6 700k runda 1.46 s  ok 6/6  śr. 700 KB  TTFB maks 0.78 s
+  par=8 700k runda 1.49 s  ok 8/8  śr. 700 KB  TTFB maks 0.78 s
+  par=8 cut  runda 1.25 s  ok 8/8  śr. 210 KB  TTFB maks 0.76 s
+  par=4 700k runda 1.83 s  ok 4/4  śr. 700 KB  TTFB maks 1.14 s
+  par=8 cut  runda 1.25 s  ok 8/8  śr. 194 KB  TTFB maks 0.65 s
+  par=4 700k runda 1.40 s  ok 4/4  śr. 700 KB  TTFB maks 0.72 s
+  par=6 700k runda 1.38 s  ok 6/6  śr. 700 KB  TTFB maks 0.69 s
+  par=8 700k runda 1.39 s  ok 8/8  śr. 700 KB  TTFB maks 0.66 s
+  par=4 cut  runda 1.13 s  ok 4/4  śr. 233 KB  TTFB maks 0.63 s
+  par=6 cut  runda 1.15 s  ok 6/6  śr. 205 KB  TTFB maks 0.66 s
+  par=8 cut  runda 1.25 s  ok 8/8  śr. 172 KB  TTFB maks 0.76 s
+  par=4 cut  runda 1.10 s  ok 4/4  śr. 101 KB  TTFB maks 0.73 s
+  par=8 700k runda 1.68 s  ok 8/8  śr. 700 KB  TTFB maks 0.93 s
+  par=4 700k runda 1.32 s  ok 4/4  śr. 700 KB  TTFB maks 0.64 s
+  par=6 700k runda 1.33 s  ok 6/6  śr. 700 KB  TTFB maks 0.65 s
+  par=6 cut  runda 1.19 s  ok 6/6  śr. 149 KB  TTFB maks 0.67 s
+## PL: TV Puls fragmentów w oknie: 100
+  par=6 700k runda 1.33 s  ok 6/6  śr. 700 KB  TTFB maks 0.64 s
+  par=4 cut  runda 1.03 s  ok 4/4  śr. 65 KB  TTFB maks 0.63 s
+  par=4 700k runda 1.29 s  ok 4/4  śr. 700 KB  TTFB maks 0.61 s
+  par=6 cut  runda 1.11 s  ok 6/6  śr. 127 KB  TTFB maks 0.67 s
+  par=8 700k runda 1.37 s  ok 8/8  śr. 700 KB  TTFB maks 0.62 s
+  par=8 cut  runda 1.18 s  ok 8/8  śr. 115 KB  TTFB maks 0.73 s
+  par=4 700k runda 1.32 s  ok 4/4  śr. 700 KB  TTFB maks 0.62 s
+  par=4 cut  runda 1.02 s  ok 4/4  śr. 104 KB  TTFB maks 0.65 s
+  par=8 cut  runda 1.41 s  ok 8/8  śr. 93 KB  TTFB maks 1.01 s
+  par=8 700k runda 1.36 s  ok 8/8  śr. 700 KB  TTFB maks 0.71 s
+  par=6 700k runda 1.35 s  ok 6/6  śr. 700 KB  TTFB maks 0.66 s
+  par=6 cut  runda 1.08 s  ok 6/6  śr. 140 KB  TTFB maks 0.61 s
+  par=6 700k runda 1.36 s  ok 6/6  śr. 700 KB  TTFB maks 0.62 s
+  par=8 cut  runda 1.06 s  ok 8/8  śr. 107 KB  TTFB maks 0.64 s
+  par=6 cut  runda 1.10 s  ok 6/6  śr. 125 KB  TTFB maks 0.64 s
+  par=4 cut  runda 0.97 s  ok 4/4  śr. 110 KB  TTFB maks 0.59 s
+  par=4 700k runda 1.25 s  ok 4/4  śr. 700 KB  TTFB maks 0.60 s
+  par=8 700k runda 1.42 s  ok 8/8  śr. 700 KB  TTFB maks 0.65 s
+## PL: TV 6 fragmentów w oknie: 101
+  par=6 700k runda 1.41 s  ok 6/6  śr. 700 KB  TTFB maks 0.66 s
+  par=6 cut  runda 1.13 s  ok 6/6  śr. 157 KB  TTFB maks 0.65 s
+  par=8 cut  runda 1.23 s  ok 8/8  śr. 133 KB  TTFB maks 0.74 s
+  par=4 cut  runda 1.48 s  ok 4/4  śr. 190 KB  TTFB maks 0.81 s
+  par=8 700k runda 1.54 s  ok 8/8  śr. 700 KB  TTFB maks 0.73 s
+  par=4 700k runda 1.36 s  ok 4/4  śr. 700 KB  TTFB maks 0.66 s
+  par=4 cut  runda 1.10 s  ok 4/4  śr. 124 KB  TTFB maks 0.67 s
+  par=8 cut  runda 1.26 s  ok 8/8  śr. 222 KB  TTFB maks 0.68 s
+  par=4 700k runda 1.30 s  ok 4/4  śr. 700 KB  TTFB maks 0.64 s
+  par=6 700k runda 1.37 s  ok 6/6  śr. 700 KB  TTFB maks 0.69 s
+  par=8 700k runda 1.39 s  ok 8/8  śr. 700 KB  TTFB maks 0.68 s
+  par=6 cut  runda 1.00 s  ok 6/6  śr. 129 KB  TTFB maks 0.61 s
+  par=8 700k runda 1.64 s  ok 8/8  śr. 700 KB  TTFB maks 0.96 s
+  par=8 cut  runda 1.24 s  ok 8/8  śr. 161 KB  TTFB maks 0.66 s
+  par=6 700k runda 1.36 s  ok 6/6  śr. 700 KB  TTFB maks 0.66 s
+  par=4 cut  runda 1.21 s  ok 4/4  śr. 222 KB  TTFB maks 0.65 s
+  par=4 700k runda 1.26 s  ok 4/4  śr. 700 KB  TTFB maks 0.58 s
+  par=6 cut  runda 1.10 s  ok 6/6  śr. 142 KB  TTFB maks 0.66 s
+## PL: TTV fragmentów w oknie: 103
+  par=4 cut  runda 0.93 s  ok 4/4  śr. 112 KB  TTFB maks 0.57 s
+  par=8 cut  runda 1.13 s  ok 8/8  śr. 172 KB  TTFB maks 0.64 s
+  par=6 700k runda 1.32 s  ok 6/6  śr. 700 KB  TTFB maks 0.62 s
+  par=8 700k runda 1.36 s  ok 8/8  śr. 700 KB  TTFB maks 0.69 s
+  par=6 cut  runda 1.11 s  ok 6/6  śr. 197 KB  TTFB maks 0.62 s
+  par=4 700k runda 1.35 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=8 cut  runda 1.11 s  ok 8/8  śr. 110 KB  TTFB maks 0.65 s
+  par=6 cut  runda 1.15 s  ok 6/6  śr. 172 KB  TTFB maks 0.67 s
+  par=4 cut  runda 1.06 s  ok 4/4  śr. 141 KB  TTFB maks 0.61 s
+  par=8 700k runda 1.41 s  ok 8/8  śr. 700 KB  TTFB maks 0.74 s
+  par=4 700k runda 1.31 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=6 700k runda 1.29 s  ok 6/6  śr. 700 KB  TTFB maks 0.61 s
+  par=6 700k runda 1.27 s  ok 6/6  śr. 700 KB  TTFB maks 0.63 s
+  par=8 700k runda 1.27 s  ok 8/8  śr. 700 KB  TTFB maks 0.60 s
+  par=4 700k runda 1.26 s  ok 4/4  śr. 700 KB  TTFB maks 0.59 s
+  par=6 cut  runda 1.15 s  ok 6/6  śr. 149 KB  TTFB maks 0.65 s
+  par=4 cut  runda 0.94 s  ok 4/4  śr. 109 KB  TTFB maks 0.61 s
+  par=8 cut  runda 1.06 s  ok 8/8  śr. 148 KB  TTFB maks 0.64 s
+## PL: Polsat Cafe HD fragmentów w oknie: 104
+  par=4 700k runda 1.48 s  ok 4/4  śr. 700 KB  TTFB maks 0.71 s
+  par=6 700k runda 1.53 s  ok 6/6  śr. 700 KB  TTFB maks 0.79 s
+  par=8 cut  runda 1.24 s  ok 8/8  śr. 131 KB  TTFB maks 0.80 s
+  par=4 cut  runda 1.07 s  ok 4/4  śr. 145 KB  TTFB maks 0.61 s
+  par=8 700k runda 1.52 s  ok 8/8  śr. 700 KB  TTFB maks 0.85 s
+  par=6 cut  runda 1.03 s  ok 6/6  śr. 104 KB  TTFB maks 0.64 s
+  par=6 700k runda 1.42 s  ok 6/6  śr. 700 KB  TTFB maks 0.70 s
+  par=4 cut  runda 1.14 s  ok 4/4  śr. 118 KB  TTFB maks 0.74 s
+  par=8 700k runda 1.53 s  ok 8/8  śr. 700 KB  TTFB maks 0.79 s
+  par=8 cut  runda 1.20 s  ok 8/8  śr. 137 KB  TTFB maks 0.71 s
+  par=6 cut  runda 1.14 s  ok 6/6  śr. 135 KB  TTFB maks 0.63 s
+  par=4 700k runda 1.33 s  ok 4/4  śr. 700 KB  TTFB maks 0.67 s
+  par=8 700k runda 1.52 s  ok 8/8  śr. 700 KB  TTFB maks 0.82 s
+  par=4 700k runda 1.23 s  ok 4/4  śr. 700 KB  TTFB maks 0.60 s
+  par=4 cut  runda 1.12 s  ok 4/4  śr. 175 KB  TTFB maks 0.65 s
+  par=6 700k runda 1.44 s  ok 6/6  śr. 700 KB  TTFB maks 0.70 s
+  par=8 cut  runda 1.33 s  ok 8/8  śr. 180 KB  TTFB maks 0.73 s
+  par=6 cut  runda 1.09 s  ok 6/6  śr. 103 KB  TTFB maks 0.63 s
+
+par  tryb  rund  runda med / p90 / maks [s]   TTFB med  pobranie med  dekod. med  śr. KB  błędy
+4    700k    24  1.32 / 1.42 / 1.83           0.60      1.15          0.11         700   0/96
+4    cut     24  1.07 / 1.20 / 1.48           0.60      0.87          0.08         118   0/96
+6    700k    24  1.36 / 1.44 / 1.53           0.61      1.15          0.12         700   0/144
+6    cut     24  1.11 / 1.29 / 1.99           0.60      0.87          0.09         132   0/144
+8    700k    24  1.41 / 1.54 / 1.68           0.61      1.15          0.15         700   0/192
+8    cut     24  1.17 / 1.26 / 1.41           0.61      0.91          0.09         132   0/192
+===== KONIEC PLIKU: results/opt_2026-12-06/par_bench.log =====
+
+
+===== PLIK: results/opt_2026-12-06/compare.md =====
+
+| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |
+|---|---|---|---|---|---|---|---|---|
+| Przed (5.12): par=4, 700 KB — model 1,35 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.6–11.1 | 7.46 | 0/21 |
+| Przed (5.12): par=4, 700 KB — zmierzone 1,32 s | 6/6 | 12/15 | 18/21 | 14.3 | 4.1 | 5.5–10.9 | 7.31 | 0/21 |
+| Po: par=4, 700 KB, bez zapasu — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–10.9 | 7.06 | 0/21 |
+| Po: par=4, 700 KB, z zapasem — zmierzone 1.32 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 5.3–9.5 | 6.55 | 0/21 |
+| Po: par=4, cięcie TS, z zapasem — zmierzone 1.07 s | 6/6 | 12/15 | 18/21 | 14.0 | 3.9 | 4.3–7.8 | 5.57 | 10/21 |
+| Po: par=6, 700 KB, z zapasem — zmierzone 1.36 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 4.1–8.5 | 5.22 | 9/21 |
+| Po: par=6, cięcie TS, z zapasem — zmierzone 1.11 s | 6/6 | 12/15 | 18/21 | 13.7 | 3.1 | 3.3–7.0 | 4.44 | 20/21 |
+| Po: par=8, 700 KB, z zapasem — zmierzone 1.41 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.8–7.3 | 4.50 | 15/21 |
+| Po: par=8, cięcie TS, z zapasem — zmierzone 1.17 s | 6/6 | 12/15 | 18/21 | 14.9 | 2.6 | 2.3–6.3 | 3.88 | 16/21 |
+===== KONIEC PLIKU: results/opt_2026-12-06/compare.md =====
+
+
+===== PLIK: results/opt_2026-12-06/replay_par4_6_8.txt =====
+
+kanał            zbiór    par      ląd  prawda   błąd   ok  pr  rd pełne  czas≈  zgodne z zapisem (par=4)
+Polsat HD        strojący 4       56.9    56.6    0.3  tak  16   4  5/0     8.4  tak
+Polsat HD        strojący 6       56.9    56.6    0.3  tak  14   3  5/4     5.7  
+Polsat HD        strojący 8       56.9    56.6    0.3  tak  14   3  5/6     5.7  
+Polsat News HD   strojący 4       17.0    16.6    0.4  tak  10   3  4/2     5.7  tak
+Polsat News HD   strojący 6       17.0    16.6    0.4  tak  11   3  4/6     4.4  
+Polsat News HD   strojący 8       17.0    16.6    0.4  tak  12   3  4/6     4.4  
+TV4 HD           strojący 4       18.1    17.7    0.4  tak  10   4  4/4     5.7  lądowanie tak; próbki 11→10, rundy 4→4
+TV4 HD           strojący 6       18.1    17.7    0.4  tak  12   4  4/6     5.7  
+TV4 HD           strojący 8       18.1    17.7    0.4  tak  14   4  4/8     5.7  
+TVN              strojący 4       98.5    99.4   -0.9  tak  16   4  4/0     7.0  tak
+TVN              strojący 6       98.5    99.4   -0.9  tak  15   3  4/3     5.7  
+TVN              strojący 8       98.5    99.4   -0.9  tak  12   2  4/4     4.3  
+TVN 24           strojący 4        6.0     6.5   -0.5  tak  10   3  4/2     5.6  tak
+TVN 24           strojący 6        6.0     6.5   -0.5  tak  11   3  4/6     4.4  
+TVN 24           strojący 8        6.0     6.5   -0.5  tak  12   3  4/6     4.4  
+TVP Info         strojący 4        0.0    28.0   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+TVP Info         strojący 6        0.0    28.0   None  tak  16   3  0/0     4.1  
+TVP Info         strojący 8        0.0    28.0   None  tak  16   2  0/0     2.7  
+Nowa TV HD       odłożony 4       44.4    45.4   -1.0  tak  13   4  5/3     7.1  tak
+Nowa TV HD       odłożony 6       44.4    45.4   -1.0  tak  12   3  5/6     5.7  
+Nowa TV HD       odłożony 8       44.4    45.4   -1.0  tak  12   2  5/4     4.4  
+Polsat 2 HD      odłożony 4        0.0    84.3  -84.3  NIE  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+Polsat 2 HD      odłożony 6        0.0    84.3  -84.3  NIE  16   3  0/0     4.1  
+Polsat 2 HD      odłożony 8        0.0    84.3  -84.3  NIE  16   2  0/0     2.7  
+Polsat Cafe HD   odłożony 4      115.3   114.8    0.5  tak  19   5  5/1     8.4  tak
+Polsat Cafe HD   odłożony 6      115.3   114.8    0.5  tak  16   3  5/2     5.7  
+Polsat Cafe HD   odłożony 8      115.3   114.8    0.5  tak  18   3  5/6     4.4  
+Stopklatka TV    odłożony 4        0.0    None   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+Stopklatka TV    odłożony 6        0.0    None   None  tak  16   3  0/0     4.1  
+Stopklatka TV    odłożony 8        0.0    None   None  tak  16   2  0/0     2.7  
+TTV              odłożony 4      236.3   236.7   -0.4  tak  24   7  4/4     9.8  lądowanie tak; próbki 25→24, rundy 7→7
+TTV              odłożony 6      236.3   236.7   -0.4  tak  28   6  4/6     8.4  
+TTV              odłożony 8      236.3   236.7   -0.4  tak  31   4  4/1     7.0  
+TV 6             odłożony 4       66.7    65.5    1.2  tak  12   3  4/0     5.7  tak
+TV 6             odłożony 6       66.7    65.5    1.2  tak  10   2  4/2     4.4  
+TV 6             odłożony 8       66.7    65.5    1.2  tak  12   2  4/4     4.4  
+TV Puls          odłożony 4       34.4    34.2    0.2  tak  12   4  5/4     7.1  tak
+TV Puls          odłożony 6       34.4    34.2    0.2  tak  11   3  5/6     5.7  
+TV Puls          odłożony 8       34.4    34.2    0.2  tak  11   2  5/5     4.4  
+TV Republika     odłożony 4        0.0    None   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+TV Republika     odłożony 6        0.0    None   None  tak  16   3  0/0     4.1  
+TV Republika     odłożony 8        0.0    None   None  tak  16   2  0/0     2.7  
+TVN 24 BiS       odłożony 4      133.4   134.0   -0.6  tak  16   4  5/0     8.3  tak
+TVN 24 BiS       odłożony 6      133.4   134.0   -0.6  tak  13   3  5/4     5.6  
+TVN 24 BiS       odłożony 8      133.4   134.0   -0.6  tak  18   3  5/6     4.4  
+TVN 7            odłożony 4       63.6    64.6   -1.0  tak  12   3  4/0     5.7  tak
+TVN 7            odłożony 6       63.6    64.6   -1.0  tak  10   2  4/2     4.3  
+TVN 7            odłożony 8       63.6    64.6   -1.0  tak  12   2  4/4     3.0  
+TVN Style        odłożony 4       57.0    56.5    0.5  tak  14   4  5/2     7.0  tak
+TVN Style        odłożony 6       57.0    56.5    0.5  tak  12   3  5/6     5.7  
+TVN Style        odłożony 8       57.0    56.5    0.5  tak  13   3  5/6     5.7  
+TVN Turbo        odłożony 4      -14.1   -14.6    0.5  tak   9   3  5/3     5.7  tak
+TVN Turbo        odłożony 6      -14.1   -14.6    0.5  tak  10   3  5/5     5.7  
+TVN Turbo        odłożony 8      -14.1   -14.6    0.5  tak  12   3  5/5     5.7  
+TVP 1 HD         odłożony 4       23.8    43.8  -20.0  NIE  12   4  5/4     7.1  tak
+TVP 1 HD         odłożony 6       23.8    43.8  -20.0  NIE  11   3  5/6     5.8  
+TVP 1 HD         odłożony 8       23.8    43.8  -20.0  NIE  11   2  5/5     4.4  
+TVP 2 HD         odłożony 4      218.2   217.2    1.0  tak  17   5  4/3     8.5  tak
+TVP 2 HD         odłożony 6      218.2   217.2    1.0  tak  18   4  4/4     5.7  
+TVP 2 HD         odłożony 8      218.2   217.2    1.0  tak  24   3  4/0     5.8  
+wPolsce.pl HD    odłożony 4      -13.0   -22.9    9.9  NIE   8   2  5/0     5.8  tak
+wPolsce.pl HD    odłożony 6      -13.0   -22.9    9.9  NIE   9   2  5/3     4.4  
+wPolsce.pl HD    odłożony 8      -13.0   -22.9    9.9  NIE  11   2  5/5     3.0  
+
+par=4 strojący  6/ 6 = 100%   średnio 13.0 próbki, 3.7 rundy, czas≈ 5.4–8.4 s (średnio 6.3)
+par=4 odłożony 12/15 =  80%   średnio 14.4 próbki, 4.0 rundy, czas≈ 5.4–9.8 s (średnio 6.8)
+par=4 razem    18/21 =  86%   czas≈ 5.4–9.8 s (średnio 6.7), ≤ 5,0 s: 0/21
+par=6 strojący  6/ 6 = 100%   średnio 13.2 próbki, 3.2 rundy, czas≈ 4.1–5.7 s (średnio 5.0)
+par=6 odłożony 12/15 =  80%   średnio 13.9 próbki, 3.1 rundy, czas≈ 4.1–8.4 s (średnio 5.3)
+par=6 razem    18/21 =  86%   czas≈ 4.1–8.4 s (średnio 5.2), ≤ 5,0 s: 9/21
+par=8 strojący  6/ 6 = 100%   średnio 13.3 próbki, 2.8 rundy, czas≈ 2.7–5.7 s (średnio 4.5)
+par=8 odłożony 12/15 =  80%   średnio 15.5 próbki, 2.5 rundy, czas≈ 2.7–7.0 s (średnio 4.3)
+par=8 razem    18/21 =  86%   czas≈ 2.7–7.0 s (średnio 4.4), ≤ 5,0 s: 15/21
+===== KONIEC PLIKU: results/opt_2026-12-06/replay_par4_6_8.txt =====
+
+
+===== PLIK: results/opt_2026-12-06/fail_sim.txt =====
+
+wariant                                    poprawne ocenialne  ucięte>2s fałsz.przew.  brak przew. brak dan.
+utrata  5%, przed: 0,0 = reklama              76.2%     81.7%      4.62%        0.00%        9.56%    6.67%
+utrata  5%, przed + 1 ponowienie              85.5%     85.6%      4.76%        0.00%        5.64%    0.17%
+utrata  5%, po: None                          82.7%     84.2%      4.90%        0.00%        7.69%    1.79%
+utrata  5%, po: None + 1 ponowienie           85.6%     85.7%      4.81%        0.00%        5.69%    0.07%
+utrata 10%, przed: 0,0 = reklama              65.5%     76.3%      4.74%        0.00%       14.67%   14.05%
+utrata 10%, przed + 1 ponowienie              84.0%     85.0%      4.71%        0.00%        6.22%    1.21%
+utrata 10%, po: None                          79.4%     82.3%      4.90%        0.00%       10.33%    3.57%
+utrata 10%, po: None + 1 ponowienie           85.1%     85.4%      4.83%        0.00%        5.94%    0.43%
+
+ocenialne: poprawne wśród przebiegów, które da się ocenić bez sieci (bez „brak dan.”).
+ucięte>2s: lądowanie > 2 s za prawdziwym startem (odsetek wszystkich przebiegów); fałsz.przew.: przewinięcie
+programu bez reklam (odsetek takich programów); brak przew.: brak przewinięcia mimo reklam; brak dan.: planer
+wskazał fragment, którego pełnych danych nie ma w zapisie (nie da się ocenić bez sieci).
+===== KONIEC PLIKU: results/opt_2026-12-06/fail_sim.txt =====
+
+
+===== PLIK: results/opt_2026-12-06/ncc_check.txt =====
+
+PL_Nowa_TV_HD_frames       klatek  142 składowe  2 aktywne 2  maks |Δwynik| 2.48e-07
+PL_Polsat_2_HD_frames      klatek  143 składowe  3 aktywne 2  maks |Δwynik| 2.00e-07
+PL_Polsat_Cafe_HD_frames   klatek  146 składowe  2 aktywne 1  maks |Δwynik| 3.18e-07
+PL_Polsat_HD_frames        klatek  167 składowe  3 aktywne 2  maks |Δwynik| 1.72e-07
+PL_Polsat_News_HD_frames   klatek  169 składowe  6 aktywne 3  maks |Δwynik| 1.81e-07
+PL_Stopklatka_TV_frames    klatek  142 składowe  2 aktywne 2  maks |Δwynik| 1.76e-07
+PL_TTV_frames              klatek  145 składowe  0 aktywne 0  maks |Δwynik| 0.00e+00
+PL_TV4_HD_frames           klatek  167 składowe  2 aktywne 2  maks |Δwynik| 1.68e-07
+PL_TVN_24_BiS_frames       klatek  148 składowe  3 aktywne 2  maks |Δwynik| 1.60e-07
+PL_TVN_24_frames           klatek  173 składowe 10 aktywne 1  maks |Δwynik| 2.10e-07
+PL_TVN_7_frames            klatek  147 składowe  4 aktywne 1  maks |Δwynik| 1.45e-07
+PL_TVN_Style_frames        klatek  145 składowe  2 aktywne 1  maks |Δwynik| 1.61e-07
+PL_TVN_Turbo_frames        klatek  146 składowe  2 aktywne 1  maks |Δwynik| 1.68e-07
+PL_TVN_frames              klatek  168 składowe  3 aktywne 2  maks |Δwynik| 1.53e-07
+PL_TVP_1_HD_frames         klatek  142 składowe  6 aktywne 1  maks |Δwynik| 1.33e-07
+PL_TVP_2_HD_frames         klatek  142 składowe  2 aktywne 1  maks |Δwynik| 1.94e-07
+PL_TVP_Info_frames         klatek  166 składowe  8 aktywne 3  maks |Δwynik| 2.04e-07
+PL_TV_6_frames             klatek  143 składowe  2 aktywne 2  maks |Δwynik| 1.96e-07
+PL_TV_Puls_frames          klatek  142 składowe  2 aktywne 2  maks |Δwynik| 1.69e-07
+PL_TV_Republika_frames     klatek  142 składowe 13 aktywne 4  maks |Δwynik| 2.30e-07
+PL_wPolsce_pl_HD_frames    klatek  142 składowe  8 aktywne 3  maks |Δwynik| 2.13e-07
+razem 3167 klatek: maks |Δ| 3.18e-07; score() stary 1.68 ms, nowy 0.04 ms (41.3×)
+nauka maski: stary 0.10 s, nowy 0.06 s na kanał; pamięć składowych: stary 1676 KB, nowy 350 KB na kanał (4.8×)
+===== KONIEC PLIKU: results/opt_2026-12-06/ncc_check.txt =====
+
+
+===== PLIK: results/opt_2026-12-06/idr_size.log =====
+
+PL_Polsat_HD/1796403632661_full.ts           wynik 0.262 | cięcie1 119192 B: |Δ|śr 0.248, Δwynik 0.0031 | cięcie2 136300 B: |Δ|śr 0.248, Δwynik 0.0031
+PL_Polsat_HD/1796403639141_full.ts           wynik 0.033 | cięcie1  95692 B: |Δ|śr 0.104, Δwynik 0.0228 | cięcie2 205108 B: |Δ|śr 0.104, Δwynik 0.0228
+PL_Polsat_HD/1796403645141_full.ts           wynik 0.103 | cięcie1 282564 B: |Δ|śr 0.291, Δwynik 0.0043 | cięcie2 311140 B: |Δ|śr 0.291, Δwynik 0.0043
+PL_Polsat_HD/1796403651141_full.ts           wynik 0.000 | cięcie1 105656 B: |Δ|śr 0.132, Δwynik 0.0 | cięcie2 135548 B: |Δ|śr 0.132, Δwynik 0.0
+PL_Polsat_HD/1796403657141_full.ts           wynik 0.023 | cięcie1 202288 B: |Δ|śr 0.21, Δwynik 0.008 | cięcie2 234248 B: |Δ|śr 0.21, Δwynik 0.008
+PL_Polsat_HD/1796403663901_full.ts           wynik 0.997 | cięcie1 196084 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 210748 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_HD/1796403670141_full.ts           wynik 0.997 | cięcie1 137616 B: |Δ|śr 0.13, Δwynik -0.0001 | cięcie2 184428 B: |Δ|śr 0.13, Δwynik -0.0001
+PL_Polsat_HD/1796403676341_full.ts           wynik 0.997 | cięcie1 123892 B: |Δ|śr 0.215, Δwynik -0.0 | cięcie2 171832 B: |Δ|śr 0.215, Δwynik -0.0
+PL_Polsat_HD/1796403683061_full.ts           wynik 0.990 | cięcie1 161680 B: |Δ|śr 0.176, Δwynik -0.0001 | cięcie2 179540 B: |Δ|śr 0.176, Δwynik -0.0001
+PL_Polsat_HD/1796403761701_full.ts           wynik 0.981 | cięcie1 171832 B: |Δ|śr 0.245, Δwynik 0.001 | cięcie2 239136 B: |Δ|śr 0.245, Δwynik 0.001
+PL_Polsat_HD/1796403768461_full.ts           wynik 0.660 | cięcie1 131788 B: |Δ|śr 0.353, Δwynik -0.0029 | cięcie2 156040 B: |Δ|śr 0.353, Δwynik -0.0029
+PL_Polsat_HD/1796403774541_full.ts           wynik 0.547 | cięcie1 182172 B: |Δ|śr 0.308, Δwynik 0.0008 | cięcie2 203604 B: |Δ|śr 0.308, Δwynik 0.0008
+PL_Polsat_HD/1796403780781_full.ts           wynik 0.555 | cięcie1  57528 B: |Δ|śr 0.153, Δwynik -0.0025 | cięcie2  67868 B: |Δ|śr 0.153, Δwynik -0.0025
+PL_Polsat_HD/1796403787621_full.ts           wynik 0.997 | cięcie1 169576 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 188000 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403426642_full.ts      wynik 0.000 | cięcie1 148144 B: |Δ|śr None, Δwynik None | cięcie2 195896 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403434002_full.ts      wynik 0.000 | cięcie1  32712 B: |Δ|śr 0.107, Δwynik 0.0 | cięcie2  36472 B: |Δ|śr 0.107, Δwynik 0.0
+PL_Polsat_News_HD/1796403440042_full.ts      wynik 0.059 | cięcie1  52452 B: |Δ|śr 0.139, Δwynik 0.0 | cięcie2  97572 B: |Δ|śr 0.139, Δwynik 0.0
+PL_Polsat_News_HD/1796403446522_full.ts      wynik 0.081 | cięcie1  88736 B: |Δ|śr 0.108, Δwynik -0.0001 | cięcie2  95880 B: |Δ|śr 0.108, Δwynik -0.0001
+PL_Polsat_News_HD/1796403452682_full.ts      wynik 0.076 | cięcie1  86104 B: |Δ|śr 0.155, Δwynik -0.0011 | cięcie2 154536 B: |Δ|śr 0.155, Δwynik -0.0011
+PL_Polsat_News_HD/1796403458682_full.ts      wynik 0.237 | cięcie1 114868 B: |Δ|śr 0.194, Δwynik 0.0114 | cięcie2 183300 B: |Δ|śr 0.194, Δwynik 0.0114
+PL_Polsat_News_HD/1796403464962_full.ts      wynik 0.025 | cięcie1 210748 B: |Δ|śr 0.231, Δwynik -0.0018 | cięcie2 230488 B: |Δ|śr 0.231, Δwynik -0.0018
+PL_Polsat_News_HD/1796403497642_full.ts      wynik 0.018 | cięcie1 310012 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 323360 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403503882_full.ts      wynik 0.064 | cięcie1 172584 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 271096 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403510002_full.ts      wynik 0.097 | cięcie1 139120 B: |Δ|śr 0.371, Δwynik 0.0042 | cięcie2 163372 B: |Δ|śr 0.371, Δwynik 0.0042
+PL_Polsat_News_HD/1796403569682_full.ts      wynik 0.110 | cięcie1  66928 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2  97760 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403576482_full.ts      wynik 0.112 | cięcie1 147392 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 157732 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403583082_full.ts      wynik 0.035 | cięcie1 192888 B: |Δ|śr 0.296, Δwynik -0.0029 | cięcie2 214696 B: |Δ|śr 0.296, Δwynik -0.0029
+PL_Polsat_News_HD/1796403589562_full.ts      wynik 0.145 | cięcie1  82720 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 157732 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403595602_full.ts      wynik 0.107 | cięcie1 160740 B: |Δ|śr 0.179, Δwynik -0.0021 | cięcie2 175968 B: |Δ|śr 0.179, Δwynik -0.0021
+PL_Polsat_News_HD/1796403602282_full.ts      wynik 0.000 | cięcie1  57904 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2  75200 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403608722_full.ts      wynik 0.165 | cięcie1 282000 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 350808 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403615002_full.ts      wynik 0.041 | cięcie1  42864 B: |Δ|śr 0.076, Δwynik 0.0048 | cięcie2  56400 B: |Δ|śr 0.076, Δwynik 0.0048
+PL_Polsat_News_HD/1796403621322_full.ts      wynik 0.481 | cięcie1 244212 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 289144 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403628362_full.ts      wynik 0.684 | cięcie1 140248 B: |Δ|śr None, Δwynik None | cięcie2 237632 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403635242_full.ts      wynik 0.654 | cięcie1 319600 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 332948 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403641482_full.ts      wynik 0.710 | cięcie1 363968 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 390288 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403647882_full.ts      wynik 0.748 | cięcie1 244964 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 283504 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_News_HD/1796403654122_full.ts      wynik 0.825 | cięcie1 243648 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 276360 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403660362_full.ts      wynik 0.818 | cięcie1 355884 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 392544 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_News_HD/1796403666602_full.ts      wynik 0.769 | cięcie1 259440 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 282000 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV4_HD/1796403560316_full.ts              wynik 0.993 | cięcie1  48504 B: |Δ|śr 0.057, Δwynik -0.0001 | cięcie2  54896 B: |Δ|śr 0.057, Δwynik -0.0001
+PL_TV4_HD/1796403567156_full.ts              wynik 0.931 | cięcie1  65424 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2  82156 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TV4_HD/1796403573756_full.ts              wynik 0.000 | cięcie1  27072 B: |Δ|śr 0.005, Δwynik 0.0 | cięcie2  36284 B: |Δ|śr 0.005, Δwynik 0.0
+PL_TV4_HD/1796403580556_full.ts              wynik 0.990 | cięcie1  76328 B: |Δ|śr 0.143, Δwynik 0.0044 | cięcie2 166004 B: |Δ|śr 0.143, Δwynik 0.0044
+PL_TV4_HD/1796403587436_full.ts              wynik 0.601 | cięcie1 159236 B: |Δ|śr 0.368, Δwynik 0.0031 | cięcie2 216012 B: |Δ|śr 0.368, Δwynik 0.0031
+PL_TV4_HD/1796403593836_full.ts              wynik 0.991 | cięcie1  34216 B: |Δ|śr 0.113, Δwynik 0.0027 | cięcie2  53392 B: |Δ|śr 0.113, Δwynik 0.0027
+PL_TV4_HD/1796403601276_full.ts              wynik 0.000 | cięcie1 205484 B: |Δ|śr 0.353, Δwynik 0.0 | cięcie2 284820 B: |Δ|śr 0.353, Δwynik 0.0
+PL_TV4_HD/1796403607756_full.ts              wynik 0.000 | cięcie1   3196 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2   9776 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV4_HD/1796403614316_full.ts              wynik 0.082 | cięcie1 188376 B: |Δ|śr 0.204, Δwynik 0.0042 | cięcie2 202852 B: |Δ|śr 0.204, Δwynik 0.0042
+PL_TV4_HD/1796403620716_full.ts              wynik 0.919 | cięcie1 147580 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 166568 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV4_HD/1796403627596_full.ts              wynik 0.992 | cięcie1  49444 B: |Δ|śr 0.109, Δwynik 0.0005 | cięcie2  67116 B: |Δ|śr 0.109, Δwynik 0.0005
+PL_TV4_HD/1796403634316_full.ts              wynik 0.993 | cięcie1  45120 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2  68432 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TV4_HD/1796403640516_full.ts              wynik 0.985 | cięcie1  58468 B: |Δ|śr 0.148, Δwynik 0.0016 | cięcie2  81592 B: |Δ|śr 0.148, Δwynik 0.0016
+PL_TV4_HD/1796403647316_full.ts              wynik 0.993 | cięcie1 161680 B: |Δ|śr 0.676, Δwynik 0.0007 | cięcie2 271472 B: |Δ|śr 0.676, Δwynik 0.0007
+PL_TV4_HD/1796403653916_full.ts              wynik 0.984 | cięcie1 264704 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 376564 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TV4_HD/1796403666436_full.ts              wynik 0.982 | cięcie1  75200 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 132728 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV4_HD/1796403672476_full.ts              wynik 0.528 | cięcie1 157732 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 241768 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TV4_HD/1796403678836_full.ts              wynik 0.994 | cięcie1 325804 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 343100 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV4_HD/1796403685236_full.ts              wynik 0.464 | cięcie1 185932 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 276924 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN_24/1796403543919_full.ts              wynik 0.027 | cięcie1  84412 B: |Δ|śr None, Δwynik None | cięcie2 103400 B: |Δ|śr 0.284, Δwynik -0.0006
+PL_TVN_24/1796403550039_full.ts              wynik 0.000 | cięcie1  77644 B: |Δ|śr None, Δwynik None | cięcie2 115244 B: |Δ|śr 0.198, Δwynik 0.0
+PL_TVN_24/1796403556319_full.ts              wynik 0.001 | cięcie1   5828 B: |Δ|śr None, Δwynik None | cięcie2   9964 B: |Δ|śr 0.002, Δwynik 0.0086
+PL_TVN_24/1796403562759_full.ts              wynik 0.000 | cięcie1 216764 B: |Δ|śr None, Δwynik None | cięcie2 317908 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24/1796403588559_full.ts              wynik 0.000 | cięcie1  76704 B: |Δ|śr None, Δwynik None | cięcie2  92496 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24/1796403594759_full.ts              wynik 0.129 | cięcie1  72944 B: |Δ|śr None, Δwynik None | cięcie2  85916 B: |Δ|śr 0.359, Δwynik -0.0018
+PL_TVN_24/1796403601439_full.ts              wynik 0.090 | cięcie1  86668 B: |Δ|śr None, Δwynik None | cięcie2 118628 B: |Δ|śr 0.37, Δwynik 0.0019
+PL_TVN_24/1796403608039_full.ts              wynik 0.002 | cięcie1  61476 B: |Δ|śr None, Δwynik None | cięcie2  69184 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24/1796403614519_full.ts              wynik 0.000 | cięcie1 200784 B: |Δ|śr None, Δwynik None | cięcie2 236880 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24/1796403620519_full.ts              wynik 0.377 | cięcie1 156040 B: |Δ|śr None, Δwynik None | cięcie2 199656 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN_24/1796403627199_full.ts              wynik 0.590 | cięcie1 168260 B: |Δ|śr None, Δwynik None | cięcie2 214132 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN_24/1796403633199_full.ts              wynik 0.692 | cięcie1 144948 B: |Δ|śr None, Δwynik None | cięcie2 193452 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN/1796403207795_full.ts                 wynik 0.988 | cięcie1 134044 B: |Δ|śr 0.207, Δwynik -0.0002 | cięcie2 158484 B: |Δ|śr 0.207, Δwynik -0.0002
+PL_TVN/1796403214195_full.ts                 wynik 0.990 | cięcie1 130472 B: |Δ|śr 0.254, Δwynik -0.0001 | cięcie2 165064 B: |Δ|śr 0.254, Δwynik -0.0001
+PL_TVN/1796403252875_full.ts                 wynik 0.955 | cięcie1  85164 B: |Δ|śr 0.135, Δwynik -0.0009 | cięcie2 118064 B: |Δ|śr 0.135, Δwynik -0.0009
+PL_TVN/1796403259155_full.ts                 wynik 0.640 | cięcie1  89300 B: |Δ|śr 0.156, Δwynik -0.0009 | cięcie2 116748 B: |Δ|śr 0.156, Δwynik -0.0009
+PL_TVN/1796403265835_full.ts                 wynik 0.876 | cięcie1 112612 B: |Δ|śr 0.168, Δwynik 0.0001 | cięcie2 142692 B: |Δ|śr 0.168, Δwynik 0.0001
+PL_TVN/1796403271995_full.ts                 wynik 0.992 | cięcie1  63168 B: |Δ|śr 0.14, Δwynik -0.0 | cięcie2 102272 B: |Δ|śr 0.14, Δwynik -0.0
+PL_TVN/1796403278075_full.ts                 wynik 0.929 | cięcie1  89864 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 143820 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403331594_full.ts                 wynik 0.992 | cięcie1 117312 B: |Δ|śr 0.003, Δwynik 0.0 | cięcie2 173900 B: |Δ|śr 0.003, Δwynik 0.0
+PL_TVN/1796403337594_full.ts                 wynik 0.922 | cięcie1  80088 B: |Δ|śr 0.079, Δwynik -0.0003 | cięcie2 116748 B: |Δ|śr 0.079, Δwynik -0.0003
+PL_TVN/1796403343674_full.ts                 wynik 0.992 | cięcie1  21244 B: |Δ|śr None, Δwynik None | cięcie2  26132 B: |Δ|śr 0.06, Δwynik -0.0001
+PL_TVN/1796403350154_full.ts                 wynik 0.012 | cięcie1  47940 B: |Δ|śr None, Δwynik None | cięcie2  61100 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403375674_full.ts                 wynik 0.000 | cięcie1 128216 B: |Δ|śr 0.179, Δwynik 0.0 | cięcie2 178976 B: |Δ|śr 0.179, Δwynik 0.0
+PL_TVN/1796403381834_full.ts                 wynik 0.010 | cięcie1 152468 B: |Δ|śr 0.239, Δwynik -0.0038 | cięcie2 196648 B: |Δ|śr 0.239, Δwynik -0.0038
+PL_TVN/1796403387994_full.ts                 wynik 0.000 | cięcie1 103776 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 143444 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403394114_full.ts                 wynik 0.014 | cięcie1 131976 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 216012 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403400954_full.ts                 wynik 0.936 | cięcie1 157168 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 233120 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN/1796403407234_full.ts                 wynik 0.870 | cięcie1 208868 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 296476 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403413754_full.ts                 wynik 0.734 | cięcie1 139496 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 199468 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403420434_full.ts                 wynik 0.522 | cięcie1  83472 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 151716 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403426634_full.ts                 wynik 0.747 | cięcie1  87232 B: |Δ|śr 0.266, Δwynik 0.0004 | cięcie2 148332 B: |Δ|śr 0.266, Δwynik 0.0004
+PL_TVN/1796403433514_full.ts                 wynik 0.867 | cięcie1  63168 B: |Δ|śr 0.175, Δwynik 0.0002 | cięcie2 128404 B: |Δ|śr 0.175, Δwynik 0.0002
+PL_TVN/1796403471074_full.ts                 wynik 0.981 | cięcie1 154536 B: |Δ|śr 0.169, Δwynik -0.0 | cięcie2 209056 B: |Δ|śr 0.169, Δwynik -0.0
+PL_TVN/1796403477074_full.ts                 wynik 0.657 | cięcie1 150588 B: |Δ|śr 0.0, Δwynik -0.0 | cięcie2 250040 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN/1796403514954_full.ts                 wynik 0.992 | cięcie1  73696 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 142504 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403521754_full.ts                 wynik 0.530 | cięcie1 152656 B: |Δ|śr 0.295, Δwynik -0.0015 | cięcie2 200220 B: |Δ|śr 0.295, Δwynik -0.0015
+PL_TVN/1796403528034_full.ts                 wynik 0.989 | cięcie1  52076 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 107724 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN/1796403534194_full.ts                 wynik 0.992 | cięcie1 103588 B: |Δ|śr 0.191, Δwynik -0.0 | cięcie2 145888 B: |Δ|śr 0.191, Δwynik -0.0
+PL_TVN/1796403540794_full.ts                 wynik 0.992 | cięcie1 102272 B: |Δ|śr 0.123, Δwynik 0.0 | cięcie2 141376 B: |Δ|śr 0.123, Δwynik 0.0
+PL_TVN/1796403547274_full.ts                 wynik 0.948 | cięcie1  99076 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 160928 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_Info/1796405226364_full.ts            wynik 0.523 | cięcie1  83096 B: |Δ|śr None, Δwynik None | cięcie2 108100 B: |Δ|śr 0.252, Δwynik -0.0003
+PL_TVP_Info/1796405233044_full.ts            wynik 0.354 | cięcie1  97572 B: |Δ|śr None, Δwynik None | cięcie2 122012 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_Info/1796405239764_full.ts            wynik 0.547 | cięcie1 123516 B: |Δ|śr None, Δwynik None | cięcie2 156228 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVP_Info/1796405364044_full.ts            wynik 0.357 | cięcie1 150776 B: |Δ|śr None, Δwynik None | cięcie2 175968 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_Info/1796405370924_full.ts            wynik 0.279 | cięcie1 153784 B: |Δ|śr None, Δwynik None | cięcie2 176720 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVP_Info/1796405376964_full.ts            wynik 0.320 | cięcie1  67492 B: |Δ|śr None, Δwynik None | cięcie2  81216 B: |Δ|śr 0.228, Δwynik 0.0006
+PL_TVP_Info/1796405383684_full.ts            wynik 0.550 | cięcie1  90240 B: |Δ|śr None, Δwynik None | cięcie2 110920 B: |Δ|śr 0.34, Δwynik -0.0007
+PL_TVP_Info/1796405574964_full.ts            wynik 0.998 | cięcie1 104152 B: |Δ|śr None, Δwynik None | cięcie2 123516 B: |Δ|śr 0.16, Δwynik -0.0001
+PL_TVP_Info/1796405581204_full.ts            wynik 0.992 | cięcie1 153220 B: |Δ|śr None, Δwynik None | cięcie2 173900 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_Info/1796405588604_full.ts            wynik 0.995 | cięcie1 144760 B: |Δ|śr None, Δwynik None | cięcie2 175404 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_Info/1796405595204_full.ts            wynik 0.997 | cięcie1 144760 B: |Δ|śr None, Δwynik None | cięcie2 181608 B: |Δ|śr 0.226, Δwynik -0.0
+PL_TVP_Info/1796405601924_full.ts            wynik 0.994 | cięcie1 112988 B: |Δ|śr None, Δwynik None | cięcie2 134420 B: |Δ|śr 0.211, Δwynik 0.0
+PL_TVP_Info/1796405608804_full.ts            wynik 0.994 | cięcie1 150024 B: |Δ|śr None, Δwynik None | cięcie2 183864 B: |Δ|śr 0.26, Δwynik -0.0
+PL_TVP_Info/1796405680564_full.ts            wynik 0.995 | cięcie1 214884 B: |Δ|śr None, Δwynik None | cięcie2 249664 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVP_Info/1796405687004_full.ts            wynik 0.994 | cięcie1 108476 B: |Δ|śr None, Δwynik None | cięcie2 132540 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVP_Info/1796405693524_full.ts            wynik 0.993 | cięcie1 112800 B: |Δ|śr None, Δwynik None | cięcie2 136864 B: |Δ|śr 0.197, Δwynik -0.0001
+PL_TVP_Info/1796405700244_full.ts            wynik 0.997 | cięcie1 103776 B: |Δ|śr None, Δwynik None | cięcie2 122764 B: |Δ|śr 0.174, Δwynik -0.0
+PL_Nowa_TV_HD/1796475636939_full.ts          wynik 0.000 | cięcie1  68056 B: |Δ|śr None, Δwynik None | cięcie2  75576 B: |Δ|śr 0.243, Δwynik 0.0
+PL_Nowa_TV_HD/1796475643819_full.ts          wynik 0.000 | cięcie1 153784 B: |Δ|śr None, Δwynik None | cięcie2 166568 B: |Δ|śr 0.163, Δwynik 0.0148
+PL_Nowa_TV_HD/1796475649939_full.ts          wynik 0.764 | cięcie1  78208 B: |Δ|śr None, Δwynik None | cięcie2  86856 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Nowa_TV_HD/1796475656179_full.ts          wynik 0.000 | cięcie1  68620 B: |Δ|śr None, Δwynik None | cięcie2  77456 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Nowa_TV_HD/1796475662539_full.ts          wynik 0.981 | cięcie1 112236 B: |Δ|śr None, Δwynik None | cięcie2 137992 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Nowa_TV_HD/1796475669099_full.ts          wynik 0.984 | cięcie1 141188 B: |Δ|śr None, Δwynik None | cięcie2 169576 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Nowa_TV_HD/1796475675819_full.ts          wynik 0.946 | cięcie1 188000 B: |Δ|śr None, Δwynik None | cięcie2 209244 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_2_HD/1796472072042_full.ts         wynik 0.362 | cięcie1  53392 B: |Δ|śr 0.064, Δwynik 0.0012 | cięcie2  55460 B: |Δ|śr 0.064, Δwynik 0.0012
+PL_Polsat_2_HD/1796472079082_full.ts         wynik 0.051 | cięcie1  98324 B: |Δ|śr 0.084, Δwynik -0.0001 | cięcie2 116748 B: |Δ|śr 0.084, Δwynik -0.0001
+PL_Polsat_2_HD/1796472085802_full.ts         wynik 0.433 | cięcie1 204356 B: |Δ|śr None, Δwynik None | cięcie2 265456 B: |Δ|śr 0.0, Δwynik 0.0
+PL_Polsat_Cafe_HD/1796472096039_full.ts      wynik 0.146 | cięcie1  98700 B: |Δ|śr 0.176, Δwynik -0.0013 | cięcie2 131412 B: |Δ|śr 0.176, Δwynik -0.0013
+PL_Polsat_Cafe_HD/1796472102039_full.ts      wynik 0.000 | cięcie1  44368 B: |Δ|śr 0.239, Δwynik 0.0 | cięcie2  68996 B: |Δ|śr 0.239, Δwynik 0.0
+PL_Polsat_Cafe_HD/1796472108119_full.ts      wynik 0.000 | cięcie1 111672 B: |Δ|śr 0.208, Δwynik 0.0 | cięcie2 116184 B: |Δ|śr 0.208, Δwynik 0.0
+PL_Polsat_Cafe_HD/1796472114439_full.ts      wynik 0.077 | cięcie1 102648 B: |Δ|śr 0.333, Δwynik -0.0071 | cięcie2 108288 B: |Δ|śr 0.333, Δwynik -0.0071
+PL_Polsat_Cafe_HD/1796472120839_full.ts      wynik 0.107 | cięcie1 139684 B: |Δ|śr None, Δwynik None | cięcie2 209620 B: |Δ|śr 0.0, Δwynik -0.0
+PL_Polsat_Cafe_HD/1796472127359_full.ts      wynik 0.370 | cięcie1 112988 B: |Δ|śr None, Δwynik None | cięcie2 138180 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TTV/1796413118882_full.ts                 wynik 0.000 | cięcie1 144572 B: |Δ|śr 0.562, Δwynik 0.0 | cięcie2 169764 B: |Δ|śr 0.562, Δwynik 0.0
+PL_TTV/1796413125202_full.ts                 wynik 0.000 | cięcie1 123892 B: |Δ|śr 0.425, Δwynik 0.0 | cięcie2 135548 B: |Δ|śr 0.425, Δwynik 0.0
+PL_TTV/1796413131842_full.ts                 wynik 0.000 | cięcie1 207928 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 234436 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TTV/1796413137842_full.ts                 wynik 0.000 | cięcie1  92496 B: |Δ|śr 0.399, Δwynik 0.0 | cięcie2 183864 B: |Δ|śr 0.399, Δwynik 0.0
+PL_TTV/1796413144322_full.ts                 wynik 0.000 | cięcie1  58468 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 116372 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24_BiS/1796414520967_full.ts          wynik 0.000 | cięcie1  62980 B: |Δ|śr None, Δwynik None | cięcie2  72568 B: |Δ|śr 0.284, Δwynik 0.0
+PL_TVN_24_BiS/1796414526967_full.ts          wynik 0.027 | cięcie1  56212 B: |Δ|śr None, Δwynik None | cięcie2  68244 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24_BiS/1796414533407_full.ts          wynik 0.000 | cięcie1   2068 B: |Δ|śr None, Δwynik None | cięcie2   3572 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_24_BiS/1796414539407_full.ts          wynik 0.488 | cięcie1 106972 B: |Δ|śr None, Δwynik None | cięcie2 137052 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN_24_BiS/1796414545407_full.ts          wynik 0.586 | cięcie1  92496 B: |Δ|śr None, Δwynik None | cięcie2 113740 B: |Δ|śr 0.557, Δwynik -0.002
+PL_TVN_7/1796407250053_full.ts               wynik 0.046 | cięcie1 100016 B: |Δ|śr None, Δwynik None | cięcie2 110168 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_7/1796407256053_full.ts               wynik 0.087 | cięcie1  75388 B: |Δ|śr None, Δwynik None | cięcie2  84600 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TVN_7/1796407262053_full.ts               wynik 0.000 | cięcie1  27636 B: |Δ|śr None, Δwynik None | cięcie2  37788 B: |Δ|śr 0.128, Δwynik 0.0
+PL_TVN_7/1796407268653_full.ts               wynik 0.710 | cięcie1 153408 B: |Δ|śr None, Δwynik None | cięcie2 189880 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_Style/1796413838015_full.ts           wynik 0.019 | cięcie1 110732 B: |Δ|śr 0.368, Δwynik -0.013 | cięcie2 144384 B: |Δ|śr 0.368, Δwynik -0.013
+PL_TVN_Style/1796413844015_full.ts           wynik 0.000 | cięcie1 151904 B: |Δ|śr 0.207, Δwynik 0.0 | cięcie2 173336 B: |Δ|śr 0.207, Δwynik 0.0
+PL_TVN_Style/1796413850015_full.ts           wynik 0.000 | cięcie1 134984 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 181608 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_Style/1796413856015_full.ts           wynik 0.000 | cięcie1 125396 B: |Δ|śr 0.415, Δwynik 0.0 | cięcie2 151904 B: |Δ|śr 0.415, Δwynik 0.0
+PL_TVN_Style/1796413862175_full.ts           wynik 0.729 | cięcie1  80088 B: |Δ|śr 0.243, Δwynik -0.0053 | cięcie2 103588 B: |Δ|śr 0.243, Δwynik -0.0053
+PL_TVN_Style/1796413868775_full.ts           wynik 0.886 | cięcie1  73320 B: |Δ|śr 0.298, Δwynik -0.0037 | cięcie2 132728 B: |Δ|śr 0.298, Δwynik -0.0037
+PL_TVN_Style/1796413875055_full.ts           wynik 0.888 | cięcie1  98324 B: |Δ|śr 0.266, Δwynik -0.0001 | cięcie2 123328 B: |Δ|śr 0.266, Δwynik -0.0001
+PL_TVN_Turbo/1796474668653_full.ts           wynik 0.137 | cięcie1 122952 B: |Δ|śr None, Δwynik None | cięcie2 155664 B: |Δ|śr 0.637, Δwynik -0.0017
+PL_TVN_Turbo/1796474674893_full.ts           wynik 0.000 | cięcie1  11280 B: |Δ|śr None, Δwynik None | cięcie2  15792 B: |Δ|śr 0.033, Δwynik 0.0
+PL_TVN_Turbo/1796474680893_full.ts           wynik 0.186 | cięcie1  87232 B: |Δ|śr None, Δwynik None | cięcie2  97196 B: |Δ|śr 0.302, Δwynik -0.0019
+PL_TVN_Turbo/1796474686893_full.ts           wynik 0.044 | cięcie1  50384 B: |Δ|śr None, Δwynik None | cięcie2  60724 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_Turbo/1796474693093_full.ts           wynik 0.940 | cięcie1  63356 B: |Δ|śr None, Δwynik None | cięcie2  86668 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVN_Turbo/1796474699413_full.ts           wynik 0.922 | cięcie1  61476 B: |Δ|śr None, Δwynik None | cięcie2  83848 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_1_HD/1796409019554_full.ts            wynik 0.015 | cięcie1  65048 B: |Δ|śr None, Δwynik None | cięcie2  73508 B: |Δ|śr 0.199, Δwynik -0.0077
+PL_TVP_1_HD/1796409026394_full.ts            wynik 0.116 | cięcie1 144384 B: |Δ|śr None, Δwynik None | cięcie2 173900 B: |Δ|śr 0.156, Δwynik -0.0415
+PL_TVP_1_HD/1796409033394_full.ts            wynik 0.000 | cięcie1 100204 B: |Δ|śr None, Δwynik None | cięcie2 108852 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_1_HD/1796409040194_full.ts            wynik 0.000 | cięcie1  71628 B: |Δ|śr None, Δwynik None | cięcie2  79712 B: |Δ|śr 0.244, Δwynik 0.0
+PL_TVP_1_HD/1796409046954_full.ts            wynik 0.100 | cięcie1  86480 B: |Δ|śr None, Δwynik None | cięcie2 106596 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_1_HD/1796409053674_full.ts            wynik 0.967 | cięcie1 148520 B: |Δ|śr None, Δwynik None | cięcie2 173336 B: |Δ|śr 0.128, Δwynik -0.0002
+PL_TVP_1_HD/1796409060394_full.ts            wynik 0.967 | cięcie1 105656 B: |Δ|śr None, Δwynik None | cięcie2 120132 B: |Δ|śr 0.144, Δwynik 0.0
+PL_TVP_2_HD/1796472498379_full.ts            wynik 0.000 | cięcie1 129908 B: |Δ|śr None, Δwynik None | cięcie2 140060 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_2_HD/1796472505859_full.ts            wynik 0.000 | cięcie1 103776 B: |Δ|śr None, Δwynik None | cięcie2 127840 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TVP_2_HD/1796472512739_full.ts            wynik 0.015 | cięcie1  74824 B: |Δ|śr None, Δwynik None | cięcie2  82908 B: |Δ|śr 0.283, Δwynik -0.0026
+PL_TVP_2_HD/1796472518819_full.ts            wynik 0.984 | cięcie1   8272 B: |Δ|śr None, Δwynik None | cięcie2  12032 B: |Δ|śr 0.004, Δwynik -0.0002
+PL_TVP_2_HD/1796472525219_full.ts            wynik 0.067 | cięcie1  67116 B: |Δ|śr None, Δwynik None | cięcie2  72004 B: |Δ|śr 0.206, Δwynik 0.0064
+PL_TVP_2_HD/1796472531939_full.ts            wynik 0.846 | cięcie1 109604 B: |Δ|śr None, Δwynik None | cięcie2 116372 B: |Δ|śr 0.423, Δwynik -0.0027
+PL_TV_6/1796472649271_full.ts                wynik 0.082 | cięcie1 131036 B: |Δ|śr 0.0, Δwynik 0.0 | cięcie2 156604 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV_6/1796472656391_full.ts                wynik 0.008 | cięcie1 138180 B: |Δ|śr 0.439, Δwynik 0.0001 | cięcie2 157732 B: |Δ|śr 0.439, Δwynik 0.0001
+PL_TV_6/1796472663151_full.ts                wynik 0.178 | cięcie1  34968 B: |Δ|śr 0.071, Δwynik -0.0451 | cięcie2  47752 B: |Δ|śr 0.071, Δwynik -0.0451
+PL_TV_6/1796472669551_full.ts                wynik 0.989 | cięcie1  33088 B: |Δ|śr 0.126, Δwynik -0.0006 | cięcie2  61476 B: |Δ|śr 0.126, Δwynik -0.0006
+PL_TV_6/1796472676231_full.ts                wynik 0.990 | cięcie1 155664 B: |Δ|śr 0.248, Δwynik -0.0003 | cięcie2 178788 B: |Δ|śr 0.248, Δwynik -0.0003
+PL_TV_Puls/1796410814174_full.ts             wynik 0.003 | cięcie1  80088 B: |Δ|śr None, Δwynik None | cięcie2  83848 B: |Δ|śr 0.225, Δwynik 0.0037
+PL_TV_Puls/1796410820294_full.ts             wynik 0.000 | cięcie1 103588 B: |Δ|śr None, Δwynik None | cięcie2 108476 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV_Puls/1796410827214_full.ts             wynik 0.045 | cięcie1  99264 B: |Δ|śr None, Δwynik None | cięcie2 103212 B: |Δ|śr 0.0, Δwynik -0.0
+PL_TV_Puls/1796410833694_full.ts             wynik 0.000 | cięcie1   2820 B: |Δ|śr None, Δwynik None | cięcie2   5076 B: |Δ|śr 0.0, Δwynik 0.0
+PL_TV_Puls/1796410840414_full.ts             wynik 0.998 | cięcie1  26884 B: |Δ|śr None, Δwynik None | cięcie2  32712 B: |Δ|śr 0.015, Δwynik -0.0001
+PL_TV_Puls/1796410847134_full.ts             wynik 0.998 | cięcie1  11656 B: |Δ|śr None, Δwynik None | cięcie2  17860 B: |Δ|śr 0.001, Δwynik 0.0
+PL_TV_Puls/1796410853854_full.ts             wynik 0.999 | cięcie1 106408 B: |Δ|śr None, Δwynik None | cięcie2 115056 B: |Δ|śr 0.0, Δwynik -0.0
+PL_wPolsce_pl_HD/1796475268547_full.ts       wynik 0.091 | cięcie1  54332 B: |Δ|śr None, Δwynik None | cięcie2  55648 B: |Δ|śr 0.265, Δwynik 0.0176
+PL_wPolsce_pl_HD/1796475275027_full.ts       wynik 0.137 | cięcie1  15604 B: |Δ|śr None, Δwynik None | cięcie2  17860 B: |Δ|śr 0.173, Δwynik 0.0023
+PL_wPolsce_pl_HD/1796475281227_full.ts       wynik 0.125 | cięcie1   7708 B: |Δ|śr None, Δwynik None | cięcie2   9776 B: |Δ|śr 0.148, Δwynik 0.0432
+PL_wPolsce_pl_HD/1796475287987_full.ts       wynik 0.342 | cięcie1  16168 B: |Δ|śr None, Δwynik None | cięcie2  18424 B: |Δ|śr 0.313, Δwynik -0.0359
+PL_wPolsce_pl_HD/1796475294587_full.ts       wynik 0.786 | cięcie1  53768 B: |Δ|śr None, Δwynik None | cięcie2  55272 B: |Δ|śr 0.474, Δwynik 0.001
+
+cut1: zdekodowane 107/190; bajty mediana 105 KB, p95 245 KB, maks 364 KB; |Δwynik| mediana 0.000, p95 0.007, maks 0.045
+cut2: zdekodowane 190/190; bajty mediana 139 KB, p95 293 KB, maks 393 KB; |Δwynik| mediana 0.000, p95 0.008, maks 0.045
+  PL_Nowa_TV_HD          n= 7  cięcie2 mediana  138 KB, maks  209 KB
+  PL_Polsat_2_HD         n= 3  cięcie2 mediana  117 KB, maks  265 KB
+  PL_Polsat_Cafe_HD      n= 6  cięcie2 mediana  124 KB, maks  210 KB
+  PL_Polsat_HD           n=14  cięcie2 mediana  186 KB, maks  311 KB
+  PL_Polsat_News_HD      n=26  cięcie2 mediana  205 KB, maks  393 KB
+  PL_TTV                 n= 5  cięcie2 mediana  170 KB, maks  234 KB
+  PL_TV4_HD              n=19  cięcie2 mediana  166 KB, maks  377 KB
+  PL_TVN                 n=29  cięcie2 mediana  148 KB, maks  296 KB
+  PL_TVN_24              n=12  cięcie2 mediana  117 KB, maks  318 KB
+  PL_TVN_24_BiS          n= 5  cięcie2 mediana   73 KB, maks  137 KB
+  PL_TVN_7               n= 4  cięcie2 mediana   97 KB, maks  190 KB
+  PL_TVN_Style           n= 7  cięcie2 mediana  144 KB, maks  182 KB
+  PL_TVN_Turbo           n= 6  cięcie2 mediana   85 KB, maks  156 KB
+  PL_TVP_1_HD            n= 7  cięcie2 mediana  109 KB, maks  174 KB
+  PL_TVP_2_HD            n= 6  cięcie2 mediana  100 KB, maks  140 KB
+  PL_TVP_Info            n=17  cięcie2 mediana  137 KB, maks  250 KB
+  PL_TV_6                n= 5  cięcie2 mediana  157 KB, maks  179 KB
+  PL_TV_Puls             n= 7  cięcie2 mediana   84 KB, maks  115 KB
+  PL_wPolsce_pl_HD       n= 5  cięcie2 mediana   18 KB, maks   56 KB
+===== KONIEC PLIKU: results/opt_2026-12-06/idr_size.log =====
+
+
+===== PLIK: results/opt_2026-12-06/evaluate_out_opt.txt =====
+
+kanał | wariant | stan | ląd | prawda | błąd | ok | próbki | rundy | pełne | czas≈s
+PL: Nowa TV HD | warm/ncc/mainbest | P→R→P | 44.4 | 45.4 | -1.0 | True | 13 | 4 | 5 | 7.1
+PL: Nowa TV HD | par6:warm/ncc/mainbest | P→R→P | 44.4 | 45.4 | -1.0 | True | 12 | 3 | 5 | 5.7
+PL: Nowa TV HD | par8:warm/ncc/mainbest | P→R→P | 44.4 | 45.4 | -1.0 | True | 12 | 2 | 5 | 4.4
+PL: Nowa TV HD | list16/ncc/mainbest | P→R→P | 44.4 | 45.4 | -1.0 | True | 13 | 4 | 5 | 7.1
+PL: Polsat 2 HD | warm/ncc/mainbest | samo P | 0.0 | 84.3 | -84.3 | False | 16 | 4 | 0 | 5.4
+PL: Polsat 2 HD | par6:warm/ncc/mainbest | samo P | 0.0 | 84.3 | -84.3 | False | 16 | 3 | 0 | 4.1
+PL: Polsat 2 HD | par8:warm/ncc/mainbest | samo P | 0.0 | 84.3 | -84.3 | False | 16 | 2 | 0 | 2.7
+PL: Polsat 2 HD | list16/ncc/mainbest | samo P | 0.0 | 84.3 | -84.3 | False | 16 | 4 | 0 | 5.4
+PL: Polsat Cafe HD | warm/ncc/mainbest | P→R→P | 115.3 | 114.8 | 0.5 | True | 19 | 5 | 5 | 8.4
+PL: Polsat Cafe HD | par6:warm/ncc/mainbest | P→R→P | 115.3 | 114.8 | 0.5 | True | 16 | 3 | 5 | 5.7
+PL: Polsat Cafe HD | par8:warm/ncc/mainbest | P→R→P | 115.3 | 114.8 | 0.5 | True | 18 | 3 | 5 | 4.4
+PL: Polsat Cafe HD | list16/ncc/mainbest | P→R→P | 115.3 | 114.8 | 0.5 | True | 19 | 5 | 5 | 8.4
+PL: Polsat HD | warm/ncc/mainbest | R→P | 56.9 | 56.6 | 0.3 | True | 16 | 4 | 5 | 8.4
+PL: Polsat HD | par6:warm/ncc/mainbest | R→P | 56.9 | 56.6 | 0.3 | True | 14 | 3 | 5 | 5.7
+PL: Polsat HD | par8:warm/ncc/mainbest | R→P | 56.9 | 56.6 | 0.3 | True | 14 | 3 | 5 | 5.7
+PL: Polsat HD | list16/ncc/mainbest | R→P | 56.9 | 56.6 | 0.3 | True | 14 | 4 | 5 | 7.0
+PL: Polsat News HD | warm/ncc/mainbest | R→P | 17.0 | 16.6 | 0.4 | True | 10 | 3 | 4 | 5.7
+PL: Polsat News HD | par6:warm/ncc/mainbest | R→P | 17.0 | 16.6 | 0.4 | True | 11 | 3 | 4 | 4.4
+PL: Polsat News HD | par8:warm/ncc/mainbest | R→P | 17.0 | 16.6 | 0.4 | True | 12 | 3 | 4 | 4.4
+PL: Polsat News HD | list16/ncc/mainbest | R→P | 17.0 | 16.6 | 0.4 | True | 10 | 3 | 4 | 5.7
+PL: Stopklatka TV | warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 4 | 0 | 5.4
+PL: Stopklatka TV | par6:warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 3 | 0 | 4.1
+PL: Stopklatka TV | par8:warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 2 | 0 | 2.7
+PL: Stopklatka TV | list16/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 4 | 0 | 5.4
+PL: TTV | warm/ncc/mainbest | R→P | 236.3 | 236.7 | -0.4 | True | 24 | 7 | 4 | 9.8
+PL: TTV | par6:warm/ncc/mainbest | R→P | 236.3 | 236.7 | -0.4 | True | 28 | 6 | 4 | 8.4
+PL: TTV | par8:warm/ncc/mainbest | R→P | 236.3 | 236.7 | -0.4 | True | 31 | 4 | 4 | 7.0
+PL: TTV | list16/ncc/mainbest | R→P | 236.3 | 236.7 | -0.4 | True | 24 | 7 | 4 | 9.8
+PL: TV4 HD | warm/ncc/mainbest | R→P | 18.1 | 17.7 | 0.4 | True | 10 | 4 | 4 | 5.7
+PL: TV4 HD | par6:warm/ncc/mainbest | R→P | 18.1 | 17.7 | 0.4 | True | 12 | 4 | 4 | 5.7
+PL: TV4 HD | par8:warm/ncc/mainbest | R→P | 18.1 | 17.7 | 0.4 | True | 14 | 4 | 4 | 5.7
+PL: TV4 HD | list16/ncc/mainbest | R→P | 18.1 | 17.7 | 0.4 | True | 10 | 4 | 4 | 5.7
+PL: TVN | warm/ncc/mainbest | P→R→P | 98.5 | 99.4 | -0.9 | True | 16 | 4 | 4 | 7.0
+PL: TVN | par6:warm/ncc/mainbest | P→R→P | 98.5 | 99.4 | -0.9 | True | 15 | 3 | 4 | 5.7
+PL: TVN | par8:warm/ncc/mainbest | P→R→P | 98.5 | 99.4 | -0.9 | True | 12 | 2 | 4 | 4.3
+PL: TVN | list16/ncc/mainbest | P→R→P | 98.5 | 99.4 | -0.9 | True | 16 | 4 | 4 | 7.0
+PL: TVN 24 | warm/ncc/mainbest | R→P | 6.0 | 6.5 | -0.5 | True | 10 | 3 | 4 | 5.6
+PL: TVN 24 | par6:warm/ncc/mainbest | R→P | 6.0 | 6.5 | -0.5 | True | 11 | 3 | 4 | 4.4
+PL: TVN 24 | par8:warm/ncc/mainbest | R→P | 6.0 | 6.5 | -0.5 | True | 12 | 3 | 4 | 4.4
+PL: TVN 24 | list16/ncc/mainbest | R→P | 6.0 | 6.5 | -0.5 | True | 10 | 3 | 4 | 5.6
+PL: TVN 24 BiS | warm/ncc/mainbest | R→P | 133.4 | 134.0 | -0.6 | True | 16 | 4 | 5 | 8.3
+PL: TVN 24 BiS | par6:warm/ncc/mainbest | R→P | 133.4 | 134.0 | -0.6 | True | 13 | 3 | 5 | 5.6
+PL: TVN 24 BiS | par8:warm/ncc/mainbest | R→P | 133.4 | 134.0 | -0.6 | True | 18 | 3 | 5 | 4.4
+PL: TVN 24 BiS | list16/ncc/mainbest | R→P | 133.4 | 134.0 | -0.6 | True | 16 | 4 | 5 | 8.3
+PL: TVN 7 | warm/ncc/mainbest | R→P | 63.6 | 64.6 | -1.0 | True | 12 | 3 | 4 | 5.7
+PL: TVN 7 | par6:warm/ncc/mainbest | R→P | 63.6 | 64.6 | -1.0 | True | 10 | 2 | 4 | 4.3
+PL: TVN 7 | par8:warm/ncc/mainbest | R→P | 63.6 | 64.6 | -1.0 | True | 12 | 2 | 4 | 3.0
+PL: TVN 7 | list16/ncc/mainbest | R→P | 63.6 | 64.6 | -1.0 | True | 12 | 3 | 4 | 5.7
+PL: TVN Style | warm/ncc/mainbest | R→P | 57.0 | 56.5 | 0.5 | True | 14 | 4 | 5 | 7.0
+PL: TVN Style | par6:warm/ncc/mainbest | R→P | 57.0 | 56.5 | 0.5 | True | 12 | 3 | 5 | 5.7
+PL: TVN Style | par8:warm/ncc/mainbest | R→P | 57.0 | 56.5 | 0.5 | True | 13 | 3 | 5 | 5.7
+PL: TVN Style | list16/ncc/mainbest | R→P | 57.0 | 56.5 | 0.5 | True | 14 | 4 | 5 | 7.0
+PL: TVN Turbo | warm/ncc/mainbest | R→P | -14.1 | -14.6 | 0.5 | True | 9 | 3 | 5 | 5.7
+PL: TVN Turbo | par6:warm/ncc/mainbest | R→P | -14.1 | -14.6 | 0.5 | True | 10 | 3 | 5 | 5.7
+PL: TVN Turbo | par8:warm/ncc/mainbest | R→P | -14.1 | -14.6 | 0.5 | True | 12 | 3 | 5 | 5.7
+PL: TVN Turbo | list16/ncc/mainbest | R→P | -14.1 | -14.6 | 0.5 | True | 10 | 4 | 4 | 5.7
+PL: TVP 1 HD | warm/ncc/mainbest | R→P | 23.8 | 43.8 | -20.0 | False | 12 | 4 | 5 | 7.1
+PL: TVP 1 HD | par6:warm/ncc/mainbest | R→P | 23.8 | 43.8 | -20.0 | False | 11 | 3 | 5 | 5.8
+PL: TVP 1 HD | par8:warm/ncc/mainbest | R→P | 23.8 | 43.8 | -20.0 | False | 11 | 2 | 5 | 4.4
+PL: TVP 1 HD | list16/ncc/mainbest | R→P | 23.8 | 43.8 | -20.0 | False | 12 | 4 | 5 | 7.1
+PL: TVP 2 HD | warm/ncc/mainbest | R→P | 218.2 | 217.2 | 1.0 | True | 17 | 5 | 4 | 8.5
+PL: TVP 2 HD | par6:warm/ncc/mainbest | R→P | 218.2 | 217.2 | 1.0 | True | 18 | 4 | 4 | 5.7
+PL: TVP 2 HD | par8:warm/ncc/mainbest | R→P | 218.2 | 217.2 | 1.0 | True | 24 | 3 | 4 | 5.8
+PL: TVP 2 HD | list16/ncc/mainbest | R→P | 218.2 | 217.2 | 1.0 | True | 17 | 5 | 4 | 8.5
+PL: TVP Info | warm/ncc/mainbest | samo P | 0.0 | 28.0 |  | True | 16 | 4 | 0 | 5.4
+PL: TVP Info | par6:warm/ncc/mainbest | samo P | 0.0 | 28.0 |  | True | 16 | 3 | 0 | 4.1
+PL: TVP Info | par8:warm/ncc/mainbest | samo P | 0.0 | 28.0 |  | True | 16 | 2 | 0 | 2.7
+PL: TVP Info | list16/ncc/mainbest | samo P | 0.0 | 28.0 |  | True | 16 | 4 | 0 | 5.4
+PL: TV 6 | warm/ncc/mainbest | R→P | 66.7 | 65.5 | 1.2 | True | 12 | 3 | 4 | 5.7
+PL: TV 6 | par6:warm/ncc/mainbest | R→P | 66.7 | 65.5 | 1.2 | True | 10 | 2 | 4 | 4.4
+PL: TV 6 | par8:warm/ncc/mainbest | R→P | 66.7 | 65.5 | 1.2 | True | 12 | 2 | 4 | 4.4
+PL: TV 6 | list16/ncc/mainbest | R→P | 66.7 | 65.5 | 1.2 | True | 12 | 3 | 4 | 5.7
+PL: TV Puls | warm/ncc/mainbest | R→P | 34.4 | 34.2 | 0.2 | True | 12 | 4 | 5 | 7.1
+PL: TV Puls | par6:warm/ncc/mainbest | R→P | 34.4 | 34.2 | 0.2 | True | 11 | 3 | 5 | 5.7
+PL: TV Puls | par8:warm/ncc/mainbest | R→P | 34.4 | 34.2 | 0.2 | True | 11 | 2 | 5 | 4.4
+PL: TV Puls | list16/ncc/mainbest | R→P | 34.4 | 34.2 | 0.2 | True | 12 | 4 | 5 | 7.1
+PL: TV Republika | warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 4 | 0 | 5.4
+PL: TV Republika | par6:warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 3 | 0 | 4.1
+PL: TV Republika | par8:warm/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 2 | 0 | 2.7
+PL: TV Republika | list16/ncc/mainbest | samo P | 0.0 |  |  | True | 16 | 4 | 0 | 5.4
+PL: wPolsce.pl HD | warm/ncc/mainbest | R→P | -13.0 | -22.9 | 9.9 | False | 8 | 2 | 5 | 5.8
+PL: wPolsce.pl HD | par6:warm/ncc/mainbest | R→P | -13.0 | -22.9 | 9.9 | False | 9 | 2 | 5 | 4.4
+PL: wPolsce.pl HD | par8:warm/ncc/mainbest | R→P | -13.0 | -22.9 | 9.9 | False | 11 | 2 | 5 | 3.0
+PL: wPolsce.pl HD | list16/ncc/mainbest | R→P | -8.9 | -22.9 | 14.0 | False | 8 | 2 | 4 | 4.4
+
+warm/ncc/mainbest: 18/21 poprawnych (−5…+2 s albo brak przewijania), |błąd| maks 84.3 s, próbki śr. 14.0, rundy śr. 3.9, czas≈ 5.4–9.8 s (śr. 6.7), ≤ 5 s: 0/21
+
+par6:warm/ncc/mainbest: 18/21 poprawnych (−5…+2 s albo brak przewijania), |błąd| maks 84.3 s, próbki śr. 13.7, rundy śr. 3.1, czas≈ 4.1–8.4 s (śr. 5.2), ≤ 5 s: 9/21
+
+par8:warm/ncc/mainbest: 18/21 poprawnych (−5…+2 s albo brak przewijania), |błąd| maks 84.3 s, próbki śr. 14.9, rundy śr. 2.6, czas≈ 2.7–7.0 s (śr. 4.4), ≤ 5 s: 15/21
+
+list16/ncc/mainbest: 18/21 poprawnych (−5…+2 s albo brak przewijania), |błąd| maks 84.3 s, próbki śr. 14.0, rundy śr. 4.0, czas≈ 4.4–9.8 s (śr. 6.5), ≤ 5 s: 1/21
+===== KONIEC PLIKU: results/opt_2026-12-06/evaluate_out_opt.txt =====
+
+
+===== PLIK: results/opt_2026-12-06/test_adskip.txt =====
+
+TV4: blok 17 s po EPG znaleziony (par=1)                   OK  (21.5, 'R→P')
+TV4: blok 17 s po EPG znaleziony (par=4)                   OK  (21.5, 'R→P')
+TV4: blok 17 s po EPG znaleziony (par=6)                   OK  (21.5, 'R→P')
+TV4: blok 17 s po EPG znaleziony (par=8)                   OK  (21.5, 'R→P')
+Polsat: ciemna scena w oknie potwierdzenia (par=1)         OK  (60.5, 'R→P')
+Polsat: ciemna scena w oknie potwierdzenia (par=4)         OK  (60.5, 'R→P')
+Polsat: ciemna scena w oknie potwierdzenia (par=6)         OK  (60.5, 'R→P')
+Polsat: ciemna scena w oknie potwierdzenia (par=8)         OK  (60.5, 'R→P')
+TVP Info: brak bloku → samo P (par=1)                      OK  (None, 'samo P')
+TVP Info: brak bloku → samo P (par=4)                      OK  (None, 'samo P')
+TVP Info: brak bloku → samo P (par=6)                      OK  (None, 'samo P')
+TVP Info: brak bloku → samo P (par=8)                      OK  (None, 'samo P')
+blok przed EPG−120 s → nie przewijaj (par=1)               OK  (None, 'samo P')
+blok przed EPG−120 s → nie przewijaj (par=4)               OK  (None, 'samo P')
+blok przed EPG−120 s → nie przewijaj (par=6)               OK  (None, 'samo P')
+blok przed EPG−120 s → nie przewijaj (par=8)               OK  (None, 'samo P')
+TVN: P→R→P (par=1)                                         OK  (99.5, 'P→R→P')
+TVN: P→R→P (par=4)                                         OK  (99.5, 'P→R→P')
+TVN: P→R→P (par=6)                                         OK  (99.5, 'P→R→P')
+TVN: P→R→P (par=8)                                         OK  (99.5, 'P→R→P')
+blok po EPG+180 s → samo P, przerwa w programie (par=1)    OK  (None, 'samo P')
+blok po EPG+180 s → samo P, przerwa w programie (par=4)    OK  (None, 'samo P')
+blok po EPG+180 s → samo P, przerwa w programie (par=6)    OK  (None, 'samo P')
+blok po EPG+180 s → samo P, przerwa w programie (par=8)    OK  (None, 'samo P')
+P1: utracone próbki w programie → samo P (par=1)           OK  (None, 'samo P')
+P1: utracone próbki w programie → samo P (par=4)           OK  (None, 'samo P')
+P1: utracone próbki w programie → samo P (par=6)           OK  (None, 'samo P')
+P1: utracone próbki w programie → samo P (par=8)           OK  (None, 'samo P')
+P1: utracone [33] → blok znaleziony (par=1)                OK  (21.5, 'R→P', [])
+P1: utracone [33] → blok znaleziony (par=4)                OK  (21.5, 'R→P', [33])
+P1: utracone [33] → blok znaleziony (par=6)                OK  (21.5, 'R→P', [33])
+P1: utracone [33] → blok znaleziony (par=8)                OK  (21.5, 'R→P', [33])
+P1: utracone [30] → blok znaleziony (par=1)                OK  (21.5, 'R→P', [30])
+P1: utracone [30] → blok znaleziony (par=4)                OK  (21.5, 'R→P', [30])
+P1: utracone [30] → blok znaleziony (par=6)                OK  (21.5, 'R→P', [30])
+P1: utracone [30] → blok znaleziony (par=8)                OK  (21.5, 'R→P', [30])
+P1: utracone [28, 30] → blok albo bez przewijania (par=1)  OK  (None, 'limit', 28)
+P1: utracone [28, 30] → blok albo bez przewijania (par=4)  OK  (None, 'limit', 30)
+P1: utracone [28, 30] → blok albo bez przewijania (par=6)  OK  (None, 'limit', 39)
+P1: utracone [28, 30] → blok albo bez przewijania (par=8)  OK  (None, 'brak', 45)
+P1: nieudany fragment przy granicy → przedział a…b do pełnego pobrania OK  (28.0, (30, 32))
+P6: max_probes = max(28, 5·par+8)                          OK  
+P6: same R, wszystkie próbki ≤ hi (par=4)                  OK  ('samo R', 600.0)
+P6: same R, wszystkie próbki ≤ hi (par=8)                  OK  ('samo R', 600.0)
+P8: na zapas pobrane b i b−1                               OK  (31, [28, 29, 30, 31])
+P3: niejednoznaczna próbka na lewym brzegu nie tworzy R    OK  
+P3: same niejednoznaczne → próg w połowie                  OK  
+P9: _pairs sekwencyjnie                                    OK  [(-0.015, 0.4), (2.0, 3.0), (5.0, 6.0)]
+land TVN 24: koniec długiej czerni 13,5 s przed logo       OK  (6.0, 19.5, 'koniec ciszy/czerni')
+land TV4: krótka cisza między spotami ignorowana           OK  (18.1, 19.6, 'brak ciszy/czerni: 1.5 s przed logo')
+land Polsat News: krótka cisza tuż przed logo              OK  (17.0, 19.3, 'koniec ciszy/czerni')
+land Nowa TV: krótkie błyski bez logo nie przesuwają startu OK  (44.4, 45.9, 'brak ciszy/czerni: 1.5 s przed logo')
+land: przerwa w logo 7 s → start po niej                   OK  (9.5, 11.0, 'brak ciszy/czerni: 1.5 s przed logo')
+land TVN 24 (zimna maska): okno liczone od narastania belki OK  (6.0, 21.5, 'koniec ciszy/czerni')
+P2: logo_rise z indeksem klatki przy zdublowanym PTS       OK  (39.2, 3)
+P2: czerń 16 s przed logo poza oknem t_rise − 15 s         OK  (37.7, 39.2, 'brak ciszy/czerni: 1.5 s przed logo')
+P7: ROI-NCC równe pełnoekranowej korelacji                 OK  maks |Δ| 1.1e-07
+
+WSZYSTKO OK
+===== KONIEC PLIKU: results/opt_2026-12-06/test_adskip.txt =====

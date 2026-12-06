@@ -1,0 +1,737 @@
+Audyt architektury, analiza optymalności kodu i plan przyspieszenia modułu AdSkip w aplikacji IPTV
+Architektura koncepcyjna modułu pomijania reklam przed programem w catch-upie IPTV (tryb A dla pełnej 3-godzinnej listy HLS) — łącząca rzadkie próbkowanie pierwszych klatek kluczowych falami równoległych żądań, dwuetapowe uczenie składowych oprawy graficznej (korelacja ncc) oraz asymetryczne lądowanie z wykorzystaniem ciszy i czerni — jest dobrze dopasowana do specyfiki polskiej telewizji i rozwiązuje problem niskiego czasu odpowiedzi znacznie skuteczniej niż klasyczne detektory nagrań offline (Comskip, VDR markad, MythTV). Aktualny kod nie jest jednak optymalny ani gotowy do bezpośredniego przeniesienia do Kotlina na Android TV. Szczegółowy audyt oraz odtworzenie wszystkich 42 przebiegów bazowych (21 programów × 2 warianty planera, 42/42 zgodności z zapisanymi przebiegami w polu recorded) ujawniły 11 błędów, przypadków brzegowych i wąskich gardeł w adskip_detect.py, replay.py, prototype/adprobe.py oraz w projektowanym adapterze Android TV/MediaCodec.
+Zaproponowane zmiany w planerze, histerezie i lądowaniu utrzymują identyczną skuteczność na zbiorze strojącym (6/6 = 100%) oraz odłożonym (12/15 = 80%; łącznie 18/21 = 86% ściśle, 19/21 = 90% dla miary pełnego pominięcia reklam bez ucięcia programu oraz 20/21 = 95% bez ucięcia początku audycji — zero nowych cięć), usuwając jednocześnie poważne luki odpornościowe i zbędne rundy. Zastąpienie domyślnego wyniku 0.0 (oznaczającego reklamę) stanem nieznanym (None) przy nieudanych próbkach ogranicza w symulacji Monte Carlo (przy 10% błędów sieci) fałszywe przewinięcia na kanałach bez reklam z 14,7% do 0,0%. Optymalizacja ChannelModel do wariantu produkcyjnego ROI-NCC (maksymalnie 4 aktywne składowe, pre-normalizacja wzorca, bez martwych cech ori/edge) przyspiesza w benchmarku Python/NumPy na syntetycznych klatkach kanału informacyjnego (11 składowych) ocenę klatki 23,0× (z 45,97 ms do 2,00 ms) i zmniejsza pamięć modelu 14,0× (z 4,87 MB do 348 KB) przy zachowaniu numerycznej zgodności wyników (max diff = 1,32e-7). Połączenie poprawek planera, spekulatywnego dociągania pełnych fragmentów granicy w wolnych slotach HTTP oraz zwiększenia równoległości z par=4 do par=6 lub par=8 obniża szacowany średni czas do wyniku z 7,4 s (0/21 ≤ 5 s) do 5,2 s (par=6, 9/21 ≤ 5 s) lub 4,4 s (par=8, 15/21 ≤ 5 s) jeszcze przy pobieraniu 700 KB na próbkę, a po dodaniu strumieniowego parsera MPEG-TS kończącego pobranie po pierwszej klatce IDR (szacunek modelowy ~200 KB) może według symulacji zbliżyć czas do ≤ 5 s na 20/21 programów (średnio 3,3–3,9 s).
+Dwa kluczowe zastrzeżenia wymagają weryfikacji poza zbiorem offline. Po pierwsze, warianty par=6–8 oraz szacunek czasu przy strumieniowym cięciu TS (~200 KB, modelowane 0,94 s/próbkę) nie zostały jeszcze zmierzone u dostawcy ani w sieci domowej (obecne pomiary TTFB pochodzą z serwera w chmurze przy par=4). Po drugie, potwierdzenie celu skuteczności ≥ 90% wymaga nowego, zamrożonego zbioru odłożonego o wielkości 80–100 programów: obecny niezależny wynik zamrożony wynosi 11/15 = 73,3% (95% przedział ufności Wilsona: 48,0%–89,1%), a dla wszystkich 21 programów po poprawkach przedział wynosi 65,4%–95,0% (±14,8 pp), co nie pozwala na statystycznie pewne zamknięcie progu 90%.
+Porównanie z podobnymi rozwiązaniami w branży i literaturze
+Problem automatycznego pomijania reklam telewizyjnych jest dobrze opisany zarówno w ekosystemie open-source DVR/IPTV, jak i w literaturze przetwarzania sygnałów, jednak niemal wszystkie dojrzałe narzędzia projektowano z myślą o przetwarzaniu całych plików offline po zakończeniu nagrania lub z założeniem obecności znaczników wstawianych przez nadawcę. Moduł AdSkip adresuje znacznie trudniejszy przypadek interaktywnego catch-upu HLS bez SCTE-35, w którym użytkownik oczekuje reakcji w ciągu kilku sekund, a dostawca udostępnia wyłącznie jeden profil 1080i bez obsługi nagłówka HTTP Range.
+ |  | Rozwiązanie / źródło
+ | Tryb pracy i wejście
+ | Sygnały detekcji
+ | Obsługa belek newsowych i opraw pełnoekranowych
+ | Koszt / czas do wyniku
+ | Wnioski do przeniesienia do AdSkip
+
+ | AdSkip (obecny projekt)
+ | Interaktywny catch-up HLS (tryb A); fale próbek klatek I + pełna granica
+ | Składowe krawędziowe (NCC), histereza, cisza (silencedetect), czerń (blackdetect)
+ | Tak — cała klatka 384×216 i niezależne składowe spójne
+ | 5,6–11,1 s (cel ≤ 5 s); kilkanaście klatek I + 4–5 fragmentów granicy
+ | Właściwa architektura bazowa; wymaga poprawek planera, ROI-NCC i streamingu TS
+
+ | Comskip (Plex DVR, Jellyfin post-process, NuvioPlusIPTV)
+ | Offline na kompletnym nagraniu (MPEG/H.264)
+ | 6–7 sygnałów (czerń, logo, cisza, sceny, CC, proporcje, logika rozmyta)
+ | Słabo — opcja ticker_tape wycina pasek z dołu przy detekcji czerni, a logo wykrywane jest lokalnie
+ | Minuty na całym nagraniu (~90 000 klatek/h)
+ | Bramkowanie czarnych klatek poziomem audio (max_volume), wykluczanie paska ticker_tape w czerni i reguła connect_blocks_with_logo=1
+
+ | VDR markad (kfb77/vdr-plugin-markad, v4.3.3)
+ | Online/offline na nagraniach DVB (Europa)
+ | Domyślnie klatki kluczowe (pełne dekodowanie tylko z --fulldecode), krawędzie Sobela, cache logo + --autologo=2, VPS
+ | Nie — skanuje 4 narożniki (domyślnie maks. 288×180 HD)
+ | Szybki skan liniowy klatek I, brak wyszukiwania wielosekcyjnego
+ | Hybrydowy cache oprawy per kanał z automatycznym douczaniem (--autologo=2) i dekodowanie samych klatek I
+
+ | MythTV mythcommflag
+ | Offline po nagraniu
+ | Flagi klatkowe: blank, scene, logo (ClassicLogoDetector), aspect
+ | Ograniczona (rogi kadru)
+ | Wysoki (skan pełnego nagrania)
+ | Tłumienie fałszywych punktów cięcia, gdy logo kanału trwa po obu stronach zmiany sceny lub ciemnej klatki
+
+ | Channels DVR
+ | Offline (Comskip) + interfejs odtwarzacza TV
+ | Wyniki indeksowania Comskip
+ | Jak Comskip
+ | Po zakończeniu nagrania
+ | 3-trybowy UX (auto-skip z powiadomieniem, przycisk „Pomiń”, podwójne kliknięcie przewijania) dla mniej pewnych przerw
+
+ | Jellyfin Intro Skipper / Plex
+ | Offline na bibliotekach odcinków i filmów
+ | Audio fingerprint Chromaprint + analiza czarnych klatek kluczowych + cisza
+ | Nie dotyczy (dopasowanie powtarzalnego audio, nie logo)
+ | Sekundy–minuty na sezon
+ | Idea analizy czerni wyłącznie na klatkach kluczowych oraz ewentualny fingerprinting dżingli stacji jako alternatywa dla OCR
+
+ | SponsorBlock / iSponsorBlockTV
+ | Chmurowa baza społecznościowa (API po ID wideo YouTube)
+ | Przedziały zgłaszane przez społeczność
+ | Nie dotyczy
+ | < 100 ms (zapytanie API)
+ | Opcjonalna anonimowa synchronizacja wyłącznie mediany przesunięcia M per kanał i pora dnia (sama architektura ID z YouTube nie przenosi się na różne zegary dostawców IPTV)
+
+ | SCTE-35 / HLS Interstitials (EXT-X-CUE-OUT, EXT-X-DATERANGE)
+ | Natywna sygnalizacja w manifeście HLS
+ | Metadane wstawiane przez koder/packager
+ | Niezależne od obrazu
+ | 0 ms (parsowanie tekstu M3U8)
+ | Krok 0 we własnym parserze M3U8 — istotne, bo Media3 ExoPlayer nadal nie parsuje natywnie SCTE-35 w EXT-X-DATERANGE (androidx/media#2560)
+
+ | Literatura naukowa (klasyfikacja DoG; Carvalho et al.; Pattern Recognition 2002; HMM/Viterbi)
+ | Systemy badawcze (transmisje live i strumienie MPEG)
+ | Mapy krawędzi w narożnikach 0,25H×0,20W; nienadzorowana detekcja logo bez bazy; DC-DCT + 10 podpasm MP2; HMM/Viterbi (logo + czas ujęcia)
+ | Prace z narożnikami nie obejmują pełnych belek newsowych; Carvalho et al. opisują analogiczny problem autopromocji z logo (RTP2, TVI)
+ | Od analizy domeny skompresowanej po 20–25 fps
+ | Analiza energii audio bez dekodowania pełnego wideo oraz świadomość, że autopromocja z logo kanału to fundamentalna granica detektorów oprawy
+
+Zestawienie z istniejącymi systemami ujawnia trzy praktyczne konsekwencje projektowe. Po pierwsze, zarówno przemysłowy VDR markad, jak i nienadzorowane metody akademickie (Carvalho et al. osiągają 95,7% dokładności na czystych strumieniach, 90,3% na umiarkowanych i 88,0% na trudnych scenach o niskim kontraście logo) zderzają się z tą samą granicą domenową co AdSkip na TVP 1: kiedy nadawca emituje zapowiedź lub spot wizerunkowy z własnym logo kanału, żaden czysty detektor oprawy nie odróżni go od programu właściwego. Próby „naprawienia” TVP 1 ostrymi regułami (jak wymóg pokrycia logo ≥ 85% przez 15 s) słusznie odrzucono, bo psuły jasne czołówki innych kanałów. Po drugie, z Comskipa warto przejąć dwie lekkie zasady dla analizy granicy: bramkowanie czarnych klatek głośnością audio (max_volume) oraz ignorowanie obszaru paska informacyjnego (ticker_tape) przy detekcji czerni, co ogranicza mylenie ciemnych plansz tytułowych z czernią kończącą blok (jak na TV 6). Po trzecie, dla Kroku 0 (obsługa #EXT-X-CUE-OUT/IN i #EXT-X-DATERANGE ze SCTE-35 u innych dostawców) nie można polegać na gotowym parserze Media3 ExoPlayer: wsparcie SCTE-35 w HlsPlaylistParser pozostaje otwartym brakiem (androidx/media#2560), a HlsInterstitialsAdsLoader (stan dokumentacji na 3.12.2026) wspiera na razie głównie VOD z X-ASSET-URI. Własny lekki parser M3U8 w adapterze OwnTV Core jest więc niezbędny.
+Ocena architektury i optymalizacja pod Android TV (Kotlin, ExoPlayer Media3)
+Rozdzielenie systemu na bezstanowy wobec I/O rdzeń (adskip-core w Kotlinie/JVM) oraz wymienny adapter sieciowo-dekodujący jest właściwą decyzją architektoniczną. Przeniesienie obecnego przepływu z prototypu Python/ffmpeg 1:1 na urządzenia Android TV napotkałoby jednak pięć konkretnych ograniczeń platformowych, które obniżyłyby stabilność odtwarzania i zablokowały zejście poniżej 5 s.
+Pierwszą i najważniejszą zmianą na Android TV jest izolacja zasobów dekodera wideo. Popularne przystawki TV (zwłaszcza z układami Amlogic oraz słabsze telewizory) udostępniają niekiedy wyłącznie 1–2 równoległe instancje sprzętowego dekodera 1080p, mimo wyższych wartości deklarowanych w getMaxSupportedInstances(). Równoczesne otwarcie sprzętowych dekoderów dla fal AdSkip obok grającego ExoPlayera wywołuje błędy ERROR_CODE_DECODING_RESOURCES_RECLAIMED, awarie w MediaCodec.flush(), a w udokumentowanym przypadku układu Amlogic nawet restart jądra systemu. Ponieważ AdSkip dekoduje wyłącznie kilkanaście klatek I, powinien używać jednej (lub puli maks. 2) reużywalnej instancji dekodera programowego (c2.android.avc.decoder / OMX.google.h264.decoder, wykrywanej przez MediaCodecInfo.isSoftwareOnly od Androida 10). W implementacji trzeba uwzględnić opóźnienie bufora DPB w C2SoftAvcDec (kDefaultOutputDelay = 8, do 34 półobrazów dla przeplotu 1080i): dla każdej próbki należy zakolejkować SPS + PPS z flagą BUFFER_FLAG_CODEC_CONFIG, pojedynczą klatkę IDR oraz pusty bufor z BUFFER_FLAG_END_OF_STREAM (wymuszający natychmiastowe wypchnięcie zdekodowanej klatki), odebrać płaszczyznę Y przez MediaCodec.getOutputImage() w formacie COLOR_FormatYUV420Flexible (unikając narzutu IPC między procesami przy ImageReader), a następnie wywołać flush() i ponownie wysłać konfigurację BUFFER_FLAG_CODEC_CONFIG.
+Drugim filarem jest strumieniowy parser MPEG-TS z wczesnym przerywaniem oraz osobny klient OkHttp na HTTP/1.1. Serwer dostawcy ignoruje nagłówek Range i zwraca całe ciało fragmentu (HTTP 200). Pobieranie na sztywno 700 KB przy 4,8 Mb/s oznacza ściąganie ponad 1,1 s strumienia (~28 klatek), mimo że potrzebna jest tylko pierwsza klatka I. Lekki parser 188-bajtowych pakietów TS (bajt synchronizacji 0x47 → PAT → PMT → PID wideo H.264 → flaga PUSI/PES → start-kody NALU 00 00 01: typ 7 SPS, 8 PPS, 5 IDR; przerwanie połączenia po wykryciu kolejnego Access Unit / klatki non-IDR typu 1 lub AUD 9, z bezpiecznikiem górnym 700 KB) pozwala przerwać transfer zaraz po pierwszej klatce kluczowej. Przy szacowanym rozmiarze pierwszej klatki IDR ok. 200 KB (do weryfikacji pomiarowej na prawdziwych kanałach) obniża to ruch sieciowy próbek o 70–72% (z 9,8 MB bazowo do szacowanych 2,7–3,0 MB na wyszukiwanie). Istotny detal sieciowy: raporty deweloperskie z OkHttp na Androidzie wskazują, że częste przerywanie odpowiedzi przez RST_STREAM(CANCEL) w HTTP/2 prowadzi na części serwerów Nginx i proxy brzegowych do timeoutów połączenia lub błędów StreamResetException. Pula próbkująca powinna więc korzystać z osobnej instancji OkHttpClient przypiętej do Protocol.HTTP_1_1 (lub zostać obciążeniowo przetestowana na docelowych CDN-ach w HTTP/2).
+Trzecim usprawnieniem jest współdzielenie SimpleCache (Media3) między analizatorem granicy a ExoPlayerem. W przypadku 17 programów z wykrytym blokiem reklam pełne segmenty graniczne stanowią średnio 4,24 fragmentu, czyli ok. 16,4 MB (przy średniej długości fragmentu 6,45 s i przepływności 4,8 Mb/s). Zapisywanie pobieranych (również spekulatywnie) pełnych fragmentów granicy przez CacheWriter do tej samej instancji SimpleCache, z której korzysta HlsMediaSource poprzez CacheDataSource.Factory i spójny CacheKeyFactory, sprawia, że po wywołaniu exoPlayer.seekTo(landingMs) odtwarzacz startuje natychmiast z lokalnej pamięci podręcznej bez ponownego pobierania tych samych bajtów.
+Czwartym, krytycznym detalem jest zgodność zakresu luminancji BT.709 (Limited Range 16–235 vs Full Range 0–255) między Pythonem a Kotlinem. Filtr ffmpeg ... format=gray rozciąga telewizyjny zakres 16–235 do 0–255, podczas gdy płaszczyzna Y z MediaCodec.getOutputImage() w strumieniach DVB/IPTV zawiera surowe wartości Limited Range. Bez wyrównania zakresu próg detekcji czarnych pasów letterboxa (beyond.mean() < 15 w ChannelModel._clean()) nigdy nie zadziała (telewizyjna czerń ma poziom 16), a wartości gradientów zmaleją w stosunku 219/255 = 0,859, podnosząc efektywny próg LEARN_EDGE = 24 do 27,9 i osłabiając wykrywanie półprzezroczystych logo (np. TV4). W Kotlinie należy podczas czytania bufora Y (z obowiązkowym uwzględnieniem rowStride, pixelStride i prostokąta cropRect z MediaFormat) mapować każdy bajt przez 256-elementową tablicę LUT Y_full = clamp(round((Y - 16) * 255 / 219), 0, 255) (gdy KEY_COLOR_RANGE != COLOR_RANGE_FULL), a następnie zliczać sumy bloków 5×5 na arytmetyce całkowitoliczbowej (2,07 mln dodawań dla 1920×1080 → 384×216).
+Piąty punkt dotyczy odciążenia analizy granicy oraz odpornego parsowania listy HLS. Zamiast dekodować w analizie granicznej wszystkie ~800 klatek 1080i z 5 pełnych segmentów (jak robi ffmpeg blackdetect w prototypie), w Kotlinie należy dekodować wyłącznie ~30 klatek kluczowych I (27× mniej klatek wideo) oraz samą ścieżkę audio MP2/AAC do PCM do wyznaczenia ciszy (−45 dB). Równocześnie własny parser M3U8 musi zapewniać tryb awaryjny przy braku #EXT-X-PROGRAM-DATE-TIME (akumulacja #EXTINF od parametru utc=START), a także wykrywać luki czasowe i tagi #EXT-X-DISCONTINUITY (ExoPlayer czyta domyślnie tylko pierwsze wystąpienie PDT w playliście i miewa trudności ze spójnością numeracji nieciągłości).
+Audyt kodu: znalezione błędy, przypadki brzegowe i wąskie gardła
+Poniższe zestawienie grupuje 11 wykrytych defektów i nieoptymalności według priorytetów projektu: od ryzyka ucięcia programu i stabilności wykonania, przez czas do wyniku, po koszt CPU/RAM i ergonomię prototypu.
+ |  | ID
+ | Priorytet / kategoria
+ | Miejsce w kodzie
+ | Opis błędu lub wąskiego gardła
+ | Zweryfikowany wpływ (dane / testy)
+
+ | P1
+ | Krytyczny (ryzyko cięcia / odporność)
+ | adskip_detect.py: StartPlanner.feed(), _labels(); prototype/adprobe.py: obie pętle pl.feed(...) w main()
+ | Brak stanu „nieznany”: nieudane pobranie lub dekodowanie dostaje wynik 0.0 (czyli R), a podanie None wywraca hysteresis(). Błędy sieciowe udają więc blok reklam.
+ | Symulacja Monte Carlo (200 prób × 21 prog.): przy 5% błędów sieci daje 4,2% fałszywych przeskoków na kanałach samo P (4,62% cięć ogółem), a przy 10% aż 14,7% (10,33% cięć ogółem).
+
+ | P2
+ | Krytyczny (błąd logiczny)
+ | adskip_detect.py: logo_rise() (linia 496), land(); replay.py: kf.sort()
+ | ts.index(t_logo) przy zduplikowanych znacznikach czasu wybiera pierwszy wpis o czasie t_logo zamiast indeksu właściwej klatki; kf.sort() w replay.py dodatkowo sortuje duplikaty rosnąco po wyniku (stawiając spadek przed wzrostem).
+ | Duplikaty PTS występują realnie w 5 z 21 programów (TVP 1, Polsat Cafe, TTV, TV Puls, TVN Turbo). Na wzorcu TVP 1 (39.2: 0.161 i 39.2: 0.721) logo_rise() przeskakuje spadek ≤ exit i błędnie cofa t_rise do 37,1 s.
+
+ | P3
+ | Wysoki (czas i stabilność planera)
+ | adskip_detect.py: hysteresis()
+ | Inicjalizacja histerezy od najwcześniejszej próbki regułą s >= (enter+exit)/2. Pojedyncza niejednoznaczna próbka w (exit, enter) na lewym brzegu ekspansji tworzy fałszywy stan R tuż przed jednoznacznym P.
+ | Na Polsat Cafe HD przy par=6 fragment 15 (−80,7 s, wynik 0.360 wobec mid=0.3615) tworzy fałszywego kandydata i marnuje 3 zbędne rundy (9,7 s zamiast 5,7 s).
+
+ | P4
+ | Wysoki (awaria wykonania / martwy kod)
+ | adskip_detect.py: StartPlanner._fill()
+ | Dzielenie przez self.par - 1 rzuca wyjątek ZeroDivisionError dla par == 1. Równocześnie cała metoda _fill() jest kodem nieosiągalnym po wprowadzeniu dogęszczania sąsiadów R.
+ | Potwierdzony ZeroDivisionError dla par=1 oraz dokładnie 0 wywołań _fill() na wszystkich 42 przebiegach i testach syntetycznych.
+
+ | P5
+ | Wysoki (czas do wyniku)
+ | adskip_detect.py: StartPlanner._plan() (pętla kandydatów i self.rejected)
+ | Brak wczesnego odrzucenia kandydata, gdy w oknie potwierdzenia są już 2 sąsiednie fragmenty R (marnuje rundy na +60 s i zawężanie). Dodatkowo kluczowanie self.rejected parą (a, b) zamiast samym b pozwala „wskrzesić” odrzucone b, gdy między a i b wpadnie nowa próbka R.
+ | Na TTV w rundzie 2 istnieją już 3 sąsiednie fragmenty R (33, 34, 35), lecz planer marnuje rundy R3 i R4 przed odrzuceniem kandydata b=28.
+
+ | P6
+ | Wysoki (czas i skalowanie z par)
+ | adskip_detect.py: StartPlanner.__init__(), _plan() (not any(L), all(L)); replay.py: out["est_s"]
+ | 1) Stałe max_probes=28 nie skaluje się z par (TTV przekracza limit przy par=8). 2) Skoki k * 2**q dla par=8 wyrzucają połowę slotów poza hi=480 s (do +2458 s). 3) all(L) wysyła maks. 2 próbki w prawo, nawet gdy lewa strona doszła do lo. 4) W replay.py czas pełnych fragmentów ma na sztywno / 4 zamiast / par.
+ | Naprawa skraca wszystkie 4 kanały samo P o 1 rundę już przy par=4 (6,7 → 5,4 s), usuwa porażkę TTV przy par=8 i obniża średnią liczbę rund przy par=8 do 2,5–2,8.
+
+ | P7
+ | Wysoki (CPU i RAM na Android TV)
+ | adskip_detect.py: ChannelModel.__init__(), per_comp()
+ | Tworzenie pełnoekranowej macierzy ori2 (384×216) dla każdej składowej (nawet 19 na kanałach informacyjnych), liczenie atan2/cos/sin i dylatacji całego obrazu dla nieużywanych cech ori/edge oraz powtórna normalizacja stałego wzorca w np.corrcoef na każdej klatce.
+ | Benchmark (Python/NumPy, syntetyczny kanał informacyjny z 11 składowymi): ROI-NCC dla maks. 4 aktywnych składowych przyspiesza score() 23,0× (45,97 → 2,00 ms), __init__() 2,1× i zmniejsza RAM modelu 14,0× (4,87 MB → 348 KB).
+
+ | P8
+ | Średni (czas do wyniku)
+ | adskip_detect.py + replay.py / adprobe.py
+ | Pełne fragmenty granicy (4–7 szt.) pobierane są sekwencyjnie dopiero po zakończeniu planera, choć końcowe rundy potwierdzania często wykorzystują tylko 1–2 z 4–8 dostępnych slotów HTTP.
+ | Spekulatywny prefetch granicy w wolnych slotach oszczędza 1 rundę sieciową (~1,35 s) na większości programów (np. TTV 11,1 → 9,8 s przy par=4; średnio −0,5 do −0,8 s).
+
+ | P9
+ | Średni (błędy parsera ffmpeg)
+ | adskip_detect.py: keyframes_all(), silences(), _pairs()
+ | 1) keyframes_all() uruchamia osobno ffprobe (bez yadif) i ffmpeg (z yadif), co grozi rozjazdem liczby klatek na 1080i PAFF. 2) _pairs() nie łapie ujemnych silence_start (brak -? w regex) i rozjeżdża pary przy osieroconym silence_end (odwrócony przedział (2.0, 0.5)).
+ | Potwierdzone w testach jednostkowych parsera: ujemne -0.015 jest całkowicie gubione, a pojedyncze wcześniejsze silence_end niszczy parowanie wszystkich dalszych ciszy.
+
+ | P10
+ | Średni (brak fallbacku)
+ | prototype/adprobe.py (fast["landing"]), replay.py (run())
+ | Gałąź fine_gap=3 nie ma fallbacku grid[b] - 1.5, gdy land() zwróci None (w przeciwieństwie do fine_gap=1).
+ | W zamrożonym kodzie skutkowało to brakiem lądowania (None) na TTV i TVN Style.
+
+ | P11
+ | Średni (ryzyko cięcia w przyszłości)
+ | adskip_detect.py: land() (linie 530–536)
+ | Długa czerń zachodząca poza t_logo (ciemna scena albo czarna karta dystrybutora z logo) jest przycinana do t_logo + after (+0,5 s).
+ | Na TV 6 czarna karta Sony (64,5–68,8 s) z logo od 66,2 s została przycięta do 66,7 s (błąd +1,2 s zamiast −0,6 s z ciszy 64,6–64,9 s). Ciemna scena od t_logo + 0,3 s również przesunie lądowanie w głąb programu.
+
+Skala wpływu dwóch największych niedoskonałości wdrożeniowych — braku stanu nieznanego (P1) oraz nadmiarowego kosztu obliczeniowo-pamięciowego ChannelModel (P7) — jest szczególnie wyraźna w warunkach docelowego urządzenia Android TV pracującego w domowej sieci Wi-Fi.
+W warstwie produkcyjnej 3-stanowość StartPlanner.feed(i, None) należy połączyć z jednorazowym ponowieniem po stronie adaptera HTTP (dla błędów przejściowych 5xx/timeout) i przekazaniem None dopiero po trwałym błędzie — przy 10% stratach próbek zmniejsza to fałszywe cięcia ogółem ponad siedmiokrotnie (z 10,33% do 1,45%) i całkowicie eliminuje fałszywe skoki na programach bez reklam. Z kolei ograniczenie ChannelModel do maksymalnie 4 aktywnych składowych w wycinkach ROI oznacza ok. 5–130 tys. operacji zmiennoprzecinkowych na ocenę klatki (zamiast pełnoekranowej trygonometrii dla wszystkich wysp), dzięki czemu narzut obliczeniowy score() przestaje być istotnym składnikiem budżetu czasowego na słabszym CPU.
+Proponowane optymalizacje: wyniki odtwarzania przed i po oraz diffy
+Najpoważniejszą niespełnioną metryką obecnego systemu jest czas do wyniku: przy wariancie domyślnym 0 z 21 programów mieści się w progu ≤ 5,0 s (zakres 5,6–11,1 s, średnio 7,4 s). Ograniczenie to wynika z arytmetyki rund sieciowych: przy próbce trwającej 1,35 s (0,64 s TTFB + ~0,56 s transferu ~700 KB + 0,15 s dekodowanie) już 4 rundy planera plus 1 runda pełnych fragmentów granicy dają 4 × 1,35 + 1,35 + 0,3 = 7,05 s. Zejście poniżej 5 s bez naruszania priorytetu pierwszego (zero nowych cięć!) wymaga skoordynowanego działania w trzech warstwach: wyeliminowania zbędnych rund w StartPlanner i hysteresis(), spekulatywnego dociągania granicy w wolnych slotach HTTP (z podniesieniem równoległości par po pomiarze u dostawcy) oraz redukcji rozmiaru próbki przez strumieniowy parser MPEG-TS.
+Wyniki odtwarzania przed i po (z podziałem na zbiór strojący i odłożony)
+Wszystkie warianty przy 700 KB odtworzono deterministycznie na pełnych danych JSON 21 programów (fine_gap=1, 0 brakujących danych w boundary_fragments, dokładnie te same punkty lądowania na wszystkich 21 kanałach co w kodzie bazowym). Warianty oznaczone TS ~200 KB (model) pokazują szacunek przy modelowanym koszcie próbki 0,94 s (0,64 s TTFB + 0,15 s transferu + 0,15 s dekodowania), który wymaga potwierdzenia pomiarowego.
+ |  | Konfiguracja
+ | Strojący (6): ok / rundy / próbki / śr. czas
+ | Odłożony (15): ok / rundy / próbki / śr. czas
+ | Razem (21): ściśle / zakres czasu (śr.) / ≤ 5,0 s
+ | Ocena ryzyka i wymóg nowego zbioru odłożonego
+
+ | Bazowy dom (par=4, fg=1, 700 KB)
+ | 6/6 (100%) / 3,8 rd / 13,3 pr / 6,8 s
+ | 12/15 (80%) / 4,2 rd / 14,7 pr / 7,7 s
+ | 18/21 (86%) / 5,6–11,1 s (7,4 s) / 0/21
+ | Punkt odniesienia (42/42 zgodne z recorded).
+
+ | Bazowy szyb (par=4, fg=3, 700 KB)
+ | 6/6 (100%) / 3,5 rd / 10,7 pr / 7,0 s
+ | 12/15 (80%) / 3,8 rd / 12,6 pr / 7,4 s
+ | 18/21 (86%) / 5,5–12,4 s (7,3 s) / 0/21
+ | Kandydat do usunięcia (brak fallbacku, brak zysku czasowego po wprowadzeniu prefetchu).
+
+ | Zmiana 1: Poprawki StartPlanner, hysteresis, logo_rise (par=4, bez spec)
+ | 6/6 (100%) / 3,7 rd / 13,0 pr / 6,5 s
+ | 12/15 (80%) / 4,0 rd / 14,4 pr / 7,4 s
+ | 18/21 (86%) / 5,4–11,1 s (7,2 s) / 0/21
+ | Ryzyko: bardzo niskie. Ogólne poprawki błędów i 3-stanowości; nie wymagają nowego strojenia ani osobnej walidacji statystycznej.
+
+ | Zmiana 1 + 2: Spekulatywny prefetch granicy (par=4, 700 KB)
+ | 6/6 (100%) / 3,7 rd / 13,0 pr / 6,3 s
+ | 12/15 (80%) / 4,0 rd / 14,4 pr / 6,8 s
+ | 18/21 (86%) / 5,4–9,8 s (6,7 s) / 0/21
+ | Ryzyko: niskie. Wykorzystuje wyłącznie wolne sloty < par; w najgorszym razie 1–3 zbędne pełne segmenty przy późniejszym odrzuceniu kandydata.
+
+ | Zmiana 1 + 2 + 3a: Równoległość par=6 + spec (700 KB)
+ | 6/6 (100%) / 3,2 rd / 13,2 pr / 5,0 s
+ | 12/15 (80%) / 3,1 rd / 13,9 pr / 5,3 s
+ | 18/21 (86%) / 4,0–8,4 s (5,2 s) / 9/21
+ | Ryzyko: umiarkowane (sieć). Identyczne lądowania; wymaga pomiaru TTFB i stabilności 6 równoległych połączeń u dostawcy.
+
+ | Zmiana 1 + 2 + 3b: Równoległość par=8 + spec (700 KB)
+ | 6/6 (100%) / 2,8 rd / 13,3 pr / 4,5 s
+ | 12/15 (80%) / 2,5 rd / 15,5 pr / 4,3 s
+ | 18/21 (86%) / 2,7–7,0 s (4,4 s) / 15/21
+ | Ryzyko: umiarkowane (sieć / rate-limit). Wymaga pomiaru 8 połączeń naraz w sieci domowej i u dostawcy.
+
+ | Zmiana 1–3 + 4 (model): par=4 + spec + TS (~200 KB)
+ | 6/6 (100%) / 3,7 rd / 13,0 pr / 4,8 s
+ | 12/15 (80%) / 4,0 rd / 14,4 pr / 5,2 s
+ | 18/21 (86%) / 3,8–6,9 s (5,1 s) / 11/21
+ | Ryzyko: niskie (wideo/TS). Bezpieczne dla limitów par=4; wymaga pomiaru realnego rozmiaru IDR na kanałach (z fallbackiem 700 KB).
+
+ | Zmiana 1–3 + 4 (model): par=6 + spec + TS (~200 KB)
+ | 6/6 (100%) / 3,2 rd / 13,2 pr / 3,7 s
+ | 12/15 (80%) / 3,1 rd / 13,9 pr / 4,0 s
+ | 18/21 (86%) / 2,8–5,9 s (3,9 s) / 20/21
+ | Rekomendowany punkt równowagi (po potwierdzeniu pomiarami): 20/21 ≤ 5 s przy umiarkowanej równoległości i −72% ruchu próbek.
+
+ | Zmiana 1–3 + 4 (model): par=8 + spec + TS (~200 KB)
+ | 6/6 (100%) / 2,8 rd / 13,3 pr / 3,4 s
+ | 12/15 (80%) / 2,5 rd / 15,5 pr / 3,3 s
+ | 18/21 (86%) / 1,9–5,4 s (3,3 s) / 20/21
+ | Najszybszy wariant; wymaga pomiaru 8 połączeń naraz bez degradacji TTFB ani wyrzucania sesji.
+
+Warto odnotować synergię widoczną na Polsat Cafe HD: w oryginalnej histerezie podniesienie równoległości do par=6 paradoksalnie wydłużało szukanie z 5 do 6 rund (9,7 s), ponieważ niejednoznaczna próbka 0.360 w oknie (exit, enter) na lewym brzegu tworzyła fałszywy stan R. Ogólna poprawka inicjalizacji hysteresis() (od pierwszej jednoznacznej próbki) zlikwidowała to zjawisko, skracając Polsat Cafe HD do 3 rund (5,7 s przy par=6 i 4,3 s przy par=8, 700 KB). Dodatkowo przeprowadziliśmy symulację pamięci przesunięcia M per kanał (50 powtórzeń × 21 programów, gdzie dla kanałów z reklamami losowano M z rozkładu normalnego wokół prawdziwego startu z realistycznym rozrzutem σ = 15 s oraz σ = 30 s, a dla kanałów samo P pozostawiono M = 0; w ok. 5–6% losowań pominięto próby trafiające poza zapisane fragmenty graniczne w JSON). Nawet przy 700 KB pamięć M skraca średni czas przy par=4 do 5,58–5,87 s, przy par=6 do 4,76–4,92 s (64–74% przebiegów ≤ 5 s), a przy par=8 do 4,51–4,65 s. W produkcji połączenie ciepłej pamięci M, spekulatywnego prefetchu, par=6 i cięcia TS zapewni solidny margines pod celem 5 s również na łączach domowych o wyższym TTFB.
+Diff 1A do adskip_detect.py (wstecznie kompatybilny: planer, histereza, lądowanie i parsery ffmpeg)
+Poniższy diff można zaaplikować bezpośrednio do obecnego repozytorium bez modyfikowania prototype/adprobe.py. Jedyną uwagą testową dla prototype/test_adskip.py jest syntetyczny test Polsatu dla wariantu fine_gap=3: wcześniejsze odrzucenie fałszywego kandydata (poprawka P5) powoduje, że fine_gap=3 poprawnie zatrzymuje zawężanie na przedziale (36, 38) (54,0…67,0 s, rozpiętość 2 ≤ 3, a cały przedział trafia do boundary()), co przekracza zbyt ciasną asercję <= 64 wpisaną w test_adskip.py — przy zalecanym usunięciu fine_gap=3 (albo rozszerzeniu asercji testu dla fine_gap=3 do 57 + fine_gap * SEG) wszystkie testy syntetyczne i nowe testy regresji (par=1/4/6/8, score=None, duplikaty PTS) przechodzą w 100%.
+--- a/adskip_detect.py
++++ b/adskip_detect.py
+@@ -50,22 +50,14 @@
+ def keyframes_all(ts_path, timeout=120):
+-    """Wszystkie klatki kluczowe pliku → [(czas_od_początku_pliku_s, luma)]."""
+-    pr = subprocess.run(["ffprobe", "-v", "error", "-skip_frame", "nokey", "-select_streams", "v:0",
+-                         "-show_entries", "frame=pts_time,pict_type", "-of", "csv=p=0", ts_path],
+-                        capture_output=True, text=True, timeout=timeout)
+-    times = []
+-    for line in pr.stdout.splitlines():
+-        parts = line.strip().split(",")
+-        if len(parts) >= 2 and parts[1].startswith("I"):
+-            try:
+-                times.append(float(parts[0]))
+-            except ValueError:
+-                pass
+-    r = subprocess.run(["ffmpeg", "-v", "error", "-skip_frame", "nokey", "-i", ts_path, "-map", "0:v:0",
+-                        "-vf", VF_KEY + ",scale=%d:%d:flags=area,format=gray" % (W, H), "-vsync", "0",
+-                        "-f", "rawvideo", "pipe:1"], capture_output=True, timeout=timeout)
+-    n = len(r.stdout) // (W * H)
+-    out = []
++    """Wszystkie klatki kluczowe pliku → [(czas_od_początku_pliku_s, luma)].
++    Pojedyncze wywołanie ffmpeg z filtrem showinfo usuwa ryzyko desynchronizacji liczby klatek
++    między ffprobe (bez yadif) a ffmpeg (z yadif) na strumieniach 1080i PAFF."""
++    vf = VF_KEY + ",scale=%d:%d:flags=area,format=gray,showinfo" % (W, H)
++    r = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-skip_frame", "nokey", "-i", ts_path,
++                        "-map", "0:v:0", "-vf", vf, "-vsync", "0", "-f", "rawvideo", "pipe:1"],
++                       capture_output=True, timeout=timeout)
++    stderr = r.stderr.decode("utf-8", "replace")
++    times = [float(x) for x in re.findall(r"pts_time:(-?[\d.]+)", stderr)]
++    n = min(len(r.stdout) // (W * H), len(times))
+     t0 = times[0] if times else 0.0
+-    for k in range(min(n, len(times))):
+-        g = np.frombuffer(r.stdout[k * W * H:(k + 1) * W * H], np.uint8).reshape(H, W).astype(np.float32)
+-        out.append((times[k] - t0, g))
+-    return out
++    return [(times[k] - t0, np.frombuffer(r.stdout[k * W * H:(k + 1) * W * H], np.uint8)
++             .reshape(H, W).astype(np.float32)) for k in range(n)]
+@@ -76,6 +68,6 @@
+ def silences(ts_path, noise_db=-45, min_s=0.2, timeout=120):
+     """Cisza w dźwięku → [(start_s, koniec_s)] względem początku pliku."""
+     r = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-i", ts_path, "-map", "0:a:0?", "-af",
+                         "silencedetect=n=%ddB:d=%s" % (noise_db, min_s), "-f", "null", "-"],
+                        capture_output=True, text=True, timeout=timeout)
+-    return _pairs(r.stderr, r"silence_start: ([\d.]+)", r"silence_end: ([\d.]+)", _start_time(ts_path))
++    return _pairs(r.stderr, r"silence_start: (-?[\d.]+)", r"silence_end: (-?[\d.]+)", _start_time(ts_path))
+@@ -112,4 +104,14 @@
+ def _pairs(text, a_re, b_re, t0):
+-    starts = [float(x) - t0 for x in re.findall(a_re, text)]
+-    ends = [float(x) - t0 for x in re.findall(b_re, text)]
+-    return [(s, ends[i] if i < len(ends) else s + 1.0) for i, s in enumerate(starts)]
++    """Sekwencyjne parowanie zdarzeń start/end odporne na osierocone końce i ujemne znaczniki."""
++    out, cur = [], None
++    for m in re.finditer("(?:%s)|(?:%s)" % (a_re, b_re), text):
++        if m.group(1) is not None:
++            if cur is not None:
++                out.append((cur, cur + 1.0))
++            cur = float(m.group(1)) - t0
++        elif cur is not None:
++            out.append((cur, float(m.group(2)) - t0))
++            cur = None
++    if cur is not None:
++        out.append((cur, cur + 1.0))
++    return out
+@@ -282,11 +284,21 @@
+ def hysteresis(scores, enter, exit_):
+-    """Etykiety P/R w kolejności czasu, z histerezą (wejście ≥ enter, zejście ≤ exit)."""
+-    out, state = [], None
++    """Etykiety P/R w kolejności czasu, z histerezą (wejście ≥ enter, zejście ≤ exit).
++    Stan początkowy wyznaczany od pierwszej jednoznacznej próbki (≥ enter lub ≤ exit),
++    co zapobiega fałszywym etykietom R z pojedynczej niejednoznacznej próbki na lewym brzegu."""
++    init = None
+     for s in scores:
+-        if state is None:
+-            state = s >= (enter + exit_) / 2
+-        elif state and s <= exit_:
++        if s >= enter:
++            init = True
++            break
++        if s <= exit_:
++            init = False
++            break
++    if init is None:
++        init = (scores[0] >= (enter + exit_) / 2) if scores else False
++    out, state = [], init
++    for s in scores:
++        if state and s <= exit_:
+             state = False
+         elif not state and s >= enter:
+             state = True
+         out.append(state)
+     return out
+@@ -317,15 +329,17 @@
+     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
+-                 overrun=180.0, min_block=15.0, max_probes=28, fine_gap=1):
++                 overrun=180.0, min_block=15.0, max_probes=None, fine_gap=1):
+         self.grid = list(grid)
+         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
+         self.seg = diffs[len(diffs) // 2] if diffs else 6.4
+         self.k = max(1, int(round(step / self.seg)))
+         self.fine_gap = fine_gap      # przy przedziale ≤ fine_gap fragmentów koniec szukania: te fragmenty pobiera się w całości
+         self.enter, self.exit, self.M, self.par = enter, exit_, M, par
+         self.confirm, self.lo, self.hi, self.overrun = confirm, lo, hi, overrun
+-        self.min_block, self.max_probes = min_block, max_probes
++        self.min_block = min_block
++        self.max_probes = max_probes if max_probes is not None else max(28, 5 * par + 8)
+         self.known = {}
++        self.failed = set()
+         self.asked = set()
+         self.rounds = 0
+         self.result = None
+@@ -348,6 +362,10 @@
+     def _ok(self, i):
+-        return i is not None and 0 <= i < len(self.grid) and self.grid[i] + self.seg > self.lo and self.grid[i] <= self.hi
++        return (i is not None and 0 <= i < len(self.grid) and i not in self.failed
++                and self.grid[i] + self.seg > self.lo and self.grid[i] <= self.hi)
+
+     def feed(self, i, score):
+-        self.known[i] = score
++        if score is None:
++            self.failed.add(i)
++        else:
++            self.known[i] = score
+@@ -377,10 +395,29 @@
+-    def _fill(self, b, t_end, ix):
+-        """Fragmenty w (b, t_end] bez znanej próbki w odległości ≤ 1 fragmentu, rozłożone równo (do `par`)."""
+-        e = self.seg_of(t_end)
+-        if e is None:
+-            e = len(self.grid) - 1
+-        known = set(ix)
+-        free = [i for i in range(b + 1, e + 1) if not ({i - 1, i, i + 1} & known)]
+-        if len(free) <= self.par:
+-            return free
+-        return [free[round(j * (len(free) - 1) / (self.par - 1))] for j in range(self.par)]
++    def _jump(self, last_i):
++        """Skoki k·2^q w granicach `hi`; nadmiarowe sloty przy dużym `par` dogęszczają zakres do `hi`."""
++        hi_i = self.seg_of(self.hi)
++        if hi_i is None:
++            hi_i = len(self.grid) - 1
++        rem = hi_i - last_i
++        if rem <= 0:
++            return []
++        pts = [last_i + self.k * (2 ** q) for q in range(self.par) if last_i + self.k * (2 ** q) <= hi_i]
++        if len(pts) < self.par:
++            for q in range(1, self.par + 1):
++                p = last_i + max(1, round(rem * q / self.par))
++                if p <= hi_i and p not in pts:
++                    pts.append(p)
++        return sorted(pts)
++
++    def speculative_boundary(self, free_slots, already_fetched=(), max_gap=3):
++        """Podpowiada indeksy pełnych fragmentów granicy do spekulatywnego pobrania w wolnych
++        slotach HTTP bieżącej rundy (gdy `len(wave) < par` i istnieje wąski kandydat R→P)."""
++        if free_slots <= 0 or not self.known or self.result:
++            return []
++        ix, L = self._labels()
++        for n in range(len(ix) - 1):
++            a, b = ix[n], ix[n + 1]
++            if L[n] or not L[n + 1] or b in self.rejected:
++                continue
++            if b - a <= max_gap:
++                cands = list(range(b, max(-1, a - 3), -1))
++                return [c for c in cands if 0 <= c < len(self.grid) and c not in already_fetched][:free_slots]
++        return []
+@@ -400,25 +437,25 @@
+         for n in range(len(ix) - 1):
+             a, b = ix[n], ix[n + 1]
+-            if L[n] or not L[n + 1] or (a, b) in self.rejected:
++            if L[n] or not L[n + 1] or b in self.rejected:
++                continue
++            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
++            # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
++            if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
++                   for j in range(len(win) - 1)):
++                self.rejected.add(b)
+                 continue
+             req = []
+             for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
+                 if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
+             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
+             # fragmenty, nie sąsiednie próbki; przy rzadkich próbkach 3-fragmentowy blok wyglądał jak 1 R)
+-            rs = [i for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7 and not l]
++            rs = [i for i, l in win if not l]
+             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+             if not req:
+-                after = [(g[i], l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+-                labs = [True] + [l for _, l in after]
++                labs = [True] + [l for _, l in win]
+                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
+-                short = not after or after[-1][0] < g[b] + self.confirm - 7
+-                if sum(labs) < 0.8 * len(labs) and not two_r and not short:
+-                    fill = self._new(self._fill(b, g[b] + self.confirm, ix))
+-                    if fill:                           # mało próbek (np. 1 R na 4): zagęść okno, zanim odrzucisz
+-                        return fill
++                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                 if sum(labs) < 0.8 * len(labs) or two_r or short:
+-                    self.rejected.add((a, b))
++                    self.rejected.add(b)
+                     continue
+@@ -439,9 +476,9 @@
+-                    self.rejected.add((a, b))          # krawędź okna – nie da się potwierdzić bloku
++                    self.rejected.add(b)               # krawędź okna – nie da się potwierdzić bloku
+                     continue
+                 if r_first - p_prev > 1:
+                     q = self.par
+                     return sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1))) for u in range(q)})
+-                self.rejected.add((a, b))              # krótki spadek (ciemna/jasna scena), nie blok reklam
++                self.rejected.add(b)                   # krótki spadek (ciemna/jasna scena), nie blok reklam
+                 continue
+@@ -453,16 +490,27 @@
+         if not any(L):                                 # same R: skoki do przodu
+-            return [ix[-1] + k * 2 ** q for q in range(self.par)]
++            return self._jump(ix[-1])
+         if all(L):                                     # same P: wstecz i do przodu
+             i0, i1 = ix[0], ix[-1]
+-            req = self._new([i0 - k, i0 - 2 * k] + ([i1 + k, i1 + 2 * k] if g[i1] < self.overrun else []))
++            left, p = [], i0 - k
++            while self._ok(p) and len(left) < self.par:
++                left.append(p)
++                p -= k
++            right, p = [], i1 + k
++            while self._ok(p) and g[p] <= self.overrun and len(right) < self.par:
++                right.append(p)
++                p += k
++            comb = []
++            for j in range(self.par):
++                if j < len(right):
++                    comb.append(right[j])
++                if j < len(left):
++                    comb.append(left[j])
++            req = self._new(comb)
+             if not req:
+                 self.result = (None, "samo P", "logo przez całe okno – program już trwa, nie przewijam")
+             return req
+         fr = next(i for i, l in zip(ix, L) if not l)   # P…R bez powrotu logo
+         if L[0] and g[fr] > self.overrun:
+             self.result = (None, "samo P", "logo znika dopiero po EPG+%d s – przerwa w programie" % self.overrun)
+             return []
+-        return [ix[-1] + k * 2 ** q for q in range(self.par)]
++        return self._jump(ix[-1])
+@@ -491,8 +539,7 @@
+-def logo_rise(keyframes, t_logo, exit_):
++def logo_rise(keyframes, t_logo, exit_, idx=None):
+     """Początek narastania logo: najwcześniejsza klatka przed t_logo, od której do t_logo wszystkie
+     klatki są > exit. Belka TVN 24 wjeżdża ~3 s (wyniki 0,30 → 0,40), a przy masce z 16 klatek t_logo
+     wypada 2 s później niż przy pełnej; okno `before` liczone od t_logo gubiło wtedy czarną planszę."""
+-    ts = [t for t, _ in keyframes]
+-    i = ts.index(t_logo)
++    i = idx if idx is not None else [t for t, _ in keyframes].index(t_logo)
+     while i > 0 and keyframes[i - 1][1] > exit_:
+         i -= 1
+     return keyframes[i][0]
+@@ -521,10 +568,10 @@
+-    t_logo = None
++    t_logo, t_idx = None, None
+     for i, (t, s) in enumerate(keyframes):
+         if s >= enter and _only_dips(keyframes[i:], exit_, max_dip):
+-            t_logo = t
++            t_logo, t_idx = t, i
+             break
+     if t_logo is None:
+         return None, None, "brak stabilnego logo w granicznym fragmencie"
+-    t_rise = logo_rise(keyframes, t_logo, exit_)
++    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+
+Diff 1B do adskip_detect.py (refaktoryzacja produkcyjna adskip-core: ROI-NCC i usunięcie Otsu)
+Ten drugi, niezależny diff realizuje przyspieszenie score() o 23,0× oraz 14,0× redukcję pamięci modelu i stanowi wzorzec 1:1 do przeniesienia do Kotlina. Ponieważ usuwa diagnostyczne metody per_comp() i pola single/otsu_ok, wymaga również usunięcia pętli po FEATURES/COMBOS oraz wydruku r["thr"]["otsu_ok"] w prototype/adprobe.py (zastąpienia wywołań per_comp() bezpośrednim model.score(got[i])).
+--- a/adskip_detect.py
++++ b/adskip_detect.py
+@@ -156,12 +156,0 @@
+-def otsu_split(values):
+-    """→ (próg, średnia dolnej klasy, średnia górnej klasy, liczność dolnej klasy)."""
+-    v = np.sort(np.asarray(values, float))
+-    best = (-1.0, float(np.median(v)) if len(v) else 0.0, 0.0, 0.0, 0)
+-    for i in range(1, len(v)):
+-        a, b = v[:i], v[i:]
+-        s = len(a) * len(b) * (a.mean() - b.mean()) ** 2
+-        if s > best[0]:
+-            best = (s, float((v[i - 1] + v[i]) / 2), float(a.mean()), float(b.mean()), i)
+-    return best[1:]
+-
+-
+@@ -176,3 +164,3 @@
+     def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+-        feats = [gradients(g) for g in lumas]
+-        E = np.stack([f[2] > LEARN_EDGE for f in feats])
++        G_all = np.stack([gradients(g)[2] for g in lumas])
++        E = G_all > LEARN_EDGE
+@@ -205,15 +193,16 @@
+-            mags = np.mean([feats[j][2][y0:y1, x0:x1] for j in keep], axis=0)
+-            c2 = np.sum([feats[j][2] * np.cos(2 * np.arctan2(feats[j][1], feats[j][0])) for j in keep], axis=0)
+-            s2 = np.sum([feats[j][2] * np.sin(2 * np.arctan2(feats[j][1], feats[j][0])) for j in keep], axis=0)
++            mags = G_all[keep, y0:y1, x0:x1].mean(axis=0)
+             # korelacja tylko na pikselach maski z marginesem 1 px: zmieniający się tekst belki
+             # informacyjnej (TVN 24) nie wchodzi do porównania
+-            near = dilate(c)[y0:y1, x0:x1]
+-            self.comps.append({"mask": c, "box": box, "tmpl": mags, "px": int(c.sum()), "near": near,
+-                               "persist": float(p[c].mean()), "ori2": np.arctan2(s2, c2)})
++            near = dilate(c[y0:y1, x0:x1])
++            t = mags[near]
++            t_zm = t - t.mean()
++            t_norm = float(np.linalg.norm(t_zm))
++            self.comps.append({"mask": c, "box": box, "px": int(c.sum()), "near": near,
++                               "persist": float(p[c].mean()), "t_zm": t_zm, "t_norm": t_norm})
+         self.mask = np.zeros((H, W), bool)
+         for c in self.comps:
+             self.mask |= c["mask"]
+         order = sorted(range(len(self.comps)), key=lambda i: -self.comps[i]["persist"] * self.comps[i]["px"])
+         self.main = order[0] if order else None
+         stable = [i for i in order if self.comps[i]["persist"] >= 0.9 and i != self.main]
+         self.stable = stable[:3]
++        self.active = ([self.comps[self.main]] + [self.comps[i] for i in self.stable]) if self.main is not None else []
+@@ -237,27 +226,23 @@
+-    def per_comp(self, g):
+-        """Cechy każdej składowej: edge (odsetek krawędzi, tolerancja 1 px), ncc (korelacja kształtu),
+-        ori (zgodność orientacji gradientu mod 180°, tolerancja 1 px)."""
+-        gx, gy, G = gradients(g)
+-        De = dilate(G > EDGE)
+-        cosd = np.cos(2 * np.arctan2(gy, gx))
+-        sind = np.sin(2 * np.arctan2(gy, gx))
+-        out = []
+-        for c in self.comps:
+-            m = c["mask"]
++    def score(self, g):
++        """Wynik klatki (ncc/mainbest): liczy gradient i pre-normalizowaną korelację NCC wyłącznie
++        na wycinkach ROI maksymalnie 4 aktywnych składowych."""
++        if not self.active:
++            return 0.0
++        best = 0.0
++        for c in self.active:
+             y0, y1, x0, x1 = c["box"]
+-            mb = c["near"]
+-            a = G[y0:y1, x0:x1][mb]
+-            ncc = 0.0 if a.std() < 1e-3 else max(0.0, float(np.corrcoef(a, c["tmpl"][mb])[0, 1]))
+-            match = (G > WEAK) & ((cosd * np.cos(c["ori2"]) + sind * np.sin(c["ori2"])) > 0.707)
+-            out.append({"edge": float(De[m].mean()), "ncc": ncc, "ori": float(dilate(match)[m].mean())})
+-        return out
+-
+-    def score(self, g, feature="ncc", combo="mainbest", pc=None):
+-        pc = pc if pc is not None else self.per_comp(g)
+-        if not pc:
+-            return 0.0
+-        v = np.array([x[feature] for x in pc])
+-        if combo == "mean":
+-            px = np.array([c["px"] for c in self.comps], float)
+-            return float((v * px).sum() / px.sum())
+-        if combo == "main":
+-            return float(v[self.main])
+-        return float(max([v[self.main]] + [v[i] for i in self.stable]))
++            sh, sw = y1 - y0, x1 - x0
++            gx = np.zeros((sh, sw), np.float32)
++            gy = np.zeros((sh, sw), np.float32)
++            cs, ce = max(1, x0) - x0, min(W - 1, x1) - x0
++            rs, re_ = max(1, y0) - y0, min(H - 1, y1) - y0
++            gx[:, cs:ce] = g[y0:y1, (x0 + cs + 1):(x0 + ce + 1)] - g[y0:y1, (x0 + cs - 1):(x0 + ce - 1)]
++            gy[rs:re_, :] = g[(y0 + rs + 1):(y0 + re_ + 1), x0:x1] - g[(y0 + rs - 1):(y0 + re_ - 1), x0:x1]
++            a = (np.abs(gx) + np.abs(gy))[c["near"]]
++            a_zm = a - a.mean()
++            a_norm = float(np.linalg.norm(a_zm))
++            if a_norm > 1e-3 * math.sqrt(len(a)) and c["t_norm"] > 0.0:
++                ncc = float(np.dot(a_zm, c["t_zm"]) / (a_norm * c["t_norm"]))
++                if ncc > best:
++                    best = ncc
++        return best
+@@ -273,7 +258,4 @@
+ def thresholds(learn_scores, programme_scores):
+     """Progi z wyników klatek uczących. programme_scores = wyniki klatek uznanych za program."""
+     med = float(np.median(programme_scores)) if len(programme_scores) else 0.0
+-    thr, ma, mb, na = otsu_split(learn_scores) if len(learn_scores) >= 2 else (0.45 * med, 0, 0, 0)
+-    otsu_ok = na >= 3 and ma < 0.25 and ma < 0.35 * mb
+-    return {"median": med, "single": thr if otsu_ok else 0.45 * med, "otsu_ok": bool(otsu_ok),
+-            "enter": 0.50 * med, "exit": 0.30 * med}
++    return {"median": med, "enter": 0.50 * med, "exit": 0.30 * med}
+
+Diff 2 do replay.py
+Diff do replay.py usuwa przekłamanie sortowania duplikatów (key=lambda r: r[0]), przekazuje dokładny indeks idx_logo do logo_rise(), ujednolica fallback grid[b] - 1.5, podpina speculative_boundary() oraz poprawia zakodowane na sztywno / 4 przy liczeniu rund pełnych fragmentów granicy na efektywne eff_par.
+--- a/replay.py
++++ b/replay.py
+@@ -50,15 +50,16 @@
+             kf += [tuple(x) for x in have[i]["kf"]]
+             sil += [tuple(x) for x in have[i]["sil"]]
+             blk += [tuple(x) for x in have[i]["blk"]]
+-        kf.sort()
++        kf.sort(key=lambda r: r[0])
+         return kf, sil, blk
+
+     used.update({ia, ib, *extra})
+     c = collect()
+     if c is None:
+-        return None, "brak danych", len(used)
++        return None, "brak danych", used
+     _, t_logo, _ = ad.land(c[0], thr["enter"], thr["exit"], **LAND_KW)
+     if t_logo is not None:
+-        t_rise = ad.logo_rise(c[0], t_logo, thr["exit"])
++        idx_logo = next((k for k, (t, s) in enumerate(c[0]) if t == t_logo and s >= thr["enter"]), None)
++        t_rise = ad.logo_rise(c[0], t_logo, thr["exit"], idx=idx_logo)
+         i = ia
+         while i > 0 and grid[i] > t_rise - LOOK_BACK:
+             i -= 1
+@@ -69,22 +70,26 @@
+             used.add(i)
+         c = collect()
+         if c is None:
+-            return None, "brak danych", len(used)
++            return None, "brak danych", used
+     landing, t_logo, why = ad.land(c[0], thr["enter"], thr["exit"], c[1], c[2], **{"before": LOOK_BACK, **LAND_KW})
+-    return (None if landing is None else round(landing, 1)), why, len(used)
++    return (None if landing is None else round(landing, 1)), why, used
+
+-def run(p, fine_gap, par=4):
++def run(p, fine_gap=1, par=4, speculative=True):
+     """Planer + granica dla jednego programu. Zwraca stan, lądowanie, próbki, rundy i szacowany czas."""
+     grid = [w[0] for w in p["window"]]
+     score = [w[1] for w in p["window"]]
+     thr = p["thr"]
+     kw = {"M": 0.0, "lo": -120.0, "hi": 480.0, "fine_gap": fine_gap, "par": par, **PLANNER_KW}
++    eff_par = kw["par"]
+     pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], **kw)
++    spec_fetched = set()
+     while True:
+         wave = pl.next_wave()
+         if not wave:
+             break
++        if speculative and len(wave) < eff_par:
++            spec_fetched.update(pl.speculative_boundary(eff_par - len(wave), spec_fetched))
+         for i in wave:
+             pl.feed(i, score[i])
+     b, state, why = pl.result
+@@ -91,13 +96,13 @@
+     if b is None:
+         out["landing"], out["why"], out["est_s"] = 0.0, why, round(pl.rounds * PROBE_S, 1)
+         return out
+-    if fine_gap == 1:
+-        land, why, nfull = boundary(p, grid, b - 1, b, thr)
+-        if land is None and why != "brak danych":
+-            land = round(grid[b] - 1.5, 1)
+-    else:
+-        ia = pl.boundary[0] if pl.boundary else b - 1
+-        land, why, nfull = boundary(p, grid, ia, b, thr, extra=range(ia, b + 1))
++    ia = b - 1 if fine_gap == 1 else (pl.boundary[0] if pl.boundary else b - 1)
++    extra = () if fine_gap == 1 else range(ia, b + 1)
++    land, why, used = boundary(p, grid, ia, b, thr, extra=extra)
++    if land is None and why != "brak danych":
++        land = round(grid[b] - 1.5, 1)
++    rem_full = len(used - spec_fetched)
++    full_rounds = math.ceil(rem_full / eff_par) if rem_full else 0
+     out["landing"], out["why"] = land, why
+-    out["est_s"] = round(pl.rounds * PROBE_S + math.ceil(nfull / 4) * p["segment_s"] / SPEED + 0.3, 1)
++    out["est_s"] = round(pl.rounds * PROBE_S + full_rounds * p["segment_s"] / SPEED + 0.3, 1)
+     return out
+
+Co można usunąć lub uprościć bez utraty skuteczności
+Zgodnie z priorytetem prostoty przed przeniesieniem do Kotlina przeprowadziliśmy serię ablacji i analiz wrażliwości wszystkich kluczowych mechanizmów na 21 programach. Wyniki wyznaczają wyraźną granicę między kodem martwym lub zbędnym a mechanizmami, których usunięcie lub nieostrożne dostrojenie obniża bezpieczeństwo algorytmu.
+ |  | Element kodu
+ | Wynik ablacji na 21 programach
+ | Decyzja
+ | Uzasadnienie
+
+ | otsu_split(), single, otsu_ok (adskip_detect.py)
+ | 18/21, 0 zmian
+ | Usunąć
+ | Czysta diagnostyka niewpływająca na decyzje; niepotrzebny bagaż w adskip-core.
+
+ | StartPlanner._fill() (adskip_detect.py)
+ | 18/21, 0 zmian (0 wywołań na 42 przebiegach i testach)
+ | Usunąć
+ | Zdublowane z dogęszczaniem sąsiadów R (r_neighbors); usunięcie likwiduje też ZeroDivisionError dla par=1.
+
+ | Wariant fine_gap=3 („szybszy”) (StartPlanner, adprobe.py, replay.py)
+ | Po dodaniu spekulatywnego prefetchu fine_gap=1 osiąga analogiczny czas przy mniejszym transferze granicy
+ | Usunąć fine_gap=3, zostawić fine_gap=1
+ | Jedna ścieżka wykonania, mniejszy koszt pełnych segmentów, eliminacja historycznych błędów landing=None.
+
+ | Cechy ori, edge i kompozycje main, mean (ChannelModel)
+ | Produkcyjnie używane wyłącznie ncc/mainbest
+ | Usunąć z rdzenia adskip-core
+ | Upraszcza klasę o ok. 40%, przyspiesza score() 23× i obniża pamięć modelu 14×.
+
+ | Sprawdzanie sąsiadów próbek R (i-1, i+1) (StartPlanner._plan)
+ | Aktywne na Polsat HD, TV4 HD i TTV; usunięcie obniża fg=3 do 16/21
+ | Zachować
+ | Zaledwie dwie linijki kodu, a chroni przed fałszywym odrzuceniem programu przez pojedynczą ciemną scenę.
+
+ | Histereza enter/exit (hysteresis())
+ | Pojedynczy próg wydłuża i przesuwa wykrywanie na TVP 1
+ | Zachować (z poprawką lewego brzegu)
+ | Tłumi migotanie na klatkach granicznych, a po poprawce inicjalizacji usuwa też fałszywy kandydat na Polsat Cafe.
+
+ | 6 parametrów land() (before, after, near, strong, default_back, max_dip)
+ | max_dip (4–10 s), before (15–20 s) i near (3–5 s) tworzą szerokie, stabilne plateau (15/17)
+ | Zachować obecne wartości (nie obniżać strong do 0,8 s)
+ | Zmniejszenie before < 15 s ucina TVN 24 i TVN 24 BiS; near=0 gubi krótkie cisze przed logo; max_dip=0 ucina Nowa TV i Polsat Cafe.
+
+Warto wyraźnie ostrzec przed pozornie kuszącą zmianą parametru strong w land() z 1,0 s na 0,8 s. W analizie wrażliwości obniżenie tego progu poprawia wynik na bieżącym zbiorze z 18/21 (86%) do 19/21 (90%) i znosi jedyne ucięcie (wPolsce.pl z +9,9 s na +1,0 s dzięki ciszy 0,9 s po planszy „REKLAMA”). Zmianę tę należy jednak odrzucić na obecnym etapie, ponieważ stanowi dopasowanie do pojedynczego kanału bez pokrycia statystycznego: cisza między spotami reklamowymi w oknie 15 s przed logo potrafi osiągać 0,5–0,9 s (na TV4 było 0,4 s) i obniżenie progu groziłoby lądowaniem w środku bloku na nowych stacjach. Jeśli na nowym zbiorze odłożonym czołówki bez logo okażą się częste, właściwą odpowiedzią jest osobny, ogólny sygnał wzorca planszy kończącej blok.
+Plan eksperymentów na prawdziwych danych i statystyczna weryfikacja celu ≥ 90%
+Rozkład błędów na 21 programach oraz przedziały ufności pokazują bardzo spójny obraz. Gdy program wyświetla oprawę kanału, algorytm jest niezwykle dokładny: 15 z 17 programów trafiających do land() ląduje w oknie od −1,0 s do +1,2 s (znacznie ciaśniej niż cel projektu ±3 s), a wszystkie trzy porażki wynikają z cech redakcyjnych nadawcy (autopromocja z logo na TVP 1, 13-sekundowa czołówka bez logo na wPolsce.pl, 10-sekundowy blok na Polsat 2). Jednocześnie próba 21 programów — z jedynym w pełni niezależnym wynikiem zamrożonym 11/15 = 73,3% (95% CI Wilsona: 48,0%–89,1%) — jest statystycznie za mała, aby wiarygodnie potwierdzić spełnienie progu ≥ 90%.
+Aby zamknąć wszystkie otwarte ryzyka przed produkcyjnym portem do Kotlina, należy wykonać pięć ukierunkowanych eksperymentów na prawdziwych strumieniach i urządzeniu docelowym.
+Eksperyment 1: Sieć domowa, równoległość par=6/8, minimalny rozmiar IDR i HTTP/1.1 vs HTTP/2
+Na 10 kanałach dostawcy hls.gd należy zmierzyć z domowego łącza oraz przystawki Android TV (z równolegle grającym ExoPlayerem) czasy TTFB, średni i 95. percentyl liczby bajtów do końca pierwszej klatki IDR w strumieniu TS, stopę błędów HTTP (429/503/timeout/RST_STREAM) oraz rzeczywisty czas dekodowania jednej klatki I przez c2.android.avc.decoder dla par ∈ {4, 6, 8}. Kryterium wyboru: zastosować najwyższe par (6 lub 8), dla którego TTFB rośnie o mniej niż 15% przy zerowej stopie błędów i braku zacięć ExoPlayera; wdrożyć strumieniowe cięcie TS, jeśli 95% pierwszych klatek IDR mieści się w ≤ 280 KB (z bezpiecznikiem górnym 700 KB).
+Eksperyment 2: Obraz, usunięcie yadif, normalizacja BT.709 i odporność maski TVP Info
+Na zapisanych klatkach z 21 programów trzeba porównać wyniki ChannelModel bez filtra yadif (bezpośrednia średnia blokowa 5×5 na materiale 1080i) oraz na surowej płaszczyźnie Y (Limited Range 16–235) z tablicą LUT i bez niej. Jeśli usunięcie yadif zachowa identyczne lądowania na wszystkich 21 programach, uprości to potok i zagwarantuje pełną zgodność między prototypem w Pythonie a adapterem w Kotlinie. Równolegle na TVP Info oraz 4–5 innych kanałach informacyjnych należy zweryfikować dwie metody naprawy efektu pochłaniania tytułu programu przez składową belki: wyznaczanie progów enter/exit z 20. percentyla zamiast mediany (gdy rozrzut wyników w programie przekracza 0,25 × med) albo dzielenie rozległych składowych (> 1500 px) na mniejsze podregiony (logo i zegar osobno od pasa tytułowego belki). Zmianę zachować wyłącznie wtedy, gdy podnosi najniższy wynik międzyprogramowy powyżej 0,65 × med bez tworzenia fałszywych P w blokach reklam.
+Eksperyment 3: Granica bez pełnego dekodowania wideo i opcjonalny wzorzec NCC planszy „REKLAMA”
+Na pełnych fragmentach granicznych 21 programów należy sprawdzić zastąpienie pełnoklatkowego blackdetect (25 fps) detekcją czerni wyłącznie z klatek kluczowych I (dla czerni ≥ 1 s) oraz filtrowaniem czarnych klatek poziomem głośności PCM (wzorem max_volume z Comskipa: odrzucanie czerni z głośnym dźwiękiem > −30 dB, co rozwiązuje przypadek czarnej planszy Sony na TV 6 bez psucia TVN 24 i TV Puls). W ramach tego samego eksperymentu warto przygotować prototyp lekkiego wzorca NCC planszy kończącej „REKLAMA” (uczonego jednorazowo w tle przez ML Kit Text Recognition na urządzeniu, z rygorystycznym wykluczeniem plansz otwierających „ogłoszenie nadawcy”). Zgodnie z decyzją właściciela o prostocie, wzorzec planszy kończącej należy jednak wdrożyć wyłącznie wtedy, gdy nowy, zamrożony zbiór odłożony nie osiągnie 90% bez tego sygnału.
+Eksperyment 4: Przerwy reklamowe w środku programu (mid-roll)
+Na próbie 20 pełnych 45–90-minutowych audycji (obecne okna zawierają już przykłady przerw mid-roll, np. Polsat HD od +392 s i potencjalnie TVN Style od +388 s) należy zweryfikować skaner tła w trybie A: 1 próbka co 30 s w oknie [pozycja + 60 s, pozycja + 600 s] (przy strumieniowym TS to obciążenie rzędu dziesiątek kb/s), zawężający obie granice (P→R i R→P) z ograniczeniem długości bloku 15 s ≤ Δt ≤ 1200 s oraz 60-sekundowym potwierdzeniem powrotu oprawy. Kryterium akceptacji to ≥ 90% wykrytych przerw przy zerze fałszywych pominięć dłuższych niż 10 s. W pierwszym wydaniu bezpieczniej wyeksponować wykrytą przerwę mid-roll poprzez nieinwazyjny przycisk „Pomiń reklamy” (wzorzec Channels DVR) z opcją włączenia automatycznego przeskoku w ustawieniach.
+Eksperyment 5: Nowy, zamrożony zbiór odłożony (n = 80–100) i walidacja pamięci M
+Po zamrożeniu kodu z proponowanymi diffami (sumy sha256) należy zebrać 80–100 nowych programów dobranych warstwowo z 30–40 kanałów (po 2–3 programy na kanał z różnych dni i pór dnia — poranek, popołudnie, prime-time), co pozwoli jednocześnie zweryfikować trwałość masek między dniami oraz skuteczność uczenia mediany przesunięcia M per kanał. Dla n = 100 przy rzeczywistej skuteczności 90% przedział ufności Wilsona zawęża się do 82,6%–94,5% (±6,0 pp), a moc jednostronnego testu wobec hipotezy zerowej ≤ 80% osiąga 87,6% (dla n = 30 to zaledwie 41,1%). Osiągnięcie na takim zamrożonym zbiorze ≥ 87–90% skuteczności ścisłej przy < 2% przypadków cięcia > 2 s pozwala zamknąć etap algorytmiczny i przenieść prosty rdzeń adskip-core do Kotlina bez dodawania modeli ML ani OCR.
+Works cited
+1. markad: marks advertisements in VDR recordings. | Man Page, https://www.mankier.com/1/markad 2. Tuning Comskip - of Kaashoek.com, http://www.kaashoek.com/gbpvr/tuning.htm 3. Commercial Skipping - Channels Support, https://getchannels.com/docs/apps/usage/commercial-skipping/ 4. Automatic TV Logo Identification for Advertisement Detection without, https://pdfs.semanticscholar.org/7d20/171bbec9d5a5505d3a3c149f3f27cc69513f.pdf 5. HLS | Android media, https://developer.android.com/media/media3/exoplayer/hls 6. Support SCTE-35 in HLS · Issue #2560 · androidx/media - GitHub, https://github.com/androidx/media/issues/2560 7. Support SCTE-35 in HLS · Issue #10992 · google/ExoPlayer - GitHub, https://github.com/google/ExoPlayer/issues/10992 8. Chromecast with Google TV (sabrina): reusing a video decoder, https://github.com/androidx/media/issues/3570 9. How to find the upper limit of hardware decoder instances for, https://stackoverflow.com/questions/57385103/how-to-find-the-upper-limit-of-hardware-decoder-instances-for-google-pixel-2-pho 10. Video codec error when there is 2 or more player instances #1825, https://github.com/androidx/media/issues/1825 11. Android MediaCodec: How many simultaneous (video) decoding, https://stackoverflow.com/questions/36356193/android-mediacodec-how-many-simultaneous-video-decoding-threads-are-supported 12. Taking ExoPlayer Further: Reddit's performance techniques, https://proandroiddev.com/taking-exoplayer-further-reddits-performance-techniques-f426fdafb471 13. Exoplayer — Enabling Low-End Device Playback - Medium, https://medium.com/@juegeorge/exoplayer-enabling-low-end-device-playback-7656aded13fc 14. ExoPlayer systematically prioritizing c2.android.aac.decoder over, https://github.com/androidx/media/issues/3553 15. media/codec2/components/avc/C2SoftAvcDec.cpp - Google Git, https://android.googlesource.com/platform/frameworks/av/+/master/media/codec2/components/avc/C2SoftAvcDec.cpp 16. android.media.MediaCodec - Documentation, https://opensource.hcltechsw.com/volt-mx-native-function-docs/Android/android.media-Android-10.0/#!/api/android.media.MediaCodec 17. Add AImageReader with MediaCodec support on Android for video, https://bugzilla.mozilla.org/show_bug.cgi?id=1649110 18. MediaCodec | API reference - Android Developers, https://developer.android.com/reference/android/media/MediaCodec 19. MediaCodec Class (Android.Media) - Microsoft Learn, https://learn.microsoft.com/en-us/dotnet/api/android.media.mediacodec?view=net-android-37.0 20. video-onboarding/MPEGTS Knowledge.md at main - GitHub, https://github.com/theREDspace/video-onboarding/blob/main/MPEGTS%20Knowledge.md 21. How to find resolution and framerate values in H.264 MPEG-2 TS?, https://stackoverflow.com/questions/25398584/how-to-find-resolution-and-framerate-values-in-h-264-mpeg-2-ts 22. How h.264 elementary stream parsing into nalu - Stack Overflow, https://stackoverflow.com/questions/37450642/how-h-264-elementary-stream-parsing-into-nalu 23. rtsp - Detect MPEG4/H264 I-Frame (IDR) in RTP stream, https://stackoverflow.com/questions/1957427/detect-mpeg4-h264-i-frame-idr-in-rtp-stream 24. Package com.google.android.exoplayer2.extractor.ts - javadoc.io, https://javadoc.io/doc/com.google.android.exoplayer/exoplayer-core/r2.5.3/com/google/android/exoplayer2/extractor/ts/package-summary.html 25. H264Reader.java - ExoPlayer - GitHub, https://github.com/wjoo/ExoPlayer/blob/master/library/src/main/java/com/google/android/exoplayer/extractor/ts/H264Reader.java 26. Edge (hikari) intermittently sends RST_STREAM(CANCEL) to, https://station.railway.com/questions/edge-hikari-intermittently-sends-rst-s-3ed8fbb0 27. Request-specific HTTP/2 response interruption in private QA, https://station.railway.com/questions/request-specific-http-2-response-interru-bc0e50c2 28. Frequent cancelling the HTTP/2 requests will cause client never, https://github.com/lysine-dev/okhttp/issues/3915 29. okhttp3.internal.http2.StreamResetException: stream was reset, https://github.com/lysine-dev/okhttp/issues/3948 30. #1499 (Frequent cancelling the HTTP/2 requests will cause server, https://trac.nginx.org/nginx/ticket/1499 31. HLS LiveStream with CacheDataSource and OkHttp #454 - GitHub, https://github.com/androidx/media/issues/454 32. Advance caching of video content using Exoplayer(Media3) to, https://www.tothenew.com/blog/advance-caching-of-video-content-using-exoplayermedia3-to-reduce-video-start-time-in-ott-apps/ 33. Improving Video Playback with ExoPlayer - Truecaller, https://www.truecaller.com/engineering/android/improving-video-playback-with-exoplayer 34. android/media/MediaCodec.java - platform/prebuilts/fullsdk/sources, https://android.googlesource.com/platform/prebuilts/fullsdk/sources/android-30/+/refs/heads/androidx-biometric-release/android/media/MediaCodec.java 35. How to use YUV (YUV_420_888) Image in Android | Minhaz's Blog, https://github.com/mebjas/mebjas.github.io/issues/13 36. HlsMediaPlaylist.hasProgramDateTime is false when program date, https://github.com/google/ExoPlayer/issues/10305 37. Why mediaPos from eventLog increases negatively after ... - GitHub, https://github.com/androidx/media/issues/2592 38. [exoplayer][media3][HLS] hlsmanifest on timeline changed returns, https://github.com/google/ExoPlayer/issues/10735

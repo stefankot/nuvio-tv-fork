@@ -1,0 +1,6 @@
+══ PL: TVP Info  EPG 2026-12-04 07:05  prawda: None
+  maska ciepła: 6020 px, składowe 16, główna 2, stabilne [15, 3, 11]; zimna: 4887 px; koszt {'new_probes': 141, 'wall_s': 26.7, 'avg_kb': 186, 'avg_ttfb_s': 0.579, 'avg_time_s': 0.963, 'avg_decode_s': 0.153, 'failures': 0}
+  warm/ncc/mainbest          samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 2  pełne 0 (na zapas 0)  czas≈  2.2 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.50 out 0.30 med 1.00

@@ -1,0 +1,5 @@
+Wariant P1 dokładnie jak w analizie (sam None; prototype/before_opt/adskip_detect_P1_analiza.py), te same losowania co fail_sim.py (seed 1, 200 × 21):
+utrata  5%, analiza P1 (sam None): poprawne 74.9%, ocenialne 75.3%, ucięte 5.79%, brak przew. 19.25%, brak dan. 0.57%
+utrata  5%, analiza P1 (sam None) + 1 ponowienie: poprawne 85.1%, ocenialne 85.2%, ucięte 4.86%, brak przew. 6.36%, brak dan. 0.05%
+utrata 10%, analiza P1 (sam None): poprawne 64.5%, ocenialne 65.2%, ucięte 6.79%, brak przew. 32.44%, brak dan. 1.07%
+utrata 10%, analiza P1 (sam None) + 1 ponowienie: poprawne 83.4%, ocenialne 83.5%, ucięte 5.12%, brak przew. 8.56%, brak dan. 0.19%

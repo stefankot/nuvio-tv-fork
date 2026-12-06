@@ -1,0 +1,6 @@
+══ PL: TLC HD  EPG 2026-12-03 14:00  prawda: None
+  maska ciepła: 182 px, składowe 1, główna 0, stabilne []; zimna: 105 px; koszt {'new_probes': 145, 'wall_s': 26.8, 'avg_kb': 165, 'avg_ttfb_s': 0.58, 'avg_time_s': 0.942, 'avg_decode_s': 0.145, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   18.5  ląd   14.0  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.9 s  in 0.39 out 0.24 med 0.79
+  par4:warm/ncc/mainbest     R→P    frag   18.5  ląd   14.0  błąd   None  prób  8 rund 2  pełne 4 (na zapas 0)  czas≈  3.9 s  in 0.39 out 0.24 med 0.79
+  par8:warm/ncc/mainbest     R→P    frag   18.5  ląd   14.0  błąd   None  prób 11 rund 2  pełne 4 (na zapas 5)  czas≈  2.5 s  in 0.39 out 0.24 med 0.79
+  list16/ncc/mainbest        R→P    frag   18.5  ląd   14.0  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.9 s  in 0.49 out 0.29 med 0.97

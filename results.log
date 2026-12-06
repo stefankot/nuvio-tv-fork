@@ -1,0 +1,366 @@
+• Pobieram playlistę…
+  Kanały: 349, z catch-upem: 225, rodzaje: {'shift': 225}
+• Pobieram EPG…
+  EPG: 226.3 MB po rozpakowaniu
+
+══ PL: TVN ══
+  Program: Detektywi (169), 2026-12-04T16:55 (65 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch949/mono.m3u8?token=<UKRYTE>&utc=1796403120&lutc=1796490542
+  HLS: 1696 fragmentów po ~6.4 s, na liście 10797 s z żądanych 4080 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +5.1 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.79× czasu rzeczywistego, 20.29 Mb/s łącza, strumień 4.24 Mb/s, TTFB 0.514 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 25/1 tt; klatka kluczowa co 0.77 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 8.58× czasu rzeczywistego, 42.19 Mb/s, najwolniejsze 1.56 s 
+  Równolegle ×4: 8/8 OK, 16.03× czasu rzeczywistego, 96.76 Mb/s, najwolniejsze 1.8 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 4], z C [0, 5]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 14 ze środka programu → /home/user/catchup-test/results/klatki_PL_TVN
+  Koszt jednej próbki: 4.4 MB, pobranie 1.4 s, dekodowanie 0.134 s
+  Maska: 173 px; gdzie (% maski w siatce 4×3, góra→dół):
+       0   0   0  39
+       0   0   0   0
+      61   0   0   0
+  Wynik dopasowania w programie (środek): min 0.39, mediana 0.99; próg 0.69
+  Oś czasu względem startu z EPG (P = program/logo, R = brak logo):
+     -02:55  0.39  R ███████████
+     -02:42  0.39  R ███████████
+     -02:23  0.39  R ███████████
+     -01:58  0.43  R ████████████
+     -01:39  0.39  R ███████████
+     -01:19  0.50  R ██████████████
+     -01:00  0.45  R █████████████
+     -00:41  0.30  R █████████
+     -00:22  0.76  P ██████████████████████
+     +00:00  0.80  P ███████████████████████
+     +00:19  0.39  R ███████████
+     +00:38  0.39  R ███████████
+     +01:03  0.04  R █
+     +01:22  0.01  R 
+     +01:41  0.38  R ███████████
+     +02:00  0.68  R ████████████████████
+     +02:20  0.96  P ████████████████████████████
+     +02:39  0.62  R ██████████████████
+     +02:57  0.41  R ████████████
+     +03:22  0.99  P █████████████████████████████
+     +03:42  0.61  R ██████████████████
+     +04:01  0.99  P █████████████████████████████
+     +04:20  0.86  P █████████████████████████
+     +04:40  0.99  P █████████████████████████████
+     +04:59  1.00  P ██████████████████████████████
+     +05:18  1.00  P ██████████████████████████████
+     +05:38  0.66  R ███████████████████
+     +05:58  0.87  P ██████████████████████████
+     +06:18  0.36  R ██████████
+     +06:37  1.00  P ██████████████████████████████
+     +07:03  0.98  P █████████████████████████████
+     +07:21  1.00  P ██████████████████████████████
+     +07:40  0.98  P █████████████████████████████
+     +08:00  0.89  P ██████████████████████████
+     +08:19  0.90  P ███████████████████████████
+     +08:38  0.94  P ████████████████████████████
+     +08:57  1.00  P ██████████████████████████████
+     +09:23  1.00  P ██████████████████████████████
+     +09:43  0.94  P ████████████████████████████
+     +10:02  0.95  P ████████████████████████████
+  ⇒ Program zaczyna się między +221 s a +240 s względem EPG
+
+══ PL: Polsat HD ══
+  Program: Pierwsza miłość (4301), 2026-12-04T17:00 (50 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch926/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490637
+  HLS: 1650 fragmentów po ~6.5 s, na liście 10804 s z żądanych 3180 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +2.0 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.74× czasu rzeczywistego, 27.14 Mb/s łącza, strumień 5.73 Mb/s, TTFB 0.495 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 50/1 tt; klatka kluczowa co 1.04 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 8.24× czasu rzeczywistego, 53.51 Mb/s, najwolniejsze 1.64 s 
+  Równolegle ×4: 8/8 OK, 12.57× czasu rzeczywistego, 73.07 Mb/s, najwolniejsze 2.56 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 4], z C [0, 5]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 14 ze środka programu → /home/user/catchup-test/results/klatki_PL_Polsat_HD
+  Koszt jednej próbki: 3.66 MB, pobranie 1.33 s, dekodowanie 0.31 s
+  Maska: 396 px; gdzie (% maski w siatce 4×3, góra→dół):
+       8   0   0  92
+       0   0   0   0
+       0   0   0   0
+  Wynik dopasowania w programie (środek): min 0.01, mediana 1.00; próg 0.58
+  Oś czasu względem startu z EPG (P = program/logo, R = brak logo):
+     -02:58  0.47  R ██████████████
+     -02:39  0.53  R ███████████████
+     -02:18  0.09  R ██
+     -01:59  0.20  R ██████
+     -01:38  0.10  R ███
+     -01:18  0.60  P ██████████████████
+     -00:58  0.42  R ████████████
+     -00:38  0.77  P ███████████████████████
+     -00:19  0.50  R ███████████████
+     -00:00  0.70  P █████████████████████
+     +00:19  0.46  R █████████████
+     +00:39  0.00  R 
+     +00:57  0.00  R 
+     +01:23  1.00  P ██████████████████████████████
+     +01:42  0.16  R ████
+     +02:02  0.10  R ██
+     +02:21  0.71  P █████████████████████
+     +02:42  0.57  R █████████████████
+     +03:01  0.03  R 
+     +03:21  1.00  P ██████████████████████████████
+     +03:41  1.00  P ██████████████████████████████
+     +04:00  1.00  P ██████████████████████████████
+     +04:19  1.00  P ██████████████████████████████
+     +04:38  1.00  P ██████████████████████████████
+     +04:58  0.07  R ██
+     +05:17  0.54  R ████████████████
+     +05:38  0.92  P ███████████████████████████
+     +05:59  0.48  R ██████████████
+     +06:18  0.53  R ███████████████
+     +06:39  0.47  R ██████████████
+     +06:58  0.48  R ██████████████
+     +07:18  0.12  R ███
+     +07:38  0.10  R ███
+     +07:57  0.10  R ███
+     +08:18  0.03  R 
+     +08:39  0.01  R 
+     +08:58  0.00  R 
+     +09:17  0.39  R ███████████
+     +09:37  0.27  R ████████
+     +09:58  0.42  R ████████████
+  ⇒ Program zaczyna się między +180 s a +201 s względem EPG
+
+══ PL: TVN 24 ══
+  Program: Tak jest, 2026-12-04T17:00 (75 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch950/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490735
+  HLS: 1749 fragmentów po ~6.2 s, na liście 10804 s z żądanych 4680 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +1.3 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.67× czasu rzeczywistego, 25.1 Mb/s łącza, strumień 5.37 Mb/s, TTFB 0.48 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 50/1 tt; klatka kluczowa co 0.93 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 8.23× czasu rzeczywistego, 43.74 Mb/s, najwolniejsze 1.56 s 
+  Równolegle ×4: 8/8 OK, 16.74× czasu rzeczywistego, 84.78 Mb/s, najwolniejsze 1.51 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 5], z C [0, 4]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 14 ze środka programu → /home/user/catchup-test/results/klatki_PL_TVN_24
+  Koszt jednej próbki: 4.8 MB, pobranie 1.42 s, dekodowanie 0.123 s
+  Maska: 94 px; gdzie (% maski w siatce 4×3, góra→dół):
+       0   0   0   0
+       0   0   0   0
+      14  51  34   1
+  Wynik dopasowania w programie (środek): min 0.15, mediana 0.98; próg 0.63
+  Oś czasu względem startu z EPG (P = program/logo, R = brak logo):
+     -02:59  0.24  R ███████
+     -02:40  0.22  R ██████
+     -02:21  0.48  R ██████████████
+     -02:02  0.30  R ████████
+     -01:42  0.01  R 
+     -01:22  0.18  R █████
+     -01:02  0.18  R █████
+     -00:37  0.49  R ██████████████
+     -00:17  0.11  R ███
+     +00:01  0.02  R 
+     +00:21  0.19  R █████
+     +00:40  0.35  R ██████████
+     +00:58  0.98  P █████████████████████████████
+     +01:17  0.47  R ██████████████
+     +01:41  0.39  R ███████████
+     +02:01  0.35  R ██████████
+     +02:19  0.34  R ██████████
+     +02:43  0.35  R ██████████
+     +03:01  1.00  P ██████████████████████████████
+     +03:19  0.98  P █████████████████████████████
+     +03:43  1.00  P ██████████████████████████████
+     +04:01  1.00  P ██████████████████████████████
+     +04:19  1.00  P ██████████████████████████████
+     +04:43  0.97  P █████████████████████████████
+     +05:01  0.95  P ████████████████████████████
+     +05:20  0.98  P █████████████████████████████
+     +05:39  0.98  P █████████████████████████████
+     +05:58  1.00  P ██████████████████████████████
+     +06:22  0.99  P █████████████████████████████
+     +06:40  1.00  P ██████████████████████████████
+     +06:58  1.00  P ██████████████████████████████
+     +07:23  0.84  P █████████████████████████
+     +07:41  0.96  P ████████████████████████████
+     +07:59  0.98  P █████████████████████████████
+     +08:17  0.96  P ████████████████████████████
+     +08:42  0.92  P ███████████████████████████
+     +09:00  0.95  P ████████████████████████████
+     +09:19  0.98  P █████████████████████████████
+     +09:37  0.89  P ██████████████████████████
+     +10:01  0.90  P ███████████████████████████
+  ⇒ Program zaczyna się między +162 s a +180 s względem EPG
+
+══ PL: Polsat News HD ══
+  Program: Punkt widzenia Szubartowicza, 2026-12-04T17:00 (75 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch929/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490829
+  HLS: 1672 fragmentów po ~6.5 s, na liście 10804 s z żądanych 4680 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +0.0 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.78× czasu rzeczywistego, 22.44 Mb/s łącza, strumień 4.69 Mb/s, TTFB 0.505 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 25/1 tt; klatka kluczowa co 1.07 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 9.51× czasu rzeczywistego, 37.48 Mb/s, najwolniejsze 1.55 s 
+  Równolegle ×4: 8/8 OK, 18.3× czasu rzeczywistego, 73.22 Mb/s, najwolniejsze 1.62 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 5], z C [0, 4]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 14 ze środka programu → /home/user/catchup-test/results/klatki_PL_Polsat_News_HD
+  Koszt jednej próbki: 3.69 MB, pobranie 1.38 s, dekodowanie 0.35 s
+  Maska: 1546 px; gdzie (% maski w siatce 4×3, góra→dół):
+       0   0   0   5
+       0   0   0   5
+      25  39  13  14
+  Wynik dopasowania w programie (środek): min 0.12, mediana 0.99; próg 0.57
+  Oś czasu względem startu z EPG (P = program/logo, R = brak logo):
+     -03:00  0.00  R 
+     -02:40  0.08  R ██
+     -02:21  0.10  R ███
+     -02:02  0.28  R ████████
+     -01:42  0.03  R 
+     -01:23  0.23  R ██████
+     -00:58  0.05  R █
+     -00:37  0.15  R ████
+     -00:17  0.25  R ███████
+     +00:02  0.04  R █
+     +00:21  0.34  R ██████████
+     +00:41  0.51  R ███████████████
+     +01:00  0.53  R ███████████████
+     +01:19  0.61  P ██████████████████
+     +01:39  0.62  P ██████████████████
+     +01:58  0.65  P ███████████████████
+     +02:17  0.72  P █████████████████████
+     +02:37  0.47  R ██████████████
+     +03:02  0.46  R █████████████
+     +03:20  0.49  R ██████████████
+     +03:39  0.47  R █████████████
+     +03:59  0.67  P ███████████████████
+     +04:19  0.54  R ████████████████
+     +04:38  0.50  R ███████████████
+     +05:03  0.46  R █████████████
+     +05:23  0.73  P █████████████████████
+     +05:42  0.84  P █████████████████████████
+     +06:01  0.84  P █████████████████████████
+     +06:20  0.85  P █████████████████████████
+     +06:39  0.86  P █████████████████████████
+     +06:58  0.84  P █████████████████████████
+     +07:17  0.86  P █████████████████████████
+     +07:38  0.77  P ███████████████████████
+     +07:59  0.86  P █████████████████████████
+     +08:18  0.88  P ██████████████████████████
+     +08:43  0.85  P █████████████████████████
+     +09:02  0.86  P █████████████████████████
+     +09:22  0.88  P ██████████████████████████
+     +09:42  0.88  P ██████████████████████████
+     +10:01  0.86  P █████████████████████████
+  ⇒ Program zaczyna się między +60 s a +79 s względem EPG
+
+══ PL: TVP Info ══
+  Program: Forum, 2026-12-04T17:30 (40 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch964/mono.m3u8?token=<UKRYTE>&utc=1796405220&lutc=1796490926
+  HLS: 1628 fragmentów po ~6.6 s, na liście 10794 s z żądanych 2580 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +6.4 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.9× czasu rzeczywistego, 22.65 Mb/s łącza, strumień 4.62 Mb/s, TTFB 0.479 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 50/1 tt; klatka kluczowa co 1.14 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 9.05× czasu rzeczywistego, 39.61 Mb/s, najwolniejsze 1.66 s 
+  Równolegle ×4: 8/8 OK, 17.52× czasu rzeczywistego, 92.68 Mb/s, najwolniejsze 1.71 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 5], z C [0, 4]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 13 ze środka programu → /home/user/catchup-test/results/klatki_PL_TVP_Info
+  Koszt jednej próbki: 3.98 MB, pobranie 1.38 s, dekodowanie 0.207 s
+  Maska: 1273 px; gdzie (% maski w siatce 4×3, góra→dół):
+      10   0   0   0
+       0   0   0   0
+      22  27  17  24
+  Wynik dopasowania w programie (środek): min 0.81, mediana 0.87; próg 0.63
+  Oś czasu względem startu z EPG (P = program/logo, R = brak logo):
+     -02:54  0.42  R ████████████
+     -02:40  0.43  R ████████████
+     -02:21  0.46  R █████████████
+     -02:01  0.36  R ██████████
+     -01:41  0.50  R ███████████████
+     -01:21  0.51  R ███████████████
+     -01:02  0.39  R ███████████
+     -00:43  0.40  R ████████████
+     -00:23  0.45  R █████████████
+     -00:03  0.49  R ██████████████
+     +00:17  0.36  R ██████████
+     +00:37  0.34  R ██████████
+     +00:57  0.61  R ██████████████████
+     +01:23  0.68  P ████████████████████
+     +01:43  0.73  P █████████████████████
+     +02:03  0.66  P ███████████████████
+     +02:22  0.76  P ██████████████████████
+     +02:42  0.73  P █████████████████████
+     +03:01  0.76  P ██████████████████████
+     +03:22  0.81  P ████████████████████████
+     +03:43  0.87  P ██████████████████████████
+     +04:02  0.80  P ████████████████████████
+     +04:20  0.80  P ███████████████████████
+     +04:41  0.83  P ████████████████████████
+     +05:00  0.84  P █████████████████████████
+     +05:20  0.74  P ██████████████████████
+     +05:41  0.78  P ███████████████████████
+     +06:01  0.88  P ██████████████████████████
+     +06:21  0.81  P ████████████████████████
+     +06:40  0.87  P ██████████████████████████
+     +07:00  0.81  P ████████████████████████
+     +07:20  0.85  P █████████████████████████
+     +07:40  0.84  P █████████████████████████
+     +08:00  0.82  P ████████████████████████
+     +08:19  0.80  P ███████████████████████
+     +08:39  0.76  P ██████████████████████
+     +08:59  0.81  P ████████████████████████
+     +09:18  0.81  P ████████████████████████
+     +09:37  0.80  P ███████████████████████
+     +10:03  0.79  P ███████████████████████
+  ⇒ Program zaczyna się między +57 s a +82 s względem EPG
+
+══ PL: TV4 HD ══
+  Program: Policjantki i Policjanci (1378), 2026-12-04T17:00 (60 min), EPG dopasowane po: tvg-id
+  Link: http://8.hls.gd/ch948/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796491021
+  HLS: 1643 fragmentów po ~6.6 s, na liście 10805 s z żądanych 3780 s, ENDLIST=True, PDT=True, znaczniki reklam={'cue_out': 0, 'cue_in': 0, 'daterange': 0, 'scte35': 0}
+  Pierwszy fragment wg PDT: +1.3 s względem żądanego startu
+  Po kolei (6 fragmentów, jakość odtwarzania): 4.9× czasu rzeczywistego, 19.33 Mb/s łącza, strumień 3.95 Mb/s, TTFB 0.483 s
+  Range na fragmencie: HTTP 200 (262144 B)
+  Wideo: h264 1920x1080 50/1 tt; klatka kluczowa co 1.18 s; fragment zaczyna się od klatki kluczowej: True; audio: mp2 2ch
+  Równolegle ×2: 4/4 OK, 8.21× czasu rzeczywistego, 45.71 Mb/s, najwolniejsze 1.59 s 
+  Równolegle ×4: 8/8 OK, 16.71× czasu rzeczywistego, 99.83 Mb/s, najwolniejsze 1.64 s 
+  Test kilku sesji (45 s)…
+  Sesja A (odtwarzanie) błędy/zapytania: przed B [0, 9], z B [0, 5], z C [0, 4]; B: [0, 3]; C: [0, 3]
+  Klatki: 40 z okna startu, 14 ze środka programu → /home/user/catchup-test/results/klatki_PL_TV4_HD
+  Koszt jednej próbki: 4.23 MB, pobranie 1.41 s, dekodowanie 0.303 s
+  Maska: za mało stałych krawędzi (0 px) – kanał bez stałego logo w tych klatkach?
+
+══ Podsumowanie ══
+PL: TVN → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.8× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 0.8 s, fragment ~6.4 s.
+PL: Polsat HD → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.7× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 1.0 s, fragment ~6.5 s.
+PL: TVN 24 → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.7× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 0.9 s, fragment ~6.2 s.
+PL: Polsat News HD → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.8× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 1.1 s, fragment ~6.5 s.
+PL: TVP Info → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.9× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 1.1 s, fragment ~6.6 s.
+PL: TV4 HD → tryb A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.
+   - Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.
+   - Buforowanie: 4.9× szybciej niż odtwarzanie.
+   - Range nie działa: każda próbka to cały fragment.
+   - Klatka kluczowa co 1.2 s, fragment ~6.6 s.
+
+Pobrano łącznie 2287 MB. Raport: /home/user/catchup-test/results/catchup_report.json
+Wyślij mi catchup_report.json (tokeny są ukryte) i – jeśli użyłeś --frames – maska.png oraz timeline.csv.
+exit=0

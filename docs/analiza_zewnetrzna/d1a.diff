@@ -1,0 +1,265 @@
+--- a/adskip_detect.py
++++ b/adskip_detect.py
+@@ -50,22 +50,14 @@
+ def keyframes_all(ts_path, timeout=120):
+-    """Wszystkie klatki kluczowe pliku → [(czas_od_początku_pliku_s, luma)]."""
+-    pr = subprocess.run(["ffprobe", "-v", "error", "-skip_frame", "nokey", "-select_streams", "v:0",
+-                         "-show_entries", "frame=pts_time,pict_type", "-of", "csv=p=0", ts_path],
+-                        capture_output=True, text=True, timeout=timeout)
+-    times = []
+-    for line in pr.stdout.splitlines():
+-        parts = line.strip().split(",")
+-        if len(parts) >= 2 and parts[1].startswith("I"):
+-            try:
+-                times.append(float(parts[0]))
+-            except ValueError:
+-                pass
+-    r = subprocess.run(["ffmpeg", "-v", "error", "-skip_frame", "nokey", "-i", ts_path, "-map", "0:v:0",
+-                        "-vf", VF_KEY + ",scale=%d:%d:flags=area,format=gray" % (W, H), "-vsync", "0",
+-                        "-f", "rawvideo", "pipe:1"], capture_output=True, timeout=timeout)
+-    n = len(r.stdout) // (W * H)
+-    out = []
++    """Wszystkie klatki kluczowe pliku → [(czas_od_początku_pliku_s, luma)].
++    Pojedyncze wywołanie ffmpeg z filtrem showinfo usuwa ryzyko desynchronizacji liczby klatek
++    między ffprobe (bez yadif) a ffmpeg (z yadif) na strumieniach 1080i PAFF."""
++    vf = VF_KEY + ",scale=%d:%d:flags=area,format=gray,showinfo" % (W, H)
++    r = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-skip_frame", "nokey", "-i", ts_path,
++                        "-map", "0:v:0", "-vf", vf, "-vsync", "0", "-f", "rawvideo", "pipe:1"],
++                       capture_output=True, timeout=timeout)
++    stderr = r.stderr.decode("utf-8", "replace")
++    times = [float(x) for x in re.findall(r"pts_time:(-?[\d.]+)", stderr)]
++    n = min(len(r.stdout) // (W * H), len(times))
+     t0 = times[0] if times else 0.0
+-    for k in range(min(n, len(times))):
+-        g = np.frombuffer(r.stdout[k * W * H:(k + 1) * W * H], np.uint8).reshape(H, W).astype(np.float32)
+-        out.append((times[k] - t0, g))
+-    return out
++    return [(times[k] - t0, np.frombuffer(r.stdout[k * W * H:(k + 1) * W * H], np.uint8)
++             .reshape(H, W).astype(np.float32)) for k in range(n)]
+@@ -76,6 +68,6 @@
+ def silences(ts_path, noise_db=-45, min_s=0.2, timeout=120):
+     """Cisza w dźwięku → [(start_s, koniec_s)] względem początku pliku."""
+     r = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-i", ts_path, "-map", "0:a:0?", "-af",
+                         "silencedetect=n=%ddB:d=%s" % (noise_db, min_s), "-f", "null", "-"],
+                        capture_output=True, text=True, timeout=timeout)
+-    return _pairs(r.stderr, r"silence_start: ([\d.]+)", r"silence_end: ([\d.]+)", _start_time(ts_path))
++    return _pairs(r.stderr, r"silence_start: (-?[\d.]+)", r"silence_end: (-?[\d.]+)", _start_time(ts_path))
+@@ -112,4 +104,14 @@
+ def _pairs(text, a_re, b_re, t0):
+-    starts = [float(x) - t0 for x in re.findall(a_re, text)]
+-    ends = [float(x) - t0 for x in re.findall(b_re, text)]
+-    return [(s, ends[i] if i < len(ends) else s + 1.0) for i, s in enumerate(starts)]
++    """Sekwencyjne parowanie zdarzeń start/end odporne na osierocone końce i ujemne znaczniki."""
++    out, cur = [], None
++    for m in re.finditer("(?:%s)|(?:%s)" % (a_re, b_re), text):
++        if m.group(1) is not None:
++            if cur is not None:
++                out.append((cur, cur + 1.0))
++            cur = float(m.group(1)) - t0
++        elif cur is not None:
++            out.append((cur, float(m.group(2)) - t0))
++            cur = None
++    if cur is not None:
++        out.append((cur, cur + 1.0))
++    return out
+@@ -282,11 +284,21 @@
+ def hysteresis(scores, enter, exit_):
+-    """Etykiety P/R w kolejności czasu, z histerezą (wejście ≥ enter, zejście ≤ exit)."""
+-    out, state = [], None
++    """Etykiety P/R w kolejności czasu, z histerezą (wejście ≥ enter, zejście ≤ exit).
++    Stan początkowy wyznaczany od pierwszej jednoznacznej próbki (≥ enter lub ≤ exit),
++    co zapobiega fałszywym etykietom R z pojedynczej niejednoznacznej próbki na lewym brzegu."""
++    init = None
+     for s in scores:
+-        if state is None:
+-            state = s >= (enter + exit_) / 2
+-        elif state and s <= exit_:
++        if s >= enter:
++            init = True
++            break
++        if s <= exit_:
++            init = False
++            break
++    if init is None:
++        init = (scores[0] >= (enter + exit_) / 2) if scores else False
++    out, state = [], init
++    for s in scores:
++        if state and s <= exit_:
+             state = False
+         elif not state and s >= enter:
+             state = True
+         out.append(state)
+     return out
+@@ -317,15 +329,17 @@
+     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
+-                 overrun=180.0, min_block=15.0, max_probes=28, fine_gap=1):
++                 overrun=180.0, min_block=15.0, max_probes=None, fine_gap=1):
+         self.grid = list(grid)
+         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
+         self.seg = diffs[len(diffs) // 2] if diffs else 6.4
+         self.k = max(1, int(round(step / self.seg)))
+         self.fine_gap = fine_gap      # przy przedziale ≤ fine_gap fragmentów koniec szukania: te fragmenty pobiera się w całości
+         self.enter, self.exit, self.M, self.par = enter, exit_, M, par
+         self.confirm, self.lo, self.hi, self.overrun = confirm, lo, hi, overrun
+-        self.min_block, self.max_probes = min_block, max_probes
++        self.min_block = min_block
++        self.max_probes = max_probes if max_probes is not None else max(28, 5 * par + 8)
+         self.known = {}
++        self.failed = set()
+         self.asked = set()
+         self.rounds = 0
+         self.result = None
+@@ -348,6 +362,10 @@
+     def _ok(self, i):
+-        return i is not None and 0 <= i < len(self.grid) and self.grid[i] + self.seg > self.lo and self.grid[i] <= self.hi
++        return (i is not None and 0 <= i < len(self.grid) and i not in self.failed
++                and self.grid[i] + self.seg > self.lo and self.grid[i] <= self.hi)
+
+     def feed(self, i, score):
+-        self.known[i] = score
++        if score is None:
++            self.failed.add(i)
++        else:
++            self.known[i] = score
+@@ -377,10 +395,29 @@
+-    def _fill(self, b, t_end, ix):
+-        """Fragmenty w (b, t_end] bez znanej próbki w odległości ≤ 1 fragmentu, rozłożone równo (do `par`)."""
+-        e = self.seg_of(t_end)
+-        if e is None:
+-            e = len(self.grid) - 1
+-        known = set(ix)
+-        free = [i for i in range(b + 1, e + 1) if not ({i - 1, i, i + 1} & known)]
+-        if len(free) <= self.par:
+-            return free
+-        return [free[round(j * (len(free) - 1) / (self.par - 1))] for j in range(self.par)]
++    def _jump(self, last_i):
++        """Skoki k·2^q w granicach `hi`; nadmiarowe sloty przy dużym `par` dogęszczają zakres do `hi`."""
++        hi_i = self.seg_of(self.hi)
++        if hi_i is None:
++            hi_i = len(self.grid) - 1
++        rem = hi_i - last_i
++        if rem <= 0:
++            return []
++        pts = [last_i + self.k * (2 ** q) for q in range(self.par) if last_i + self.k * (2 ** q) <= hi_i]
++        if len(pts) < self.par:
++            for q in range(1, self.par + 1):
++                p = last_i + max(1, round(rem * q / self.par))
++                if p <= hi_i and p not in pts:
++                    pts.append(p)
++        return sorted(pts)
++
++    def speculative_boundary(self, free_slots, already_fetched=(), max_gap=3):
++        """Podpowiada indeksy pełnych fragmentów granicy do spekulatywnego pobrania w wolnych
++        slotach HTTP bieżącej rundy (gdy `len(wave) < par` i istnieje wąski kandydat R→P)."""
++        if free_slots <= 0 or not self.known or self.result:
++            return []
++        ix, L = self._labels()
++        for n in range(len(ix) - 1):
++            a, b = ix[n], ix[n + 1]
++            if L[n] or not L[n + 1] or b in self.rejected:
++                continue
++            if b - a <= max_gap:
++                cands = list(range(b, max(-1, a - 3), -1))
++                return [c for c in cands if 0 <= c < len(self.grid) and c not in already_fetched][:free_slots]
++        return []
+@@ -400,25 +437,25 @@
+         for n in range(len(ix) - 1):
+             a, b = ix[n], ix[n + 1]
+-            if L[n] or not L[n + 1] or (a, b) in self.rejected:
++            if L[n] or not L[n + 1] or b in self.rejected:
++                continue
++            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
++            # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
++            if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
++                   for j in range(len(win) - 1)):
++                self.rejected.add(b)
+                 continue
+             req = []
+             for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
+                 if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
+             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
+             # fragmenty, nie sąsiednie próbki; przy rzadkich próbkach 3-fragmentowy blok wyglądał jak 1 R)
+-            rs = [i for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7 and not l]
++            rs = [i for i, l in win if not l]
+             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+             if not req:
+-                after = [(g[i], l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+-                labs = [True] + [l for _, l in after]
++                labs = [True] + [l for _, l in win]
+                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
+-                short = not after or after[-1][0] < g[b] + self.confirm - 7
+-                if sum(labs) < 0.8 * len(labs) and not two_r and not short:
+-                    fill = self._new(self._fill(b, g[b] + self.confirm, ix))
+-                    if fill:                           # mało próbek (np. 1 R na 4): zagęść okno, zanim odrzucisz
+-                        return fill
++                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                 if sum(labs) < 0.8 * len(labs) or two_r or short:
+-                    self.rejected.add((a, b))
++                    self.rejected.add(b)
+                     continue
+@@ -439,9 +476,9 @@
+-                    self.rejected.add((a, b))          # krawędź okna – nie da się potwierdzić bloku
++                    self.rejected.add(b)               # krawędź okna – nie da się potwierdzić bloku
+                     continue
+                 if r_first - p_prev > 1:
+                     q = self.par
+                     return sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1))) for u in range(q)})
+-                self.rejected.add((a, b))              # krótki spadek (ciemna/jasna scena), nie blok reklam
++                self.rejected.add(b)                   # krótki spadek (ciemna/jasna scena), nie blok reklam
+                 continue
+@@ -453,16 +490,27 @@
+         if not any(L):                                 # same R: skoki do przodu
+-            return [ix[-1] + k * 2 ** q for q in range(self.par)]
++            return self._jump(ix[-1])
+         if all(L):                                     # same P: wstecz i do przodu
+             i0, i1 = ix[0], ix[-1]
+-            req = self._new([i0 - k, i0 - 2 * k] + ([i1 + k, i1 + 2 * k] if g[i1] < self.overrun else []))
++            left, p = [], i0 - k
++            while self._ok(p) and len(left) < self.par:
++                left.append(p)
++                p -= k
++            right, p = [], i1 + k
++            while self._ok(p) and g[p] <= self.overrun and len(right) < self.par:
++                right.append(p)
++                p += k
++            comb = []
++            for j in range(self.par):
++                if j < len(right):
++                    comb.append(right[j])
++                if j < len(left):
++                    comb.append(left[j])
++            req = self._new(comb)
+             if not req:
+                 self.result = (None, "samo P", "logo przez całe okno – program już trwa, nie przewijam")
+             return req
+         fr = next(i for i, l in zip(ix, L) if not l)   # P…R bez powrotu logo
+         if L[0] and g[fr] > self.overrun:
+             self.result = (None, "samo P", "logo znika dopiero po EPG+%d s – przerwa w programie" % self.overrun)
+             return []
+-        return [ix[-1] + k * 2 ** q for q in range(self.par)]
++        return self._jump(ix[-1])
+@@ -491,8 +539,7 @@
+-def logo_rise(keyframes, t_logo, exit_):
++def logo_rise(keyframes, t_logo, exit_, idx=None):
+     """Początek narastania logo: najwcześniejsza klatka przed t_logo, od której do t_logo wszystkie
+     klatki są > exit. Belka TVN 24 wjeżdża ~3 s (wyniki 0,30 → 0,40), a przy masce z 16 klatek t_logo
+     wypada 2 s później niż przy pełnej; okno `before` liczone od t_logo gubiło wtedy czarną planszę."""
+-    ts = [t for t, _ in keyframes]
+-    i = ts.index(t_logo)
++    i = idx if idx is not None else [t for t, _ in keyframes].index(t_logo)
+     while i > 0 and keyframes[i - 1][1] > exit_:
+         i -= 1
+     return keyframes[i][0]
+@@ -521,10 +568,10 @@
+-    t_logo = None
++    t_logo, t_idx = None, None
+     for i, (t, s) in enumerate(keyframes):
+         if s >= enter and _only_dips(keyframes[i:], exit_, max_dip):
+-            t_logo = t
++            t_logo, t_idx = t, i
+             break
+     if t_logo is None:
+         return None, None, "brak stabilnego logo w granicznym fragmencie"
+-    t_rise = logo_rise(keyframes, t_logo, exit_)
++    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)

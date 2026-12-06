@@ -1,0 +1,43 @@
+══ PL: TVN prawda 99.4
+    list8 p0.80: brak None (błąd fragmentu -99.4, maska 913 px/20 skł.)
+    list8 p1.00: P→R→P 101.0 (błąd fragmentu 1.6, maska 23 px/1 skł.)
+    list12 p0.90: brak maski
+    list16 p0.85: P→R→P 101.0 (błąd fragmentu 1.6, maska 150 px/1 skł.)
+    list16 p0.90: P→R→P 101.0 (błąd fragmentu 1.6, maska 150 px/1 skł.)
+    list30 p0.80: P→R→P 101.0 (błąd fragmentu 1.6, maska 308 px/2 skł.)
+══ PL: Polsat HD prawda 56.6
+    list8 p0.80: P→R→P 63.9 (błąd fragmentu 7.3, maska 1095 px/24 skł.)
+    list8 p1.00: brak maski
+    list12 p0.90: P→R→P 63.9 (błąd fragmentu 7.3, maska 41 px/1 skł.)
+    list16 p0.85: P→R→P 63.9 (błąd fragmentu 7.3, maska 227 px/2 skł.)
+    list16 p0.90: P→R→P 63.9 (błąd fragmentu 7.3, maska 227 px/2 skł.)
+    list30 p0.80: P→R→P 63.9 (błąd fragmentu 7.3, maska 415 px/1 skł.)
+══ PL: TVN 24 prawda 6.5
+    list8 p0.80: R→P 33.2 (błąd fragmentu 26.7, maska 7716 px/15 skł.)
+    list8 p1.00: R→P 20.5 (błąd fragmentu 14.0, maska 843 px/8 skł.)
+    list12 p0.90: R→P 20.5 (błąd fragmentu 14.0, maska 4426 px/3 skł.)
+    list16 p0.85: R→P 20.5 (błąd fragmentu 14.0, maska 8554 px/6 skł.)
+    list16 p0.90: R→P 20.5 (błąd fragmentu 14.0, maska 8554 px/6 skł.)
+    list30 p0.80: R→P 20.5 (błąd fragmentu 14.0, maska 8607 px/12 skł.)
+══ PL: Polsat News HD prawda None
+    list8 p0.80: R→P 21.3 (błąd fragmentu None, maska 7994 px/13 skł.)
+    list8 p1.00: R→P 21.3 (błąd fragmentu None, maska 3112 px/18 skł.)
+    list12 p0.90: R→P 21.3 (błąd fragmentu None, maska 2869 px/32 skł.)
+    list16 p0.85: R→P 21.3 (błąd fragmentu None, maska 5194 px/10 skł.)
+    list16 p0.90: R→P 21.3 (błąd fragmentu None, maska 5194 px/10 skł.)
+    list30 p0.80: R→P 21.3 (błąd fragmentu None, maska 6619 px/7 skł.)
+══ PL: TVP Info prawda None
+    list8 p0.80: R→P -160.2 (błąd fragmentu None, maska 6266 px/32 skł.)
+    list8 p1.00: samo P None (błąd fragmentu None, maska 2381 px/9 skł.)
+    list12 p0.90: samo P None (błąd fragmentu None, maska 1838 px/8 skł.)
+    list16 p0.85: samo P None (błąd fragmentu None, maska 3677 px/22 skł.)
+    list16 p0.90: samo P None (błąd fragmentu None, maska 3677 px/22 skł.)
+    list30 p0.80: R→P -160.2 (błąd fragmentu None, maska 4409 px/19 skł.)
+══ PL: TV4 HD prawda None
+    list8 p0.80: samo P None (błąd fragmentu None, maska 1193 px/28 skł.)
+    list8 p1.00: samo P None (błąd fragmentu None, maska 116 px/2 skł.)
+    list12 p0.90: R→P -19.4 (błąd fragmentu None, maska 27 px/1 skł.)
+    list16 p0.85: samo P None (błąd fragmentu None, maska 246 px/2 skł.)
+    list16 p0.90: samo P None (błąd fragmentu None, maska 246 px/2 skł.)
+    list30 p0.80: samo P None (błąd fragmentu None, maska 281 px/2 skł.)
+exit=0

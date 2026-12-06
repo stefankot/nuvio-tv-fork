@@ -1,0 +1,6 @@
+══ PL: TVP 1 HD  EPG 2026-12-05 18:00  prawda: None
+  maska ciepła: 527 px, składowe 3, główna 2, stabilne []; zimna: 232 px; koszt {'new_probes': 142, 'wall_s': 24.6, 'avg_kb': 129, 'avg_ttfb_s': 0.582, 'avg_time_s': 0.899, 'avg_decode_s': 0.121, 'failures': 0}
+  warm/ncc/mainbest          samo R frag   None  ląd    0.0  błąd   None  prób 24 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.47 out 0.28 med 0.93
+  par4:warm/ncc/mainbest     samo R frag   None  ląd    0.0  błąd   None  prób 23 rund 6  pełne 0 (na zapas 0)  czas≈  6.7 s  in 0.47 out 0.28 med 0.93
+  par8:warm/ncc/mainbest     samo R frag   None  ląd    0.0  błąd   None  prób 31 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.47 out 0.28 med 0.93
+  list16/ncc/mainbest        P→R→P  frag   57.8  ląd   52.9  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.47 out 0.28 med 0.95

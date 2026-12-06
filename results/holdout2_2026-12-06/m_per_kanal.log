@@ -1,0 +1,30 @@
+programów z M (LOO, z innych programów kanału w holdout 2): 87 | ta sama granica i stan: 61
+rundy śr. M=0: 3.75  M=LOO: 3.79 | próbki 15.6 → 15.8
+czas śr. M=0: 5.47 s  M=LOO: 5.56 s
+zmienione wyniki:
+   PL: Polsat HD|2026-12-04 10:40 M=72 limit → samo P granica ta sama
+   PL: Polsat HD|2026-12-05 11:55 M=196 limit → samo P granica ta sama
+   PL: Polsat HD|2026-12-03 19:30 M=-50 P→R→P → samo P granica inna
+   PL: TV4 HD|2026-12-05 09:35 M=29 P→R→P → R→P granica ta sama
+   PL: TVP 2 HD|2026-12-05 14:20 M=93 P→R→P → R→P granica ta sama
+   PL: TVN 7|2026-12-04 17:00 M=84 limit → brak granica ta sama
+   PL: Polsat 2 HD|2026-12-05 19:00 M=56 P→R→P → R→P granica ta sama
+   PL: TV 6|2026-12-04 18:05 M=105 R→P → brak granica inna
+   PL: TTV|2026-12-04 11:35 M=220 brak → limit granica ta sama
+   PL: TVN Style|2026-12-03 16:40 M=106 P→R→P → R→P granica ta sama
+   PL: Stopklatka TV|2026-12-04 09:55 M=135 R→P → P→R→P granica ta sama
+   PL: Stopklatka TV|2026-12-05 11:00 M=145 P→R→P → R→P granica ta sama
+   PL: WP|2026-12-03 16:00 M=61 R→P → brak granica inna
+   PL: WP|2026-12-04 21:00 M=75 P→R→P → R→P granica ta sama
+   PL: Fokus TV HD|2026-12-04 14:00 M=9 R→P → P→R→P granica ta sama
+   PL: Fokus TV HD|2026-12-05 20:00 M=68 R→P → P→R→P granica ta sama
+   PL: Super Polsat HD|2026-12-04 09:30 M=164 P→R→P → R→P granica ta sama
+   PL: TV Puls 2|2026-12-03 15:00 M=37 P→R→P → R→P granica ta sama
+   PL: TV Puls 2|2026-12-04 20:00 M=35 P→R→P → R→P granica ta sama
+   PL: Polsat Play HD|2026-12-04 12:30 M=94 brak → samo P granica ta sama
+   PL: AXN|2026-12-05 07:45 M=210 samo P → limit granica ta sama
+   PL: AXN|2026-12-03 11:35 M=143 samo P → limit granica ta sama
+   PL: AXN|2026-12-04 19:05 M=132 brak → P→R→P granica inna
+   PL: Comedy Сentral HD|2026-12-05 19:00 M=9 samo P → P→R→P granica inna
+   PL: TVN Fabula|2026-12-04 15:05 M=55 P→R→P → R→P granica ta sama
+   PL: Eurosport 1 HD|2026-12-04 18:30 M=19 P→R→P → R→P granica ta sama

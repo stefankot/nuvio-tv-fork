@@ -1,0 +1,107 @@
+[
+ {
+  "channel": "PL: TVP 1 HD",
+  "epg_start_utc": "2026-12-04 18:30",
+  "minutes": 25,
+  "title": "Program informacyjny 19.30",
+  "local": "04.12 19:30"
+ },
+ {
+  "channel": "PL: TVP 2 HD",
+  "epg_start_utc": "2026-12-05 12:05",
+  "minutes": 55,
+  "title": "Panna młoda (266)",
+  "local": "05.12 13:05"
+ },
+ {
+  "channel": "PL: TVN 7",
+  "epg_start_utc": "2026-12-04 18:00",
+  "minutes": 60,
+  "title": "Ukryta prawda (1487)",
+  "local": "04.12 19:00"
+ },
+ {
+  "channel": "PL: Polsat 2 HD",
+  "epg_start_utc": "2026-12-05 12:00",
+  "minutes": 60,
+  "title": "Dlaczego ja?: Rodzinne gniazdo (1502)",
+  "local": "05.12 13:00"
+ },
+ {
+  "channel": "PL: TV Puls",
+  "epg_start_utc": "2026-12-04 19:00",
+  "minutes": 120,
+  "title": "Demaskator",
+  "local": "04.12 20:00"
+ },
+ {
+  "channel": "PL: TV 6",
+  "epg_start_utc": "2026-12-05 12:10",
+  "minutes": 35,
+  "title": "Cobra Kai (7)",
+  "local": "05.12 13:10"
+ },
+ {
+  "channel": "PL: TTV",
+  "epg_start_utc": "2026-12-04 19:35",
+  "minutes": 30,
+  "title": "Życie na kredycie 9 (28)",
+  "local": "04.12 20:35"
+ },
+ {
+  "channel": "PL: Polsat Cafe HD",
+  "epg_start_utc": "2026-12-05 12:00",
+  "minutes": 65,
+  "title": "Shopping Queens. Królowe Zakupów (102)",
+  "local": "05.12 13:00"
+ },
+ {
+  "channel": "PL: TVN Style",
+  "epg_start_utc": "2026-12-04 19:50",
+  "minutes": 60,
+  "title": "Love the Look (10-ost.)",
+  "local": "04.12 20:50"
+ },
+ {
+  "channel": "PL: TVN Turbo",
+  "epg_start_utc": "2026-12-05 12:45",
+  "minutes": 60,
+  "title": "Wojny samochodowe (4/15)",
+  "local": "05.12 13:45"
+ },
+ {
+  "channel": "PL: Stopklatka TV",
+  "epg_start_utc": "2026-12-04 18:40",
+  "minutes": 20,
+  "title": "Aukcja w ciemno 3 (8)",
+  "local": "04.12 19:40"
+ },
+ {
+  "channel": "PL: Nowa TV HD",
+  "epg_start_utc": "2026-12-05 13:00",
+  "minutes": 60,
+  "title": "Kabaret na dobry wieczór. Paranienormalni Show (1)",
+  "local": "05.12 14:00"
+ },
+ {
+  "channel": "PL: TV Republika",
+  "epg_start_utc": "2026-12-04 19:45",
+  "minutes": 75,
+  "title": "Agora Klarenbacha",
+  "local": "04.12 20:45"
+ },
+ {
+  "channel": "PL: wPolsce.pl HD",
+  "epg_start_utc": "2026-12-05 12:55",
+  "minutes": 65,
+  "title": "Cogito... u Raczyńskiej",
+  "local": "05.12 13:55"
+ },
+ {
+  "channel": "PL: TVN 24 BiS",
+  "epg_start_utc": "2026-12-04 20:00",
+  "minutes": 40,
+  "title": "Kijek w kosmosie",
+  "local": "04.12 21:00"
+ }
+]

@@ -1,0 +1,6 @@
+══ PL: Polsat 2 HD  EPG 2026-12-03 09:30  prawda: None
+  maska ciepła: 483 px, składowe 6, główna 3, stabilne []; zimna: 392 px; koszt {'new_probes': 142, 'wall_s': 27.2, 'avg_kb': 186, 'avg_ttfb_s': 0.58, 'avg_time_s': 0.944, 'avg_decode_s': 0.196, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag  116.7  ląd  115.2  błąd   None  prób 15 rund 3  pełne 4 (na zapas 3)  czas≈  5.0 s  in 0.24 out 0.14 med 0.48
+  par4:warm/ncc/mainbest     R→P    frag  116.7  ląd  115.2  błąd   None  prób 13 rund 4  pełne 4 (na zapas 3)  czas≈  6.1 s  in 0.24 out 0.14 med 0.48
+  par8:warm/ncc/mainbest     R→P    frag  116.7  ląd  115.2  błąd   None  prób 12 rund 2  pełne 4 (na zapas 4)  czas≈  2.5 s  in 0.24 out 0.14 med 0.48
+  list16/ncc/mainbest        P→R→P  frag   65.0  ląd   57.1  błąd   None  prób 12 rund 3  pełne 5 (na zapas 6)  czas≈  5.0 s  in 0.49 out 0.30 med 0.99

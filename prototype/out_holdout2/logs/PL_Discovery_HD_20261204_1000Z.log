@@ -1,0 +1,6 @@
+══ PL: Discovery HD  EPG 2026-12-04 10:00  prawda: None
+  maska ciepła: 1217 px, składowe 2, główna 1, stabilne [0]; zimna: 923 px; koszt {'new_probes': 145, 'wall_s': 26.1, 'avg_kb': 186, 'avg_ttfb_s': 0.565, 'avg_time_s': 0.941, 'avg_decode_s': 0.118, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag  -65.4  ląd  -68.9  błąd   None  prób 16 rund 4  pełne 4 (na zapas 5)  czas≈  4.7 s  in 0.49 out 0.29 med 0.98
+  par4:warm/ncc/mainbest     R→P    frag  -65.4  ląd  -68.9  błąd   None  prób 15 rund 4  pełne 4 (na zapas 1)  czas≈  6.1 s  in 0.49 out 0.29 med 0.98
+  par8:warm/ncc/mainbest     R→P    frag  -65.4  ląd  -68.9  błąd   None  prób 19 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.49 out 0.29 med 0.98
+  list16/ncc/mainbest        R→P    frag  -65.4  ląd  -68.9  błąd   None  prób 16 rund 4  pełne 4 (na zapas 5)  czas≈  4.7 s  in 0.48 out 0.29 med 0.96

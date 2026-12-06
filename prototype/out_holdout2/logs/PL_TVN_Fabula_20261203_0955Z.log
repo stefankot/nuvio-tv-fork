@@ -1,0 +1,6 @@
+══ PL: TVN Fabula  EPG 2026-12-03 09:55  prawda: None
+  maska ciepła: 457 px, składowe 2, główna 0, stabilne [1]; zimna: 48 px; koszt {'new_probes': 147, 'wall_s': 23.6, 'avg_kb': 79, 'avg_ttfb_s': 0.565, 'avg_time_s': 0.821, 'avg_decode_s': 0.124, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   97.6  ląd   91.1  błąd   None  prób 16 rund 4  pełne 5 (na zapas 6)  czas≈  6.1 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     R→P    frag   97.6  ląd   91.1  błąd   None  prób 14 rund 4  pełne 5 (na zapas 2)  czas≈  6.1 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     R→P    frag   97.6  ląd   91.1  błąd   None  prób 13 rund 3  pełne 5 (na zapas 6)  czas≈  4.9 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        R→P    frag   97.6  ląd   91.1  błąd   None  prób 16 rund 3  pełne 5 (na zapas 2)  czas≈  4.9 s  in 0.46 out 0.28 med 0.92

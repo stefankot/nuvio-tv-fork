@@ -1,0 +1,79 @@
+{
+ "PL: TVP 1 HD": {
+  "start": 43.8,
+  "kind": "R→P",
+  "note": "Program informacyjny 19.30, 4.12 19:30; reklamy −98…+12 s, plansza 'Reklama' +20 s, studio TVP1 z logo +26 s, spot wizerunkowy TVP z logo +28,6…+43,3 s, czołówka '19.30' (oko) od +44,0 s"
+ },
+ "PL: TVP 2 HD": {
+  "start": 217.2,
+  "kind": "P→R→P",
+  "note": "Panna młoda (266), 5.12 13:05; zapowiedzi TVP2 z logo do −32 s, plansza 'Reklama' −25 s, reklamy −18…+216,6 s (3 min 55 s), czarna plansza z logo TVP2 +217,7 s, logo dystrybutora +219,8 s, czołówka (jasna, logo niewidoczne) +222,3…+226 s"
+ },
+ "PL: TVN 7": {
+  "start": 64.6,
+  "kind": "R→P",
+  "note": "Ukryta prawda (1487), 4.12 19:00; napisy poprzedniego programu z logo do −142 s, reklamy −122…−64 s, zapowiedzi TVN 7 z logo −58…−32 s, przerywnik '7' bez logo −25 s, reklamy −19…+64,1 s (ostatnia Carnilove), plansza 'UKRYTA PRAWDA' z logo od +65,1 s"
+ },
+ "PL: Polsat 2 HD": {
+  "start": 84.3,
+  "kind": "P→R→P (krótki blok)",
+  "note": "Dlaczego ja? (1502), 5.12 13:00; poprzedni odcinek do +8 s, napisy z logo do +27 s, zapowiedzi Polsatu z logo +27…+73 s, plansza 'ogłoszenie nadawcy' +74,4 s, jeden spot Orange +76,5…+84,0 s (blok ~10 s), czołówka 'Dlaczego ja?' od +84,5 s (wynik 0,46, logo od +86 s)"
+ },
+ "PL: TV Puls": {
+  "start": 34.2,
+  "kind": "R→P",
+  "note": "Demaskator (film), 4.12 20:00; reklamy do +32,1 s (ostatnia Militaria.pl), czerń +33,7 s, plansze producentów filmu z logo kanału od +34,8 s"
+ },
+ "PL: TV 6": {
+  "start": 65.5,
+  "kind": "R→P",
+  "note": "Cobra Kai (7), 5.12 13:10; reklamy do +60,7 s (Media Expert), plansze 'reklama' z '6' +61,9…+63,6 s, czerń +64,9 s, ciemna karta 'Sony Pictures Television' z logo od ≤ +66,2 s (start ±0,7 s), scena od +69,6 s"
+ },
+ "PL: TTV": {
+  "start": 236.7,
+  "kind": "R→P",
+  "note": "Życie na kredycie 9 (28), 4.12 20:35; reklamy −178…−9 s, ident i zapowiedzi TTV z logo −3…+23 s, plansza 'Ogłoszenie nadawcy' +29 s, 'Ogłoszenie społeczne' +49 s, reklamy do +236,2 s (ostatnia z napisem 'Reklama'), czołówka (banknoty) od +237,2 s, logo od +237,8 s"
+ },
+ "PL: Polsat Cafe HD": {
+  "start": 114.8,
+  "kind": "P→R→P",
+  "note": "Shopping Queens (102), 5.12 13:00; reklamy do +114,4 s (President), czołówka od +115,2 s, logo od +115,8 s; w czołówce pojedyncze klatki bez logo (+118,3 s: 0,14)"
+ },
+ "PL: TVN Style": {
+  "start": 56.5,
+  "kind": "R→P",
+  "note": "Love the Look (10), 4.12 20:50; reklamy do +56,0 s (Ascorvita), program od +57,0 s, logo od +57,8 s (słabe), pewne od +58,8 s"
+ },
+ "PL: TVN Turbo": {
+  "start": -14.6,
+  "kind": "R→P",
+  "note": "Wojny samochodowe (4/15), 5.12 13:45; reklamy do −25,9 s, plansza TVN Turbo '/REKLAMA' −25,1…−22,1 s, spot Ascorvita −22,1…−15,1 s, czołówka (rysunki) od −14,1 s, logo od −12,1 s; program zaczyna się PRZED godziną z EPG"
+ },
+ "PL: Stopklatka TV": {
+  "start": null,
+  "kind": "brak reklam",
+  "expect": "samo P",
+  "note": "Aukcja w ciemno 3 (8), 4.12 19:40; maraton odcinków bez reklam w całym oknie −177…+477 s, logo cały czas. Poprawny wynik: nie przewijać"
+ },
+ "PL: Nowa TV HD": {
+  "start": 45.4,
+  "kind": "P→R→P",
+  "note": "Kabaret na dobry wieczór, 5.12 14:00; reklamy do +44,8 s (zwiastun 'Hokus'), czołówka z logo od +45,9 s; w czołówce jasne błyski bez logo +53,6 s (0,26) i +56,2 s (0,00)"
+ },
+ "PL: TV Republika": {
+  "start": null,
+  "kind": "brak reklam",
+  "expect": "samo P",
+  "note": "Agora Klarenbacha, 4.12 20:45; w całym oknie −179…+478 s ta sama rozmowa w studiu na żywo z belką, bez reklam i bez widocznej granicy programu. Poprawny wynik: nie przewijać"
+ },
+ "PL: wPolsce.pl HD": {
+  "start": -22.9,
+  "kind": "R→P",
+  "note": "Cogito... u Raczyńskiej, 5.12 13:55; plansza 'REKLAMA' wPolsce24 −25,0…−23,9 s (koniec bloku), czołówka programu BEZ logo kanału −22,4…−10,5 s (maszyna do pisania, 'Trzeba dać świadectwo', plansza tytułowa), studio od −9,3 s, logo od −8,2 s; brak ciszy i czerni ≥ 1 s w czołówce"
+ },
+ "PL: TVN 24 BiS": {
+  "start": 134.0,
+  "kind": "R→P",
+  "note": "Kijek w kosmosie, 4.12 21:00; reklamy do +130,0 s, czarna plansza 'reklama' +130,4…+133,4 s, studio od +134,4 s (logo słabe od +138,4 s, wynik 0,4–0,6)"
+ }
+}

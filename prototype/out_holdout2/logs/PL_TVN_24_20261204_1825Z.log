@@ -1,0 +1,6 @@
+══ PL: TVN 24  EPG 2026-12-04 18:25  prawda: None
+  maska ciepła: 7806 px, składowe 13, główna 0, stabilne [3]; zimna: 8315 px; koszt {'new_probes': 150, 'wall_s': 26.6, 'avg_kb': 167, 'avg_ttfb_s': 0.569, 'avg_time_s': 0.931, 'avg_decode_s': 0.114, 'failures': 0}
+  warm/ncc/mainbest          samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.37 out 0.22 med 0.73
+  par4:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.37 out 0.22 med 0.73
+  par8:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 2  pełne 0 (na zapas 0)  czas≈  2.2 s  in 0.37 out 0.22 med 0.73
+  list16/ncc/mainbest        samo P frag   None  ląd    0.0  błąd   None  prób 16 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.39 out 0.23 med 0.77

@@ -1,0 +1,33 @@
+{
+ "PL: TVN": {
+  "start": 99.4,
+  "kind": "P→R→P",
+  "note": "Detektywi 4.12 17:55; napisy końcowe poprzedniego serialu z logo do +44 s, reklamy +50…+98,9 s (ostatnia Apart), plansza DETEKTYWI od +99,9 s"
+ },
+ "PL: Polsat HD": {
+  "start": 56.6,
+  "kind": "P→R→P",
+  "note": "Pierwsza miłość 4.12 18:00; zapowiedzi z logo do +35 s, plansza 'ogłoszenie nadawcy' +36 s, reklamy +39…+56,1 s, scena na moście od +57,1 s, logo od +58,4 s"
+ },
+ "PL: TVN 24": {
+  "start": 6.5,
+  "kind": "R→P",
+  "note": "Tak jest 4.12 18:00; reklamy do +1,4 s, czarna plansza 'reklama' +1,8…+5,8 s, czołówka bez oprawy od +6,8 s, belka od +18,5 s"
+ },
+ "PL: Polsat News HD": {
+  "start": 16.6,
+  "kind": "R→P",
+  "note": "Punkt widzenia Szubartowicza 4.12 18:00; reklamy (ostatnia Lindt) do +12,9 s, plansze 'reklama' i ident Polsat News +13,7…+16,3 s, czołówka (gramofon) od +16,9 s, oprawa kanału od +19,3 s"
+ },
+ "PL: TVP Info": {
+  "start": 28.0,
+  "kind": "brak reklam",
+  "expect": "samo P",
+  "note": "Forum 4.12 18:30; poprzedni program (serwis z belką TVP Info, wynik 0,5–0,6) do ~+20 s, napisy końcowe Panoramy +24 s, czołówka Forum od ~+28–31 s, studio od +44 s; przed EPG brak bloku reklam w oknie −120…0 s. Poprawny wynik: nie przewijać (lądowanie 0)"
+ },
+ "PL: TV4 HD": {
+  "start": 17.7,
+  "kind": "P→R→P",
+  "note": "Policjantki i Policjanci 4.12 18:00; napisy poprzedniego programu i zapowiedzi TV4 z logo do −6 s (pojedynczy spot bez logo przy −26 s), reklamy +1…+7,3 s (President), plansza 'ogłoszenie nadawcy' +7,8…+10,1 s, zwiastun 'Hokus' +10,8…+16,9 s, scena z samochodem (cold open) od +18,5 s, logo i '12' od +19,6 s; cisza tylko między spotami (+7,2…+7,6 s)"
+ }
+}

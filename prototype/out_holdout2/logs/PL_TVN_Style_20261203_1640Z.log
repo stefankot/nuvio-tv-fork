@@ -1,0 +1,6 @@
+══ PL: TVN Style  EPG 2026-12-03 16:40  prawda: None
+  maska ciepła: 304 px, składowe 2, główna 0, stabilne []; zimna: 228 px; koszt {'new_probes': 146, 'wall_s': 24.0, 'avg_kb': 120, 'avg_ttfb_s': 0.55, 'avg_time_s': 0.858, 'avg_decode_s': 0.121, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag  208.1  ląd  202.4  błąd   None  prób 19 rund 4  pełne 5 (na zapas 5)  czas≈  4.7 s  in 0.45 out 0.27 med 0.89
+  par4:warm/ncc/mainbest     P→R→P  frag  208.1  ląd  202.4  błąd   None  prób 15 rund 4  pełne 5 (na zapas 1)  czas≈  6.1 s  in 0.45 out 0.27 med 0.89
+  par8:warm/ncc/mainbest     P→R→P  frag  208.1  ląd  202.4  błąd   None  prób 24 rund 3  pełne 5 (na zapas 0)  czas≈  5.0 s  in 0.45 out 0.27 med 0.89
+  list16/ncc/mainbest        P→R→P  frag  208.1  ląd  202.4  błąd   None  prób 19 rund 4  pełne 5 (na zapas 5)  czas≈  4.7 s  in 0.44 out 0.27 med 0.88

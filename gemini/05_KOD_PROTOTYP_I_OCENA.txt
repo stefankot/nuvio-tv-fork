@@ -1,0 +1,3500 @@
+05 Prototyp, odtwarzanie bez sieci, ocena, testy i pomiary
+==========================================================
+Kod pomocniczy. Rdzeń algorytmu jest w 04.
+- adprobe.py: pełny przebieg dla jednego programu.
+- replay.py: planer i model czasu na zapisanych danych.
+- eval_holdout2.py: ocena holdout 2.
+- catchup_probe.py: pomiar dostawcy (etap 1).
+Zawartość (pliki źródłowe w tej kolejności):
+  - prototype/adprobe.py
+  - replay.py
+  - prototype/eval_holdout2.py
+  - prototype/test_adskip.py
+  - prototype/holdout2_select.py
+  - prototype/run_holdout2.py
+  - prototype/gt_sheet.py
+  - prototype/full_bench.py
+  - prototype/par_bench.py
+  - prototype/m_channel_loo.py
+  - prototype/exp_noyadif_compare.py
+  - prototype/exp_noyadif_decode_bench.py
+  - prototype/compare_opt.py
+  - prototype/fail_sim.py
+  - prototype/evaluate.py
+  - prototype/cold_test.py
+  - catchup_probe.py
+
+
+===== PLIK: prototype/adprobe.py =====
+
+#!/usr/bin/env python3
+"""
+Prototyp v4: wykrywanie startu programu w catch-upie (tryb A) na prawdziwych danych.
+
+Używa wspólnego detektora ../adskip_detect.py. Jedno uruchomienie na kanał/program:
+  1. pobiera listę catch-upu (3 h od EPG−180 s) i klatki: gęsto (każdy fragment) od −180 do +480 s,
+     30 klatek z całej listy (maska „z pamięci”, ciepły start), 16 z listy (zimny start) i bez
+     --quick także 8 z programu oraz 8 z listy. Z fragmentu czyta tylko początek (domyślnie 700 KB,
+     z --ts-cut tylko do końca pierwszej klatki kluczowej, średnio ~150 KB), bo serwer nie obsługuje
+     Range. Nieudana próbka jest ponawiana raz, potem planer dostaje None;
+  2. dla każdego zestawu uczącego i każdej równoległości (--par, --extra-par) symuluje planer fal
+     próbek na gęstych klatkach: wynik, liczba próbek i rund, pełne fragmenty pobrane na zapas
+     w wolnych slotach fali (speculative_boundary; --no-spec wyłącza);
+  3. dla wyniku pobiera pełne fragmenty graniczne: wszystkie klatki kluczowe, cisza, czerń
+     → dokładny punkt lądowania (bez wyniku z land(): fragment programu − 1,5 s);
+  4. porównuje z prawdą (--gt), zapisuje wyniki.json, arkusz.jpg (okno startu) i granica.jpg.
+
+Szacowany czas do wyniku (est_s): rundy × --probe-s + ⌈pełne fragmenty nie pobrane na zapas / par⌉
+× długość fragmentu / --speed + 0,3 s (dekodowanie granicy).
+
+Użycie:
+  adprobe.py PLAYLIST.m3u8 --channel "PL: TVN" --epg-start "2026-12-04 16:55" --tz UTC --duration 65 \\
+      [--gt ground_truth.json] [--out DIR] [--quick] [--par 4] [--extra-par 6,8] [--dump-keyframes 60:120]
+Link kanału z tokenem jest czytany z lokalnego pliku M3U; tokeny nie trafiają do wyników.
+"""
+import argparse, concurrent.futures as cf, datetime as dt, json, math, os, re, sys, time
+import urllib.parse, urllib.request
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import adskip_detect as ad  # noqa: E402
+import ts_cut  # noqa: E402
+
+UA = "VLC/3.0.0 LibVLC/3.0.0"
+DEFAULT = "warm"
+
+
+def vkey(lname, par, base_par):
+    """Klucz wariantu w wyniki.json (zgodny ze starymi plikami: „warm/ncc/mainbest”)."""
+    k = "%s/ncc/mainbest" % lname
+    return k if par == base_par else "par%d:%s" % (par, k)
+
+
+def channels(m3u):
+    out, cur = {}, None
+    for line in open(m3u, encoding="utf-8", errors="replace"):
+        line = line.strip()
+        if line.startswith("#EXTINF"):
+            cur = line.rsplit(",", 1)[-1].strip()
+        elif line and not line.startswith("#") and cur:
+            out[cur] = line.replace("http://", "https://", 1)
+            cur = None
+    return out
+
+
+def get(url, max_bytes=None, timeout=30, tries=3, cut=False):
+    """Pobranie z ponowieniami. cut=True: czytanie do końca pierwszej klatki kluczowej (ts_cut), najwyżej max_bytes."""
+    for i in range(tries):
+        try:
+            t0 = time.monotonic()
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
+                ttfb = time.monotonic() - t0
+                if cut:
+                    data = ts_cut.read_keyframe(r, cap=max_bytes or 700_000)
+                else:
+                    data = r.read(max_bytes) if max_bytes else r.read()
+            return data, ttfb, time.monotonic() - t0
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(1 + i)
+
+
+def media(url):
+    body, _, _ = get(url, timeout=40)
+    segs, dur, pdt = [], None, None
+    for line in body.decode("utf-8", "replace").splitlines():
+        line = line.strip()
+        if line.startswith("#EXTINF:"):
+            dur = float(line[8:].split(",")[0])
+        elif line.startswith("#EXT-X-PROGRAM-DATE-TIME:"):
+            pdt = dt.datetime.fromisoformat(line.split(":", 1)[1].strip().replace("Z", "+00:00")).timestamp()
+        elif line and not line.startswith("#"):
+            segs.append({"url": urllib.parse.urljoin(url, line), "dur": dur, "wall": pdt})
+            dur = pdt = None
+    return [s for s in segs if s["wall"]]
+
+
+class Frames:
+    """Pamięć podręczna klatek: luma 384×216 (.npy) + podgląd (.jpg), klucz = czas ścienny w ms."""
+
+    def __init__(self, cache, max_bytes, cut=False):
+        self.cache, self.max_bytes, self.cut, self.costs = cache, max_bytes, cut, []
+        os.makedirs(cache, exist_ok=True)
+
+    def key(self, seg):
+        return "%d" % round(seg["wall"] * 1000)
+
+    def get(self, seg):
+        """Luma pierwszej klatki kluczowej albo None (błąd sieci lub dekodowania po jednym ponowieniu)."""
+        base = os.path.join(self.cache, self.key(seg))
+        if os.path.exists(base + ".npy"):
+            return np.load(base + ".npy").astype(np.float32)
+        try:
+            data, ttfb, tt = get(seg["url"], max_bytes=self.max_bytes, tries=2, cut=self.cut)
+        except Exception as e:
+            self.costs.append({"error": str(e)[:60]})
+            return None
+        ts = base + ".ts"
+        open(ts, "wb").write(data)
+        t0 = time.monotonic()
+        g = ad.luma_keyframe(ts, base + ".jpg")
+        dec = time.monotonic() - t0
+        os.remove(ts)
+        self.costs.append({"bytes": len(data), "ttfb": ttfb, "time": tt, "decode": dec, "ok": g is not None})
+        if g is None:
+            return None
+        np.save(base + ".npy", g.astype(np.uint8))
+        return g
+
+    def full(self, seg):
+        path = os.path.join(self.cache, self.key(seg) + "_full.ts")
+        if not os.path.exists(path):
+            data, _, _ = get(seg["url"], timeout=60)
+            open(path, "wb").write(data)
+        return path
+
+
+_SEG = {}
+
+
+def seg_analysis(path):
+    """Klatki kluczowe, cisza i czerń pełnego fragmentu (liczone raz na fragment)."""
+    if path not in _SEG:
+        _SEG[path] = (ad.keyframes_all(path), ad.silences(path), ad.blacks(path))
+    return _SEG[path]
+
+
+def boundary(frames, segs, ia, ib, model, thr, S, out_jpg=None, look_back=15.0, extra=()):
+    """Pełne fragmenty graniczne: klatki kluczowe, cisza, czerń → punkt lądowania (s względem EPG).
+    Najpierw ia i ib (pojawienie się logo), potem tyle wcześniejszych, żeby objąć t_rise − look_back.
+    Klatki sortowane stabilnie po samym czasie: przy zdublowanych PTS zostaje kolejność dekodowania."""
+    rows, sil, blk, used = [], [], [], []
+
+    def add(i):
+        kf, si, bl = seg_analysis(frames.full(segs[i]))
+        base = segs[i]["wall"] - S
+        for t, g in kf:
+            rows.append((base + t, model.score(g), g))
+        sil.extend((base + x, base + y) for x, y in si)
+        blk.extend((base + x, base + y) for x, y in bl)
+        used.append(i)
+    for i in sorted({ia, ib, *extra}):
+        add(i)
+    rows.sort(key=lambda r: r[0])
+    kf0 = [(t, s) for t, s, _ in rows]
+    t_logo, idx = ad.find_logo(kf0, thr["enter"], thr["exit"])
+    if t_logo is not None:
+        t_rise = ad.logo_rise(kf0, t_logo, thr["exit"], idx=idx)
+        i = min(used)
+        while i > 0 and segs[i]["wall"] - S > t_rise - look_back:
+            i -= 1
+            add(i)
+        rows.sort(key=lambda r: r[0])
+    landing, t_logo, why = ad.land([(t, s) for t, s, _ in rows], thr["enter"], thr["exit"], sil, blk, before=look_back)
+    if out_jpg and rows:
+        w, h = 240, 135
+        sh = Image.new("RGB", (min(len(rows), 7) * w, ((len(rows) + 6) // 7) * (h + 16)), "black")
+        d = ImageDraw.Draw(sh)
+        for k, (t, s, g) in enumerate(rows):
+            x, y = (k % 7) * w, (k // 7) * (h + 16)
+            sh.paste(Image.fromarray(g.astype(np.uint8)).resize((w, h)), (x, y + 16))
+            d.text((x + 3, y + 2), "%+.1f s  %.2f" % (t, s), fill="lime" if s >= thr["enter"] else "red")
+        sh.save(out_jpg, quality=80)
+    return {"landing": None if landing is None else round(landing, 1),
+            "t_logo": None if t_logo is None else round(t_logo, 1), "why": why, "full_segments": len(used),
+            "used": sorted(used),
+            "silence": [[round(x, 1), round(y, 1)] for x, y in sil],
+            "black": [[round(x, 1), round(y, 1)] for x, y in blk],
+            "keyframes": [[round(t, 1), round(s, 3)] for t, s, _ in rows]}
+
+
+def plan(grid, scores, thr, M, lo, hi, par, spec=True):
+    """Planer na gotowych wynikach okna (scores: indeks → wynik albo None = nieudana próbka).
+    Zwraca planer i zbiór pełnych fragmentów pobranych na zapas w wolnych slotach fal."""
+    pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], M=M, lo=lo, hi=hi, par=par)
+    fetched = set()
+    while True:
+        wave = pl.next_wave()
+        if not wave:
+            break
+        if spec and len(wave) < par:
+            fetched.update(pl.speculative_boundary(par - len(wave), fetched))
+        for i in wave:
+            pl.feed(i, scores.get(i))
+    return pl, fetched
+
+
+def sheet(rows, cache, out, thr, cols=10, w=240):
+    h = 135
+    sh = Image.new("RGB", (cols * w, ((len(rows) + cols - 1) // cols) * (h + 16)), "black")
+    d = ImageDraw.Draw(sh)
+    for k, r in enumerate(rows):
+        x, y = (k % cols) * w, (k // cols) * (h + 16)
+        jpg = os.path.join(cache, r["key"] + ".jpg")
+        if os.path.exists(jpg):
+            sh.paste(Image.open(jpg).resize((w, h)), (x, y + 16))
+        d.text((x + 3, y + 2), "%+.0f s  %.2f" % (r["off"], r["score"]),
+               fill="lime" if r["score"] >= thr["enter"] else ("red" if r["score"] <= thr["exit"] else "yellow"))
+    sh.save(out, quality=78)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("m3u")
+    ap.add_argument("--channel", required=True)
+    ap.add_argument("--epg-start", required=True, help="start programu z EPG 'RRRR-MM-DD GG:MM' w strefie --tz")
+    ap.add_argument("--tz", default="Europe/Warsaw")
+    ap.add_argument("--duration", type=float, default=60, help="długość programu z EPG w minutach")
+    ap.add_argument("--before", type=int, default=180)
+    ap.add_argument("--after", type=int, default=480)
+    ap.add_argument("--plan-before", type=int, default=120, help="planer nie szuka startu wcześniej niż EPG − tyle s")
+    ap.add_argument("--bytes", type=int, default=700_000, help="najwięcej bajtów próbki")
+    ap.add_argument("--ts-cut", action="store_true", help="czytaj próbkę tylko do końca pierwszej klatki kluczowej")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--M", type=float, default=0.0, help="mediana przesunięcia startu kanału (na zimno 0)")
+    ap.add_argument("--gt", help="ground_truth.json")
+    ap.add_argument("--dump-keyframes", help="OD:DO (s względem EPG): zapisz klatki kluczowe pełnych fragmentów")
+    ap.add_argument("--out", default="adprobe_out")
+    ap.add_argument("--quick", action="store_true",
+                    help="tylko maska ciepła (30 klatek) i zimna z 16 klatek listy (stałość 0,85)")
+    ap.add_argument("--par", type=int, default=4, help="zapytania naraz w planerze (wariant główny)")
+    ap.add_argument("--extra-par", default="", help="dodatkowe równoległości dla maski ciepłej, np. 6,8")
+    ap.add_argument("--no-spec", action="store_true", help="bez pobierania pełnych fragmentów granicy na zapas")
+    ap.add_argument("--probe-s", type=float, default=1.35, help="czas jednej rundy próbek (s) do est_s")
+    ap.add_argument("--speed", type=float, default=4.8, help="pełny fragment pobiera się tyle × szybciej niż trwa")
+    a = ap.parse_args()
+    from zoneinfo import ZoneInfo
+    S = dt.datetime.strptime(a.epg_start, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo(a.tz)).timestamp()
+    live = channels(a.m3u)[a.channel]
+    segs = media("%s&utc=%d&lutc=%d" % (live, int(S) - a.before, int(time.time())))
+    slug = re.sub(r"[^\w-]+", "_", a.channel).strip("_")
+    out = os.path.join(a.out, slug + "_" + dt.datetime.fromtimestamp(S, ZoneInfo("UTC")).strftime("%Y%m%d_%H%MZ"))
+    os.makedirs(out, exist_ok=True)
+    fr = Frames(os.path.join(a.out, slug + "_frames"), a.bytes, cut=a.ts_cut)
+    grid = [s["wall"] - S for s in segs]
+
+    if a.dump_keyframes:
+        lo, hi = (float(x) for x in a.dump_keyframes.split(":"))
+        idx = [i for i, t in enumerate(grid) if lo - 7 <= t <= hi]
+        rows = []
+        for i in idx:
+            for t, g in ad.keyframes_all(fr.full(segs[i])):
+                rows.append((grid[i] + t, g))
+        w, h = 320, 180
+        sh = Image.new("RGB", (6 * w, ((len(rows) + 5) // 6) * (h + 16)), "black")
+        d = ImageDraw.Draw(sh)
+        for k, (t, g) in enumerate(rows):
+            x, y = (k % 6) * w, (k // 6) * (h + 16)
+            sh.paste(Image.fromarray(g.astype(np.uint8)).resize((w, h)), (x, y + 16))
+            d.text((x + 3, y + 2), "%+.1f s" % t, fill="yellow")
+        path = os.path.join(out, "klatki_kluczowe_%d_%d.jpg" % (lo, hi))
+        sh.save(path, quality=82)
+        print(path)
+        return 0
+
+    win = [i for i, t in enumerate(grid) if -a.before <= t <= a.after]
+    n = len(segs)
+    warm_idx = [int(k * (n - 1) / 29) for k in range(30)]
+    d0, d1 = 0.25 * a.duration * 60, 0.9 * min(a.duration * 60, grid[-1])
+    cold_idx = sorted({min(range(n), key=lambda i: abs(grid[i] - (d0 + (d1 - d0) * k / 7))) for k in range(8)})
+    list8_idx = [int(k * (n - 1) / 7) for k in range(8)]
+    list16_idx = [int(k * (n - 1) / 15) for k in range(16)]
+    if a.quick:
+        need = sorted(set(win) | set(warm_idx) | set(list16_idx))
+    else:
+        need = sorted(set(win) | set(warm_idx) | set(cold_idx) | set(list8_idx))
+    t0 = time.monotonic()
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        got = dict(zip(need, ex.map(lambda i: fr.get(segs[i]), need)))
+    wall = time.monotonic() - t0
+    if a.quick:
+        learn_sets = {"warm": warm_idx, "list16": list16_idx}
+    else:
+        learn_sets = {"warm": warm_idx, "cold": cold_idx, "list8": list8_idx}
+    persist = {"list16": 0.85}
+    models = {k: ad.ChannelModel([got[i] for i in v if got[i] is not None], persist=persist.get(k, 0.80))
+              for k, v in learn_sets.items()}
+    win = [i for i in win if got[i] is not None]
+    gt = (json.load(open(a.gt)).get(a.channel) if a.gt and os.path.exists(a.gt) else None)
+    seg_s = float(np.median([s["dur"] for s in segs]))
+    pars = [a.par] + [int(x) for x in a.extra_par.split(",") if x.strip() and int(x) != a.par]
+
+    results, scores = {}, {}
+    for lname, model in models.items():
+        lidx = [i for i in learn_sets[lname] if got[i] is not None]
+        ls = [model.score(got[i]) for i in lidx]
+        thr = ad.thresholds(ls, [ls[k] for k in model.kept])
+        sc = {i: model.score(got[i]) for i in win}          # brak klucza = nieudana próbka → None
+        scores[lname] = sc
+        for par in (pars if lname == DEFAULT else [a.par]):
+            pl, fetched = plan(grid, sc, thr, a.M, -a.plan_before, a.after, par, spec=not a.no_spec)
+            b, state, why = pl.result
+            r = {"start_seg_off": None if b is None else round(grid[b], 1), "seg_b": b, "state": state,
+                 "why": why, "probes": len(pl.asked), "rounds": pl.rounds, "par": par,
+                 "failed": sorted(pl.failed), "spec_fetched": sorted(fetched),
+                 "thr": {k: round(v, 3) for k, v in thr.items()}}
+            if b is None:
+                r["landing"], r["full_rounds"] = 0.0, 0
+                r["est_s"] = round(pl.rounds * a.probe_s, 1)
+            else:
+                jpg = os.path.join(out, "granica.jpg") if (lname, par) == (DEFAULT, a.par) else None
+                ia = pl.boundary[0]                 # zwykle b − 1; szerzej, gdy próbki pomiędzy się nie udały
+                r["boundary"] = boundary(fr, segs, ia, b, model, thr, S, jpg, extra=range(ia, b + 1))
+                land = r["boundary"]["landing"]
+                r["landing"] = land if land is not None else round(grid[b] - 1.5, 1)
+                rem = len(set(r["boundary"]["used"]) - fetched)
+                r["full_rounds"] = math.ceil(rem / par) if rem else 0
+                r["spec_wasted"] = len(fetched - set(r["boundary"]["used"]))
+                r["est_s"] = round(pl.rounds * a.probe_s + r["full_rounds"] * seg_s / a.speed + 0.3, 1)
+            results[vkey(lname, par, a.par)] = r
+
+    thr = results[vkey(DEFAULT, a.par, a.par)]["thr"]
+    rows = [{"off": round(grid[i], 1), "key": fr.key(segs[i]), "score": round(scores[DEFAULT][i], 3)} for i in win]
+    sheet(rows, fr.cache, os.path.join(out, "arkusz.jpg"), thr)
+    Image.fromarray((models["warm"].mask * 255).astype("uint8")).resize((768, 432)).save(os.path.join(out, "maska_kanalu.png"))
+    costs = [c for c in fr.costs if c.get("ok") is not None]
+    if gt is not None:
+        for r in results.values():
+            r["error_s"] = round(r["landing"] - (gt.get("start") or 0.0), 1)
+    res = {"channel": a.channel, "epg_start": a.epg_start, "tz": a.tz, "duration_min": a.duration,
+           "segments_in_list": n, "segment_s": round(seg_s, 2),
+           "time_model": {"probe_s": a.probe_s, "speed": a.speed, "spec": not a.no_spec},
+           "ground_truth": gt, "models": {k: m.summary() for k, m in models.items()},
+           "probe_cost": {"new_probes": len(costs), "wall_s": round(wall, 1),
+                          "avg_kb": round(float(np.mean([c["bytes"] for c in costs])) / 1024) if costs else None,
+                          "avg_ttfb_s": round(float(np.mean([c["ttfb"] for c in costs])), 3) if costs else None,
+                          "avg_time_s": round(float(np.mean([c["time"] for c in costs])), 3) if costs else None,
+                          "avg_decode_s": round(float(np.mean([c["decode"] for c in costs])), 3) if costs else None,
+                          "failures": sum(1 for c in costs if not c["ok"])},
+           "variants": results, "window": rows}
+    json.dump(res, open(os.path.join(out, "wyniki.json"), "w"), ensure_ascii=False, indent=1, default=str)
+    print("══ %s  EPG %s  prawda: %s" % (a.channel, a.epg_start, gt))
+    print("  maska ciepła: %d px, składowe %d, główna %s, stabilne %s; zimna: %d px; koszt %s" % (
+        models["warm"].mask.sum(), len(models["warm"].comps), models["warm"].main, models["warm"].stable,
+        (models["cold"] if "cold" in models else models["list16"]).mask.sum(), res["probe_cost"]))
+    for key, r in results.items():
+        print("  %-26s %-6s frag %6s  ląd %6s  błąd %6s  prób %2d rund %d  pełne %d (na zapas %d)  czas≈ %4.1f s  "
+              "in %.2f out %.2f med %.2f" % (
+                  key, r["state"], r["start_seg_off"], r["landing"], r.get("error_s"), r["probes"], r["rounds"],
+                  (r.get("boundary") or {}).get("full_segments", 0), len(r["spec_fetched"]), r["est_s"],
+                  r["thr"]["enter"], r["thr"]["exit"], r["thr"]["median"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+===== KONIEC PLIKU: prototype/adprobe.py =====
+
+
+===== PLIK: replay.py =====
+
+"""Odtwarza planer startu i lądowanie bez sieci, na zapisanych danych 21 programów.
+
+Użycie:
+  python3 replay.py data/adskip_data_21.json [--par 4,6,8] [--no-spec] [--probe-s 1.35] [--only NAZWA] [--verbose]
+                    [--planner KLUCZ=WART ...] [--land KLUCZ=WART ...]
+  python3 replay.py data/adskip_data_21.json --fail-rate 0.10 --trials 200 [--retry]   # utrata próbek (Monte Carlo)
+Dane: JSON z listą `programs` albo plik przeglądu .md z blokiem <!-- DATA-BEGIN --> … <!-- DATA-END -->.
+Wymaga adskip_detect.py obok i numpy.
+
+Co odtwarza: planer (z maską „warm”, 30 klatek) dla każdej równoległości z --par, z pobieraniem pełnych
+fragmentów granicy na zapas w wolnych slotach fal (speculative_boundary), i lądowanie z land().
+- Planer dostaje wynik pierwszej klatki kluczowej każdego fragmentu z okna −180…+480 s (pole `window`).
+- Granica dostaje klatki kluczowe, ciszę i czerń z fragmentów pobranych w całości przez prawdziwy
+  przebieg (pole `boundary_fragments`). Jeśli planer wskaże fragment spoza danych: „brak danych”.
+Szacowany czas (--full-model measured, domyślnie od 6.12): rundy × probe_s, potem pełne fragmenty
+nie pobrane na zapas falami po par, każda fala trwa FULL_ROUND[N] (zmierzone full_bench.py 6.12:
+mediana fali N pełnych fragmentów naraz), w dwóch etapach (przedział granicy, potem fragmenty dobrane
+wstecz po znalezieniu logo), a n fragmentów pobranych na zapas w rundzie r jest gotowych po
+(r − 1) × probe_s + FULL_ROUND[n]; wynik = później z obu + 0,3 s (analiza granicy).
+--bandwidth MB/s ogranicza łącze (sieć domowa): fala N pełnych fragmentów trwa co najmniej
+N × 4,1 MB × 8 / Mb/s + 0,6 s (TTFB). --full-model old: dawny wzór ⌈reszta / par⌉ × seg / 4,8 + 0,3 s.
+probe_s = 1,35 s: zmierzona próbka 700 KB (1,2 s, TTFB 0,64 s) + dekodowanie klatki I (0,15 s).
+"""
+import argparse, json, math, os, random, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import adskip_detect as ad  # noqa: E402
+
+LOOK_BACK = 15.0
+PLANNER_KW, LAND_KW = {}, {}   # nadpisania parametrów StartPlanner i land() z wiersza poleceń
+PROBE_S = 1.35
+SPEED = 4.8                    # pełny fragment pobiera się 4,8× szybciej niż trwa (1 połączenie)
+# Fala N pełnych fragmentów naraz [s], mediana 12 fal na N (full_bench.py, 6.12, serwer w chmurze, 163 Mb/s przy 8).
+FULL_ROUND = {1: 1.38, 2: 1.38, 3: 1.43, 4: 1.50, 5: 1.55, 6: 1.57, 7: 1.57, 8: 1.57}
+FULL_MB = 4.1                  # średni pełny fragment [MB]
+FULL_MODEL = "measured"
+BANDWIDTH = None               # Mb/s łącza; None = bez ograniczenia (jak w pomiarze)
+
+
+def full_round(n):
+    """Czas fali n pełnych fragmentów naraz [s]."""
+    t = FULL_ROUND[min(max(n, 1), 8)]
+    if BANDWIDTH:
+        t = max(t, n * FULL_MB * 8 / BANDWIDTH + 0.6)
+    return t
+
+
+def est_time(rounds, probe_s, par, stages, spec_rounds, seg):
+    """Czas do wyniku. stages: liczby pełnych fragmentów granicy pobieranych po zakończeniu szukania,
+    po kolei (1: fragmenty przedziału granicy, 2: dobrane wstecz po znalezieniu logo);
+    spec_rounds: dla każdego etapu pary (runda, ile fragmentów zamówiono w niej na zapas) dla użytych
+    fragmentów pobranych na zapas: gotowe po (runda − 1) × probe_s + fala tylu fragmentów."""
+    if FULL_MODEL == "old":
+        rem = sum(stages)
+        return rounds * probe_s + (math.ceil(rem / par) if rem else 0) * seg / SPEED + 0.3
+    t = rounds * probe_s
+    for rem, sr in zip(stages, spec_rounds):
+        while rem > 0:
+            n = min(par, rem)
+            t += full_round(n)
+            rem -= n
+        t = max([t] + [(r - 1) * probe_s + full_round(n) for r, n in sr])
+    return t + 0.3
+
+
+def load(path):
+    txt = open(path, encoding="utf-8").read()
+    if path.endswith(".json"):
+        return json.loads(txt)
+    m = re.search(r"<!-- DATA-BEGIN -->\s*```json\n(.*?)\n```\s*<!-- DATA-END -->", txt, re.S)
+    return json.loads(m.group(1))
+
+
+def boundary(p, grid, ia, ib, thr):
+    """Jak boundary() w prototype/adprobe.py, ale na zapisanych klatkach. → (lądowanie, powód, użyte fragmenty).
+    Pełne fragmenty ia…ib (zwykle ia = ib − 1)."""
+    have = {int(k): v for k, v in p["boundary_fragments"].items()}   # indeks okna → {kf, sil, blk}
+    used = set(range(ia, ib + 1))
+
+    def collect():
+        kf, sil, blk = [], [], []
+        for i in sorted(used):
+            if i not in have:
+                return None
+            kf += [tuple(x) for x in have[i]["kf"]]
+            sil += [tuple(x) for x in have[i]["sil"]]
+            blk += [tuple(x) for x in have[i]["blk"]]
+        kf.sort(key=lambda r: r[0])        # stabilnie po czasie: zdublowane PTS zostają w kolejności dekodowania
+        return kf, sil, blk
+
+    c = collect()
+    if c is None:
+        return None, "brak danych", used
+    t_logo, idx = ad.find_logo(c[0], thr["enter"], thr["exit"], **{k: v for k, v in LAND_KW.items() if k == "max_dip"})
+    if t_logo is not None:
+        t_rise = ad.logo_rise(c[0], t_logo, thr["exit"], idx=idx)
+        i = min(used)
+        while i > 0 and grid[i] > t_rise - LOOK_BACK:
+            i -= 1
+            if i not in have and grid[i + 1] - (t_rise - LOOK_BACK) < 0.15:
+                break   # czasy w danych są zaokrąglone do 0,1 s; prawdziwy przebieg tego fragmentu nie pobrał
+            used.add(i)
+        c = collect()
+        if c is None:
+            return None, "brak danych", used
+    landing, t_logo, why = ad.land(c[0], thr["enter"], thr["exit"], c[1], c[2], **{"before": LOOK_BACK, **LAND_KW})
+    return (None if landing is None else round(landing, 1)), why, used
+
+
+def run(p, par=4, spec=True, lost=frozenset(), lost_as_zero=False, probe_s=None):
+    """Planer + granica dla jednego programu. lost: indeksy próbek, które się nie udały
+    (None dla planera; lost_as_zero=True odtwarza dawne zachowanie: 0,0 = reklama)."""
+    probe_s = PROBE_S if probe_s is None else probe_s
+    grid = [w[0] for w in p["window"]]
+    score = [w[1] for w in p["window"]]
+    thr = p["thr"]
+    kw = {"M": 0.0, "lo": -120.0, "hi": 480.0, "par": par, **PLANNER_KW}
+    pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], **kw)
+    fetched, spec_round = set(), {}
+    while True:
+        wave = pl.next_wave()
+        if not wave:
+            break
+        if spec and len(wave) < pl.par:
+            new = pl.speculative_boundary(pl.par - len(wave), fetched)
+            fetched.update(new)
+            spec_round.update({i: pl.rounds for i in new})
+        for i in wave:
+            pl.feed(i, (0.0 if lost_as_zero else None) if i in lost else score[i])
+    b, state, why = pl.result
+    out = {"state": state, "probes": len(pl.asked), "rounds": pl.rounds, "frag": None if b is None else grid[b],
+           "spec": len(fetched), "full": 0}
+    if b is None:
+        out["landing"], out["why"], out["est_s"] = 0.0, why, round(pl.rounds * probe_s, 1)
+        return out
+    land, why, used = boundary(p, grid, pl.boundary[0], b, thr)
+    if land is None and why != "brak danych":
+        land = round(grid[b] - 1.5, 1)
+    rem = len(used - fetched)
+    full_rounds = math.ceil(rem / pl.par) if rem else 0
+    out.update(landing=land, why=why, full=len(used), full_rounds=full_rounds, spec_wasted=len(fetched - used))
+    st1 = set(range(pl.boundary[0], b + 1))
+    stages = [len((used & st1) - fetched), len(used - st1 - fetched)]
+    per_round = {}                       # runda → ile pełnych fragmentów zamówiono w niej na zapas
+    for r in spec_round.values():
+        per_round[r] = per_round.get(r, 0) + 1
+    spec_r = [[(spec_round[i], per_round[spec_round[i]]) for i in used & st1 & fetched],
+              [(spec_round[i], per_round[spec_round[i]]) for i in (used - st1) & fetched]]
+    out["est_s"] = round(est_time(pl.rounds, probe_s, pl.par, stages, spec_r, p["segment_s"]), 1)
+    return out
+
+
+def verdict(p, land, state):
+    """(poprawny?, błąd w s). Poprawny: błąd −5…+2 s albo brak przewijania tam, gdzie nie ma reklam."""
+    gt = p["gt"]
+    if gt.get("expect") == "samo P":
+        return state.startswith("samo P") or (land is not None and land <= 0.5), None
+    if land is None or gt.get("start") is None:
+        return False, None
+    err = round(land - gt["start"], 1)
+    return -5.0 <= err <= 2.0, err
+
+
+def table(data, pars, spec, only=None, verbose=False, probe_s=None):
+    tot = {}
+    print("%-16s %-8s %-4s %7s %7s %6s %4s %3s %3s %5s %6s  %s" % ("kanał", "zbiór", "par", "ląd", "prawda", "błąd", "ok",
+                                                             "pr", "rd", "pełne", "czas≈", "zgodne z zapisem (par=4)"))
+    for p in data["programs"]:
+        if only and only not in p["channel"]:
+            continue
+        for par in pars:
+            r = run(p, par, spec, probe_s=probe_s)
+            ok, err = verdict(p, r["landing"], r["state"])
+            rec = p["recorded"]["default"]
+            same = r["landing"] == rec["landing"] and r["probes"] == rec["probes"] and r["rounds"] == rec["rounds"]
+            same_land = r["landing"] == rec["landing"]
+            note = "tak" if same else ("lądowanie tak; próbki %d→%d, rundy %d→%d" % (
+                rec["probes"], r["probes"], rec["rounds"], r["rounds"]) if same_land else "NIE (zapis: %s)" % rec)
+            print("%-16s %-8s %-4d %7s %7s %6s %4s %3d %3d %2d/%-2d %6s  %s" % (
+                p["channel"][4:20], p["set"], par, r["landing"], p["gt"].get("start"), err, "tak" if ok else "NIE",
+                r["probes"], r["rounds"], r["full"], r["spec"], r["est_s"], note if par == 4 else ""))
+            if verbose:
+                print("      ", r["state"], r["frag"], r["why"])
+            t = tot.setdefault((par, p["set"]), [0, 0, 0, 0, []])
+            t[0] += ok; t[1] += 1; t[2] += r["probes"]; t[3] += r["rounds"]; t[4].append(r["est_s"])
+    print()
+    for par in pars:
+        allk = [0, 0, []]
+        for s in ("strojący", "odłożony"):
+            if (par, s) not in tot:
+                continue
+            ok, n, pr, rd, est = tot[(par, s)]
+            allk[0] += ok; allk[1] += n; allk[2] += est
+            print("par=%d %-8s %2d/%2d = %3.0f%%   średnio %.1f próbki, %.1f rundy, czas≈ %.1f–%.1f s (średnio %.1f)" % (
+                par, s, ok, n, 100.0 * ok / n, pr / n, rd / n, min(est), max(est), sum(est) / n))
+        if allk[1]:
+            est = allk[2]
+            print("par=%d razem    %2d/%2d = %3.0f%%   czas≈ %.1f–%.1f s (średnio %.1f), ≤ 5,0 s: %d/%d" % (
+                par, allk[0], allk[1], 100.0 * allk[0] / allk[1], min(est), max(est), sum(est) / len(est),
+                sum(1 for x in est if x <= 5.0), len(est)))
+
+
+def monte_carlo(data, pars, spec, rate, trials, retry, as_zero, seed):
+    """Losowa utrata próbek okna (niezależnie, z prawdopodobieństwem rate; z --retry: rate²)."""
+    p_lost = rate * rate if retry else rate
+    rng = random.Random(seed)
+    for par in pars:
+        n = ok = cut = false_skip = no_skip_ads = 0
+        n_onlyp = 0
+        for _ in range(trials):
+            for p in data["programs"]:
+                lost = frozenset(i for i in range(len(p["window"])) if rng.random() < p_lost)
+                r = run(p, par, spec, lost=lost, lost_as_zero=as_zero)
+                good, err = verdict(p, r["landing"], r["state"])
+                n += 1; ok += good
+                if p["gt"].get("expect") == "samo P":
+                    n_onlyp += 1
+                    false_skip += r["landing"] is not None and r["landing"] > 0.5
+                else:
+                    cut += err is not None and err > 2.0
+                    no_skip_ads += r["frag"] is None
+        print("par=%d utrata %.0f%%%s%s: poprawne %.1f%%, ucięcia > 2 s %.2f%% wszystkich, fałszywe przewinięcia "
+              "programów bez reklam %.2f%%, bez przewinięcia mimo reklam %.2f%%  (%d przebiegów)" % (
+                  par, 100 * rate, " + 1 ponowienie" if retry else "", " [jako 0,0 = R]" if as_zero else " [None]",
+                  100.0 * ok / n, 100.0 * cut / n, 100.0 * false_skip / max(1, n_onlyp),
+                  100.0 * no_skip_ads / max(1, n - n_onlyp), n))
+
+
+def main():
+    global PROBE_S, FULL_MODEL, BANDWIDTH
+    ap = argparse.ArgumentParser()
+    ap.add_argument("data")
+    ap.add_argument("--only")
+    ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--par", default="4", help="równoległości, np. 4,6,8")
+    ap.add_argument("--no-spec", action="store_true", help="bez pobierania pełnych fragmentów granicy na zapas")
+    ap.add_argument("--probe-s", type=float, default=PROBE_S, help="czas rundy próbek; model cięcia TS: 0,94")
+    ap.add_argument("--planner", action="append", default=[], help="parametr StartPlanner, np. min_block=10")
+    ap.add_argument("--land", action="append", default=[], help="parametr land(), np. max_dip=4")
+    ap.add_argument("--fail-rate", type=float, help="Monte Carlo: odsetek nieudanych próbek okna")
+    ap.add_argument("--trials", type=int, default=200)
+    ap.add_argument("--retry", action="store_true", help="Monte Carlo: jedno ponowienie (utrata = rate²)")
+    ap.add_argument("--as-zero", action="store_true", help="Monte Carlo: utracona próbka jako 0,0 (dawne zachowanie)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--full-model", choices=("measured", "old"), default="measured",
+                    help="czas pełnych fragmentów: zmierzony przy N naraz (6.12) albo dawny seg/4,8")
+    ap.add_argument("--bandwidth", type=float, help="łącze w Mb/s (sieć domowa); domyślnie bez ograniczenia")
+    a = ap.parse_args()
+    PROBE_S, FULL_MODEL, BANDWIDTH = a.probe_s, a.full_model, a.bandwidth
+    for src, dst in ((a.planner, PLANNER_KW), (a.land, LAND_KW)):
+        for kv in src:
+            k, v = kv.split("=", 1)
+            dst[k] = float(v) if "." in v or k not in ("par", "max_probes") else int(v)
+    data = load(a.data)
+    pars = [int(x) for x in a.par.split(",")]
+    if a.fail_rate is not None:
+        monte_carlo(data, pars, not a.no_spec, a.fail_rate, a.trials, a.retry, a.as_zero, a.seed)
+    else:
+        table(data, pars, not a.no_spec, a.only, a.verbose)
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: replay.py =====
+
+
+===== PLIK: prototype/eval_holdout2.py =====
+
+#!/usr/bin/env python3
+"""Ocena drugiego, niezależnego zbioru sprawdzającego (holdout 2): 96 programów z 36 kanałów, 3–5.12.2026.
+
+Wyniki zamrożonego detektora (frozen_holdout2/, sha256 w holdout2_frozen.sha256) z out_holdout2/<tag>/wyniki.json
+porównane z prawdą oznaczoną na ślepo (ground_truth_holdout2.json, klucz „kanał|start EPG UTC”).
+
+Metryki:
+  ścisła:     błąd lądowania −5…+2 s; dla „samo P” (zmiana programu bez reklam): brak przewijania albo lądowanie ≤ 0,5 s.
+  łagodna:    jak ścisła, a dodatkowo poprawne lądowanie od ok_from do start + 2 s (np. plansza „za chwilę”, ident
+              kanału tuż przed startem: nic z programu nie ginie), a dla „samo P” także trafienie w prawdziwą
+              zmianę programu (−5…+2 s).
+  przedział:  Wilson 95 %.
+Rodzaje błędów: „ucina program” (lądowanie > start + 2 s: widz traci początek programu), „za wcześnie” (zostaje
+reklama / poprzedni program), „przewinął bez reklam” (dla „samo P” przewinięcie gdzie indziej niż na zmianę programu).
+Czas do wyniku: odtworzenie planera na zapisanych wynikach okna (sprawdzane z zapisem przebiegu) i model czasu
+z replay.py (zmierzone 6.12: runda próbek z cięciem TS par 4/6/8 = 1,07/1,11/1,17 s, fala pełnych fragmentów
+FULL_ROUND), opcjonalnie --bandwidth Mb/s.
+
+Użycie: eval_holdout2.py [--out out_holdout2] [--bandwidth 100] [--md wynik.md] [--json wynik.json] [--list]
+"""
+import argparse, collections, json, math, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+import replay as rp  # noqa: E402
+import adskip_detect as ad  # noqa: E402
+
+ROUND = {4: 1.07, 6: 1.11, 8: 1.17}        # runda próbek z cięciem TS (par_bench.py 6.12)
+VARIANTS = [("par6", 6, "warm/ncc/mainbest"), ("par4", 4, "par4:warm/ncc/mainbest"),
+            ("par8", 8, "par8:warm/ncc/mainbest")]
+LO, HI = -120.0, 480.0                      # okno szukania planera
+
+
+def tag(ch, epg):
+    return re.sub(r"[^\w-]+", "_", ch).strip("_") + "_" + epg.replace("-", "").replace(" ", "_").replace(":", "") + "Z"
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (float("nan"),) * 3
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return p, max(0.0, c - h), min(1.0, c + h)
+
+
+def grid_from_window(win, seg):
+    """Siatka okna jak w adprobe (wszystkie fragmenty −180…+480), z None tam, gdzie próbka się nie udała
+    (brak wiersza: dziura w czasach > 1,5 × długość fragmentu)."""
+    grid, score = [], []
+    for k, r in enumerate(win):
+        if k:
+            gap = r["off"] - win[k - 1]["off"]
+            miss = int(round(gap / seg)) - 1 if gap > 1.5 * seg else 0
+            for j in range(miss):
+                grid.append(round(win[k - 1]["off"] + (j + 1) * gap / (miss + 1), 1))
+                score.append(None)
+        grid.append(r["off"])
+        score.append(r["score"])
+    return grid, score
+
+
+def replay_time(w, v, par, probe_s, M=0.0):
+    """Odtwarza planer (pobieranie na zapas jak w przebiegu) → (zgodne z zapisem?, czas [s], planer, zapas)."""
+    grid, score = grid_from_window(w["window"], w["segment_s"])
+    thr = v["thr"]
+    pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], M=M, lo=LO, hi=HI, par=par)
+    fetched, spec_round = set(), {}
+    while True:
+        wave = pl.next_wave()
+        if not wave:
+            break
+        if len(wave) < pl.par:
+            new = pl.speculative_boundary(pl.par - len(wave), fetched)
+            fetched.update(new)
+            spec_round.update({i: pl.rounds for i in new})
+        for i in wave:
+            pl.feed(i, score[i])
+    b, state, why = pl.result
+    same = (state == v["state"] and pl.rounds == v["rounds"] and len(pl.asked) == v["probes"]
+            and (b is None) == (v["seg_b"] is None) and (b is None or abs(grid[b] - v["start_seg_off"]) < 0.11))
+    if b is None:
+        return same, round(pl.rounds * probe_s, 2), pl, fetched
+    used = set(v["boundary"]["used"]) if v.get("boundary") else set(range(pl.boundary[0], b + 1))
+    st1 = set(range(pl.boundary[0], b + 1))
+    stages = [len((used & st1) - fetched), len(used - st1 - fetched)]
+    per_round = collections.Counter(spec_round.values())
+    spec_r = [[(spec_round[i], per_round[spec_round[i]]) for i in used & st1 & fetched],
+              [(spec_round[i], per_round[spec_round[i]]) for i in (used - st1) & fetched]]
+    return same, round(rp.est_time(pl.rounds, probe_s, par, stages, spec_r, w["segment_s"]), 2), pl, fetched
+
+
+def judge(g, land, state):
+    """→ (ścisła ok, łagodna ok, rodzaj wyniku, błąd [s] albo None)."""
+    start = g["start"]
+    skipped = not state.startswith("samo P") and land is not None and land > 0.5
+    if g.get("expect") == "samo P":
+        strict = not skipped
+        if strict:
+            return True, True, "ok (bez przewijania)", None
+        err = round(land - start, 1)
+        lo = min(start - 5.0, g.get("ok_from", start - 5.0))
+        if lo <= land <= start + 2.0:
+            return False, True, "przewinął na zmianę programu", err
+        return False, False, ("ucina program" if land > start + 2.0 else "przewinął bez reklam"), err
+    if land is None:
+        return False, False, "brak lądowania", None
+    err = round(land - start, 1)
+    strict = -5.0 <= err <= 2.0
+    lenient = strict or (g.get("ok_from") is not None and g["ok_from"] <= land <= start + 2.0)
+    if strict:
+        kind = "ok"
+    elif lenient:
+        kind = "ok łagodnie (plansza przed startem)"
+    elif err > 2.0:
+        kind = "ucina program"
+    elif state.startswith(("samo", "brak", "limit")) or land == 0.0:
+        kind = "nie przewinął (zostaje reklama/zapowiedzi)"
+    else:
+        kind = "za wcześnie (zostaje część reklam/zapowiedzi)"
+    return strict, lenient, kind, err
+
+
+def category(g):
+    """Rodzaj przejścia (prawda) w kilku grupach."""
+    k = g["kind"]
+    if "poza oknem" in k:
+        return "start poza oknem −120…+480 s"
+    if g.get("expect") == "samo P":
+        return "bez reklam (zmiana programu / ciągła transmisja)"
+    if "zapowied" in k:
+        return "tylko zapowiedzi kanału"
+    return "reklamy przed startem"
+
+
+def outside(g):
+    s = g["start"]
+    return s < LO or s > HI
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="out_holdout2")
+    ap.add_argument("--gt", default="ground_truth_holdout2.json")
+    ap.add_argument("--selection", default="holdout2_selection.json")
+    ap.add_argument("--bandwidth", type=float)
+    ap.add_argument("--md")
+    ap.add_argument("--json")
+    ap.add_argument("--list", action="store_true", help="tabela wszystkich programów (wariant główny)")
+    a = ap.parse_args()
+    rp.FULL_MODEL, rp.BANDWIDTH = "measured", a.bandwidth
+    sel = json.load(open(os.path.join(HERE, a.selection)))
+    gt = json.load(open(os.path.join(HERE, a.gt)))
+    lines = []
+    P = lambda s="": (lines.append(s), print(s))
+
+    recs, missing = [], []
+    for p in sel:
+        key = "%s|%s" % (p["channel"], p["epg_start_utc"])
+        f = os.path.join(HERE, a.out, tag(p["channel"], p["epg_start_utc"]), "wyniki.json")
+        if key not in gt or not os.path.exists(f):
+            missing.append((key, "brak wyniki.json" if not os.path.exists(f) else "brak etykiety"))
+            continue
+        w = json.load(open(f))
+        g = gt[key]
+        r = {"key": key, "p": p, "g": g, "out": outside(g)}
+        for name, par, vk in VARIANTS:
+            v = w["variants"][vk]
+            s, l, kind, err = judge(g, v["landing"], v["state"])
+            same, t, _, _ = replay_time(w, v, par, ROUND[par])
+            r[name] = {"strict": s, "lenient": l, "kind": kind, "err": err, "land": v["landing"], "state": v["state"],
+                       "probes": v["probes"], "rounds": v["rounds"], "t": t, "replay_same": same,
+                       "full": (v.get("boundary") or {}).get("full_segments", 0), "failed": len(v["failed"])}
+        recs.append(r)
+
+    P("## Holdout 2: %d programów z oceną, %d z %d kanałów nowych" % (
+        len(recs), sum(r["p"]["new_channel"] for r in recs), len({r["p"]["channel"] for r in recs})))
+    P()
+    for k, why in missing:
+        P("- poza oceną: %s (%s)" % (k, why))
+    P()
+    bw = (", łącze %g Mb/s" % a.bandwidth) if a.bandwidth else ", bez ograniczenia łącza (jak w pomiarze z chmury)"
+    P("### Skuteczność i czas (model czasu: zmierzony 6.12%s)" % bw)
+    P()
+    P("| Wariant | zbiór | n | ścisła | 95 % CI | łagodna | 95 % CI | ucina program | czas śr. | mediana | p90 | ≤ 5 s | odtworzenie = zapis |")
+    P("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    summary = {}
+    for name, par, _ in VARIANTS:
+        for subset, rs in (("wszystkie", recs), ("start w oknie", [r for r in recs if not r["out"]])):
+            n = len(rs)
+            ks, kl = sum(r[name]["strict"] for r in rs), sum(r[name]["lenient"] for r in rs)
+            ps, l1, h1 = wilson(ks, n)
+            pl_, l2, h2 = wilson(kl, n)
+            cut = sum(r[name]["kind"] == "ucina program" for r in rs)
+            ts = sorted(r[name]["t"] for r in rs)
+            p90 = ts[min(len(ts) - 1, int(math.ceil(0.9 * len(ts))) - 1)]
+            same = sum(r[name]["replay_same"] for r in rs)
+            P("| %s (cięcie TS, runda %.2f s) | %s | %d | %d (%.1f %%) | %.1f–%.1f %% | %d (%.1f %%) | %.1f–%.1f %% | %d | %.2f s | %.2f s | %.2f s | %d/%d | %d/%d |" % (
+                name, ROUND[par], subset, n, ks, 100 * ps, 100 * l1, 100 * h1, kl, 100 * pl_, 100 * l2, 100 * h2,
+                cut, sum(ts) / n, ts[n // 2] if n % 2 else (ts[n // 2 - 1] + ts[n // 2]) / 2, p90,
+                sum(t <= 5.0 for t in ts), n, same, n))
+            summary["%s/%s" % (name, subset)] = {"n": n, "strict": ks, "lenient": kl, "cut": cut,
+                                                 "mean_t": round(sum(ts) / n, 2), "le5": sum(t <= 5.0 for t in ts)}
+    P()
+
+    def breakdown(title, fn, name="par6"):
+        P("### Wariant %s według: %s" % (name, title))
+        P()
+        P("| %s | n | ścisła | łagodna | ucina program | czas śr. |" % title)
+        P("|---|---|---|---|---|---|")
+        groups = collections.OrderedDict()
+        for r in sorted(recs, key=lambda r: str(fn(r))):
+            groups.setdefault(fn(r), []).append(r)
+        for k, rs in groups.items():
+            n = len(rs)
+            ks, kl = sum(r[name]["strict"] for r in rs), sum(r[name]["lenient"] for r in rs)
+            P("| %s | %d | %d (%.0f %%) | %d (%.0f %%) | %d | %.2f s |" % (
+                k, n, ks, 100 * ks / n, kl, 100 * kl / n, sum(r[name]["kind"] == "ucina program" for r in rs),
+                sum(r[name]["t"] for r in rs) / n))
+        P()
+
+    breakdown("typ kanału", lambda r: r["p"]["channel_type"])
+    breakdown("kanał nowy / ze starych zbiorów", lambda r: "nowy kanał" if r["p"]["new_channel"] else "kanał ze starych zbiorów")
+    breakdown("pora", lambda r: r["p"]["slot"])
+    breakdown("dzień (EPG, czas polski)", lambda r: r["p"]["local"][:5])
+    breakdown("rodzaj przejścia (prawda)", lambda r: category(r["g"]))
+
+    P("### Skutek dla widza (względem odtwarzania od startu z EPG bez tej funkcji)")
+    P()
+    P("| Wariant | poprawnie | bez szkody (nie przewinął albo zostaje część reklam) | szkodliwie (przewinął w głąb programu) |")
+    P("|---|---|---|---|")
+    for name, _, _ in VARIANTS:
+        harm = [r for r in recs if not r[name]["strict"] and r[name]["land"] is not None
+                and r[name]["land"] > 0.5 and r[name]["land"] > r["g"]["start"] + 2.0]
+        ok = sum(r[name]["strict"] for r in recs)
+        P("| %s | %d (%.1f %%) | %d (%.1f %%) | %d (%.1f %%): %s |" % (
+            name, ok, 100 * ok / len(recs), len(recs) - ok - len(harm), 100 * (len(recs) - ok - len(harm)) / len(recs),
+            len(harm), 100 * len(harm) / len(recs), ", ".join("%s %+.0f s" % (r["key"].split("|")[0].replace("PL: ", ""),
+                                                                               r[name]["land"] - r["g"]["start"]) for r in harm)))
+    P()
+    P("### Rodzaje wyników (wariant par6)")
+    P()
+    c = collections.Counter(r["par6"]["kind"] for r in recs)
+    for k, n in c.most_common():
+        P("- %s: %d" % (k, n))
+    P()
+    P("### Programy z błędem (wariant par6, ścisła)")
+    P()
+    P("| program | tytuł | prawda | rodzaj | lądowanie | stan | błąd | wynik |")
+    P("|---|---|---|---|---|---|---|---|")
+    for r in recs:
+        v = r["par6"]
+        if not v["strict"]:
+            P("| %s | %s | %s%s | %s | %s | %s | %s | %s |" % (
+                r["key"], r["p"]["title"][:40], r["g"]["start"], " (samo P)" if r["g"].get("expect") else "",
+                r["g"]["kind"], v["land"], v["state"], v["err"], v["kind"]))
+    P()
+    if a.list:
+        P("### Wszystkie programy (par6)")
+        P()
+        P("| program | prawda | ląd | błąd | wynik | próbki | rundy | pełne | czas |")
+        P("|---|---|---|---|---|---|---|---|---|")
+        for r in recs:
+            v = r["par6"]
+            P("| %s | %s | %s | %s | %s | %d | %d | %d | %.2f |" % (r["key"], r["g"]["start"], v["land"], v["err"],
+                                                              v["kind"], v["probes"], v["rounds"], v["full"], v["t"]))
+    if a.md:
+        open(a.md, "w").write("\n".join(lines) + "\n")
+    if a.json:
+        json.dump({"summary": summary, "missing": missing,
+                   "programs": [{"key": r["key"], "title": r["p"]["title"], "channel_type": r["p"]["channel_type"],
+                                 "slot": r["p"]["slot"], "new_channel": r["p"]["new_channel"], "gt": r["g"],
+                                 **{n: r[n] for n, _, _ in VARIANTS}} for r in recs]},
+                  open(a.json, "w"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/eval_holdout2.py =====
+
+
+===== PLIK: prototype/test_adskip.py =====
+
+#!/usr/bin/env python3
+"""Deterministyczne testy StartPlanner, land() i ChannelModel na syntetycznych danych odwzorowujących
+przypadki z 4–5.12.2026 oraz testy regresji poprawek z 6.12 (P1–P9 z analizy zewnętrznej).
+Uruchom: python3 -I test_adskip.py (bez sieci, bez ffmpeg)."""
+import os, sys
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import adskip_detect as ad  # noqa: E402
+
+SEG = 6.5
+GRID = [round(-180 + SEG * i, 2) for i in range(int(800 / SEG))]
+ENTER, EXIT = 0.5, 0.3
+
+
+def run(score_at, par=4, M=0.0, fail=(), spec=False):
+    """score_at(t) → wynik pierwszej klatki kluczowej fragmentu zaczynającego się w t.
+    fail: indeksy fragmentów, których próbka się nie udaje (planer dostaje None)."""
+    pl = ad.StartPlanner(GRID, ENTER, EXIT, M=M, par=par)
+    pl.spec = set()
+    while True:
+        w = pl.next_wave()
+        if not w:
+            break
+        if spec and len(w) < par:
+            pl.spec.update(pl.speculative_boundary(par - len(w), pl.spec))
+        for i in w:
+            pl.feed(i, None if i in fail else score_at(GRID[i]))
+    b, state, why = pl.result
+    return (None if b is None else GRID[b]), state, pl
+
+
+def blocks(*rs, dips=()):
+    """Wynik 1,0 poza blokami R [a, b); 0,0 w blokach; pojedyncze ciemne sceny w `dips`."""
+    def f(t):
+        if any(abs(t - d) < 0.1 for d in dips):
+            return 0.1
+        return 0.0 if any(a <= t < b for a, b in rs) else 1.0
+    return f
+
+
+def check(name, cond, info=""):
+    print("%-58s %s %s" % (name, "OK " if cond else "BŁĄD", info))
+    return cond
+
+
+ok = True
+# TV4 5.12: pojedynczy spot przy −26 s, blok +1…+17,7 s (3 fragmenty), krok 30 s go przeskakiwał
+t4 = [g for g in GRID if -27 < g < -20]
+tv4 = blocks((t4[0], t4[0] + SEG), (0.5, 17.7))
+PARS = (1, 4, 6, 8)
+for par in PARS:
+    s, st, _ = run(tv4, par)
+    ok &= check("TV4: blok 17 s po EPG znaleziony (par=%d)" % par, s is not None and 17.7 <= s <= 17.7 + SEG, (s, st))
+# Polsat 5.12: blok +36…+57 s i pojedyncza ciemna scena programu przy ~+102 s
+d = [g for g in GRID if 100 < g < 107][0]
+pol = blocks((-30, 0), (36, 57), dips=(d,))
+for par in PARS:
+    s, st, _ = run(pol, par)
+    ok &= check("Polsat: ciemna scena w oknie potwierdzenia (par=%d)" % par, s is not None and 55 <= s <= 64, (s, st))
+# TVP Info 5.12: logo przez całe okno, jedna ciemna klatka przy −167 s → samo P
+d2 = [g for g in GRID if -170 < g < -160][0]
+for par in PARS:
+    s, st, _ = run(blocks(dips=(d2, d2 - 60, 40.0)), par)
+    ok &= check("TVP Info: brak bloku → samo P (par=%d)" % par, s is None and st == "samo P", (s, st))
+# Blok tuż przed oknem: −150…−125 s (poprzedni program) → nie przewijaj
+for par in PARS:
+    s, st, _ = run(blocks((-150, -125)), par)
+    ok &= check("blok przed EPG−120 s → nie przewijaj (par=%d)" % par, s is None, (s, st))
+# TVN 5.12: napisy z logo, reklamy +50…+99 s
+for par in PARS:
+    s, st, _ = run(blocks((50, 99.4)), par)
+    ok &= check("TVN: P→R→P (par=%d)" % par, s is not None and 99 <= s <= 106 and st == "P→R→P", (s, st))
+# Przerwa w programie po EPG+180 s → samo P
+for par in PARS:
+    s, st, _ = run(blocks((240, 400)), par)
+    ok &= check("blok po EPG+180 s → samo P, przerwa w programie (par=%d)" % par, s is None, (s, st))
+
+# ── regresja P1: nieudana próbka (None) to „nieznany”, nie reklama ──
+# Program bez reklam, trzy sąsiednie próbki nie przychodzą (timeout). Jako 0,0 dawały „blok R” ≥ 15 s.
+m0 = max(i for i, g in enumerate(GRID) if g <= 0)     # fragment z EPG (jak seg_of(M=0))
+k = 3
+lost = {m0, m0 + k, m0 + 2 * k, m0 + 1, m0 + 2, m0 + k + 1, m0 + k + 2}
+for par in PARS:
+    s, st, pl = run(blocks(), par, fail=lost)
+    ok &= check("P1: utracone próbki w programie → samo P (par=%d)" % par, s is None and st == "samo P", (s, st))
+for lost in ({m0 + 2 * k}, {m0 + k}):            # próbka za blokiem / jedyna próbka w bloku
+    for par in PARS:
+        s, st, pl = run(tv4, par, fail=lost)
+        ok &= check("P1: utracone %s → blok znaleziony (par=%d)" % (sorted(lost), par),
+                    s is not None and 17.7 <= s <= 17.7 + SEG, (s, st, sorted(pl.failed)))
+# długości bloku nie da się sprawdzić (fragment przed blokiem nieudany) → bez przewijania, nie „brak” w pół drogi
+for par in PARS:
+    s, st, pl = run(tv4, par, fail={m0 + 1, m0 + k})
+    ok &= check("P1: utracone %s → blok albo bez przewijania (par=%d)" % (sorted({m0 + 1, m0 + k}), par),
+                (s is not None and 17.7 <= s <= 17.7 + SEG) or s is None, (s, st, len(pl.asked)))
+# zawężanie niemożliwe (fragment pomiędzy nieudany) → granica (a, b) szersza niż 1 fragment
+s, st, pl = run(tv4, 4, fail={m0 + k + 1})
+ok &= check("P1: nieudany fragment przy granicy → przedział a…b do pełnego pobrania",
+            s is not None and pl.boundary[1] - pl.boundary[0] >= 1 and GRID[pl.boundary[0]] < 17.7 <= s, (s, pl.boundary))
+# ── regresja P4: par=1 bez ZeroDivisionError, P6: limit próbek rośnie z par ──
+ok &= check("P6: max_probes = max(28, 5·par+8)", [ad.StartPlanner(GRID, ENTER, EXIT, par=p).max_probes for p in PARS]
+            == [28, 28, 38, 48])
+# ── regresja P6: skoki „same R” nie wychodzą poza hi ──
+for par in (4, 8):
+    s, st, pl = run(blocks((-500, 2000)), par)
+    hi_i = pl.seg_of(pl.hi)
+    ok &= check("P6: same R, wszystkie próbki ≤ hi (par=%d)" % par, s is None and max(pl.asked) <= hi_i,
+                (st, max(GRID[i] for i in pl.asked)))
+# ── P8: pełne fragmenty granicy na zapas trafiają w granicę ──
+s, st, pl = run(tv4, 4, spec=True)
+b = GRID.index(s)
+ok &= check("P8: na zapas pobrane b i b−1", {b, b - 1} <= pl.spec, (b, sorted(pl.spec)))
+# ── regresja P3: histereza od pierwszej jednoznacznej próbki ──
+ok &= check("P3: niejednoznaczna próbka na lewym brzegu nie tworzy R",
+            ad.hysteresis([0.36, 0.9, 0.9, 0.2, 0.4, 0.6], ENTER, EXIT) == [True, True, True, False, False, True])
+ok &= check("P3: same niejednoznaczne → próg w połowie", ad.hysteresis([0.42, 0.45], ENTER, EXIT) == [True, True]
+            and ad.hysteresis([], ENTER, EXIT) == [])
+# ── regresja P9: parowanie ciszy (ujemny start, osierocony koniec, start bez końca) ──
+txt = ("[silencedetect] silence_end: 0.5 | silence_duration: 0.5\n[silencedetect] silence_start: -0.015\n"
+       "[silencedetect] silence_end: 0.4\n[silencedetect] silence_start: 2.0\n[silencedetect] silence_end: 3.0\n"
+       "[silencedetect] silence_start: 5.0\n")
+pairs = ad._pairs(txt, r"silence_start: (-?[\d.]+)", r"silence_end: (-?[\d.]+)", 0.0)
+ok &= check("P9: _pairs sekwencyjnie", pairs == [(-0.015, 0.4), (2.0, 3.0), (5.0, 6.0)], pairs)
+
+# land(): TVN 24 — czerń 4,3 s kończy się 13,5 s przed logo (czołówka bez belki)
+kf = [(t / 2, 0.0) for t in range(0, 38)] + [(19.5 + t / 2, 0.9) for t in range(0, 20)]
+x, tl, why = ad.land(kf, ENTER, EXIT, silence=[(1.4, 5.6)], black=[(1.7, 6.0)])
+ok &= check("land TVN 24: koniec długiej czerni 13,5 s przed logo", abs(x - 6.0) < 0.01, (x, tl, why))
+# land(): TV4 — krótka cisza między spotami 12 s przed logo → ignoruj, 1,5 s przed logo
+kf = [(t / 2, 0.0) for t in range(0, 38)] + [(19.6 + t / 2, 0.9) for t in range(0, 20)]
+x, tl, why = ad.land(kf, ENTER, EXIT, silence=[(7.2, 7.6)])
+ok &= check("land TV4: krótka cisza między spotami ignorowana", abs(x - 18.1) < 0.01, (x, tl, why))
+# land(): Polsat News — krótka cisza 2,3 s przed logo → koniec ciszy
+x, tl, why = ad.land([(15.0, 0.0), (18.2, 0.0), (19.3, 0.53), (20.1, 0.53)], ENTER, EXIT, silence=[(16.8, 17.0)])
+ok &= check("land Polsat News: krótka cisza tuż przed logo", abs(x - 17.0) < 0.01, (x, tl, why))
+# land(): Nowa TV 5.12 — czołówka z logo od +45,9 s, dwa błyski bez logo (0,5 s i 0,9 s) przy +53,6 i +56,2 s
+kf = [(36.9, 0.0), (39.0, 0.02), (42.9, 0.21), (44.8, 0.01), (45.9, 0.81), (48.0, 0.97), (49.0, 0.50),
+      (51.9, 0.97), (53.6, 0.25), (54.1, 0.73), (55.2, 0.60), (56.2, 0.0), (57.1, 0.97), (60.5, 0.91)]
+x, tl, why = ad.land(kf, 0.49, 0.30, silence=[(37.6, 37.9)])
+ok &= check("land Nowa TV: krótkie błyski bez logo nie przesuwają startu", tl == 45.9 and abs(x - 44.4) < 0.01,
+            (x, tl, why))
+# land(): zniknięcie logo > 6 s (np. dalsze reklamy) dalej przesuwa start za nie
+kf = [(0.0, 0.9), (2.0, 0.9), (4.0, 0.0), (8.0, 0.0), (11.0, 0.9), (13.0, 0.9)]
+x, tl, why = ad.land(kf, ENTER, EXIT)
+ok &= check("land: przerwa w logo 7 s → start po niej", tl == 11.0, (x, tl, why))
+# land(): TVN 24 z maską z 16 klatek — belka wjeżdża 0,30 → 0,40, t_logo 21,5 s; czerń kończy się 15,5 s
+# wcześniej, ale tylko 12,5 s przed początkiem narastania belki (18,5 s) → koniec czerni
+kf = [(t / 2, 0.0) for t in range(0, 37)] + [(18.5, 0.30), (19.5, 0.35), (20.5, 0.37), (21.5, 0.40), (22.5, 0.42)]
+x, tl, why = ad.land(kf, 0.378, 0.227, silence=[(1.4, 5.6)], black=[(1.7, 6.0)])
+ok &= check("land TVN 24 (zimna maska): okno liczone od narastania belki", tl == 21.5 and abs(x - 6.0) < 0.01,
+            (x, tl, why))
+# ── regresja P2: zdublowane PTS (TVP 1: 39,2 s z wynikami 0,16 i 0,72) ──
+kf = [(37.1, 0.40), (38.2, 0.45), (39.2, 0.161), (39.2, 0.721), (40.2, 0.80), (41.2, 0.82)]
+tl, idx = ad.find_logo(kf, ENTER, EXIT)
+ok &= check("P2: logo_rise z indeksem klatki przy zdublowanym PTS",
+            (tl, idx) == (39.2, 3) and ad.logo_rise(kf, tl, EXIT, idx=idx) == 39.2, (tl, idx))
+x, tl, why = ad.land(kf, ENTER, EXIT, black=[(19.0, 23.0)])   # stary kod: t_rise 37,1 → ląd 23,0
+ok &= check("P2: czerń 16 s przed logo poza oknem t_rise − 15 s", abs(x - 37.7) < 0.01, (x, tl, why))
+
+# ── P7: ROI-NCC = korelacja Pearsona na pełnoekranowym gradiencie (stara metoda) ──
+rng = np.random.default_rng(7)
+H, W = ad.H, ad.W
+logo = np.zeros((H, W), np.float32)
+logo[14:34, 330:372] = 200.0
+logo[20:28, 340:362] = 40.0                       # „litery” w logo
+frames = [np.clip(rng.normal(90, 35, (H, W)).astype(np.float32) + logo * (rng.random() > 0.3), 0, 255)
+          for _ in range(30)]
+m = ad.ChannelModel(frames)
+ok_n = m.main is not None
+worst = 0.0
+for g in frames[:10] + [np.clip(rng.normal(90, 35, (H, W)), 0, 255).astype(np.float32)]:
+    G = ad.gradients(g)[2]
+    ref = 0.0
+    for c in m.active:
+        y0, y1, x0, x1 = c["box"]
+        a = G[y0:y1, x0:x1][c["near"]]
+        if a.std() >= 1e-3:
+            tm = np.mean([ad.gradients(f)[2][y0:y1, x0:x1] for f in (frames[i] for i in m.kept)], axis=0)[c["near"]]
+            ref = max(ref, float(np.corrcoef(a, tm)[0, 1]))
+    worst = max(worst, abs(ref - m.score(g)))
+ok &= check("P7: ROI-NCC równe pełnoekranowej korelacji", ok_n and worst < 1e-4, "maks |Δ| %.1e" % worst)
+
+print("\nWSZYSTKO OK" if ok else "\nSĄ BŁĘDY")
+sys.exit(0 if ok else 1)
+===== KONIEC PLIKU: prototype/test_adskip.py =====
+
+
+===== PLIK: prototype/holdout2_select.py =====
+
+#!/usr/bin/env python3
+"""Wybór drugiego, niezależnego zbioru sprawdzającego (holdout 2) według reguły ustalonej z góry.
+
+Reguła (zapisana przed pobraniem czegokolwiek z tych programów):
+  * kanały: 21 kanałów z poprzednich zbiorów (inne programy) + 15 nowych polskich kanałów z reklamami
+    i catch-upem 7 dni (lista CHANNELS niżej, z typem kanału do raportu),
+  * dni: 3, 4 i 5 grudnia 2026 (EPG z nagłówka playlisty, epg.team/3.1.xml.gz, obejmuje 3–6.12),
+  * 3 pory startu (czas polski): rano 07:00–11:59, popołudnie 12:00–17:59, wieczór 18:00–22:59;
+    kanał nr ci w porze s bierze dzień (ci + s) mod 3, więc 3 programy kanału są z 3 różnych dni,
+  * program: długość z EPG 20–150 min, tytuł bez telezakupów / zakończenia programu, nie jeden
+    z 21 programów poprzednich zbiorów; wybór losowy (ziarno stałe) spośród pasujących; gdy w danej
+    porze i dniu nic nie pasuje: ta sama pora w kolejnym dniu,
+  * 36 kanałów × 3 = 108 kandydatów; losowo (to samo ziarno) 12 kanałów oddaje jeden program → 96.
+Wynik: holdout2_selection.json (kanał, start EPG w UTC, długość, tytuł, pora, typ kanału).
+
+Użycie: holdout2_select.py EPG.xml.gz PLAYLIST.m3u8 [--seed 2026] [--out holdout2_selection.json]
+Z playlisty czytane są tylko nazwy i tvg-id (bez adresów).
+"""
+import argparse, datetime as dt, gzip, html, json, random, re
+from zoneinfo import ZoneInfo
+
+PL = ZoneInfo("Europe/Warsaw")
+OLD = [  # (kanał, typ) — 21 kanałów z poprzednich zbiorów
+    ("PL: TVN", "ogólny"), ("PL: Polsat HD", "ogólny"), ("PL: TVN 24", "informacyjny"),
+    ("PL: Polsat News HD", "informacyjny"), ("PL: TVP Info", "informacyjny"), ("PL: TV4 HD", "ogólny"),
+    ("PL: TVP 1 HD", "ogólny"), ("PL: TVP 2 HD", "ogólny"), ("PL: TVN 7", "naziemny tematyczny"),
+    ("PL: Polsat 2 HD", "płatny rozrywkowy"), ("PL: TV Puls", "ogólny"), ("PL: TV 6", "naziemny tematyczny"),
+    ("PL: TTV", "naziemny tematyczny"), ("PL: Polsat Cafe HD", "płatny rozrywkowy"),
+    ("PL: TVN Style", "płatny rozrywkowy"), ("PL: TVN Turbo", "płatny rozrywkowy"),
+    ("PL: Stopklatka TV", "naziemny tematyczny"), ("PL: Nowa TV HD", "naziemny tematyczny"),
+    ("PL: TV Republika", "informacyjny"), ("PL: wPolsce.pl HD", "informacyjny"), ("PL: TVN 24 BiS", "informacyjny")]
+NEW = [  # (tvg-id, typ) — 15 nowych; nazwy z playlisty (jedna ma cyrylicę w nazwie, stąd tvg-id)
+    ("ch2185", "naziemny tematyczny"),   # Metro HD
+    ("ch2205", "naziemny tematyczny"),   # Zoom TV
+    ("ch968", "naziemny tematyczny"),    # WP
+    ("ch3724", "naziemny tematyczny"),   # Fokus TV HD
+    ("ch939", "naziemny tematyczny"),    # Super Polsat HD
+    ("ch947", "naziemny tematyczny"),    # TV Puls 2
+    ("ch930", "płatny rozrywkowy"),      # Polsat Play HD
+    ("ch962", "płatny rozrywkowy"),      # TVP Seriale
+    ("ch859", "płatny rozrywkowy"),      # AXN
+    ("ch879", "płatny rozrywkowy"),      # Comedy Central HD
+    ("ch881", "płatny rozrywkowy"),      # Discovery HD
+    ("ch941", "płatny rozrywkowy"),      # TLC HD
+    ("ch953", "płatny rozrywkowy"),      # TVN Fabula
+    ("ch932", "sportowy"),               # Polsat Sport 1 HD
+    ("ch891", "sportowy"),               # Eurosport 1 HD
+]
+OLD_PROGS = {  # 21 programów poprzednich zbiorów (kanał, start EPG UTC)
+    ("PL: TVN", "2026-12-04 16:55"), ("PL: Polsat HD", "2026-12-04 17:00"), ("PL: TVN 24", "2026-12-04 17:00"),
+    ("PL: Polsat News HD", "2026-12-04 17:00"), ("PL: TVP Info", "2026-12-04 17:30"), ("PL: TV4 HD", "2026-12-04 17:00"),
+    ("PL: TVP 1 HD", "2026-12-04 18:30"), ("PL: TVP 2 HD", "2026-12-05 12:05"), ("PL: TVN 7", "2026-12-04 18:00"),
+    ("PL: Polsat 2 HD", "2026-12-05 12:00"), ("PL: TV Puls", "2026-12-04 19:00"), ("PL: TV 6", "2026-12-05 12:10"),
+    ("PL: TTV", "2026-12-04 19:35"), ("PL: Polsat Cafe HD", "2026-12-05 12:00"), ("PL: TVN Style", "2026-12-04 19:50"),
+    ("PL: TVN Turbo", "2026-12-05 12:45"), ("PL: Stopklatka TV", "2026-12-04 18:40"), ("PL: Nowa TV HD", "2026-12-05 13:00"),
+    ("PL: TV Republika", "2026-12-04 19:45"), ("PL: wPolsce.pl HD", "2026-12-05 12:55"), ("PL: TVN 24 BiS", "2026-12-04 20:00")}
+DAYS = [dt.date(2026, 12, 3), dt.date(2026, 12, 4), dt.date(2026, 12, 5)]
+SLOTS = [("rano", 7, 12), ("popołudnie", 12, 18), ("wieczór", 18, 23)]
+EXCLUDE = re.compile(r"telezakup|zakończenie programu|top ?shop|mango|telesklep|tv okazje|teleshopping", re.I)
+
+
+def playlist(m3u):
+    out = {}
+    for line in open(m3u, encoding="utf-8", errors="replace"):
+        if line.startswith("#EXTINF"):
+            m = re.search(r'tvg-id="([^"]+)"', line)
+            if m:
+                out[m.group(1)] = line.rsplit(",", 1)[-1].strip()
+    return out
+
+
+def epg(path, ids):
+    progs = {i: [] for i in ids}
+    rx = re.compile(r'<programme channel="([^"]+)" start="(\d{14}) ([+-]\d{4})" stop="(\d{14}) ([+-]\d{4})">\s*'
+                    r'<title[^>]*>([^<]*)</title>', re.S)
+    text = gzip.open(path, "rt", encoding="utf-8").read()
+    for m in rx.finditer(text):
+        cid = m.group(1)
+        if cid not in progs:
+            continue
+        t0 = dt.datetime.strptime(m.group(2) + m.group(3), "%Y%m%d%H%M%S%z")
+        t1 = dt.datetime.strptime(m.group(4) + m.group(5), "%Y%m%d%H%M%S%z")
+        progs[cid].append((t0, t1, html.unescape(html.unescape(m.group(6))).strip()))
+    return progs
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("epg")
+    ap.add_argument("m3u")
+    ap.add_argument("--seed", default="2026")
+    ap.add_argument("--out", default="holdout2_selection.json")
+    a = ap.parse_args()
+    names = playlist(a.m3u)
+    by_name = {v: k for k, v in names.items()}
+    chans = [(by_name[n], n, t) for n, t in OLD] + [(i, names[i], t) for i, t in NEW]
+    progs = epg(a.epg, [c[0] for c in chans])
+    sel = []
+    for ci, (cid, name, typ) in enumerate(chans):
+        for s, (slot, h0, h1) in enumerate(SLOTS):
+            pick = None
+            for k in range(3):
+                day = DAYS[(ci + s + k) % 3]
+                cand = []
+                for t0, t1, title in progs[cid]:
+                    loc = t0.astimezone(PL)
+                    mins = (t1 - t0).total_seconds() / 60
+                    utc = t0.astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+                    if (loc.date() == day and h0 <= loc.hour < h1 and 20 <= mins <= 150 and not EXCLUDE.search(title)
+                            and (name, utc) not in OLD_PROGS and t0.second == 0):
+                        cand.append((utc, round(mins), title, loc.strftime("%d.%m %H:%M")))
+                if cand:
+                    pick = random.Random("%s:%s:%s" % (a.seed, name, slot)).choice(sorted(cand))
+                    fallback = k
+                    break
+            if pick is None:
+                print("brak programu:", name, slot)
+                continue
+            sel.append({"channel": name, "epg_start_utc": pick[0], "minutes": pick[1], "title": pick[2],
+                        "local": pick[3], "slot": slot, "channel_type": typ, "new_channel": ci >= len(OLD),
+                        "day_fallback": fallback})
+    rng = random.Random("%s:drop" % a.seed)
+    drop_ch = set(rng.sample([c[1] for c in chans], 12))
+    out = []
+    for name in [c[1] for c in chans]:
+        mine = [p for p in sel if p["channel"] == name]
+        if name in drop_ch and len(mine) > 2:
+            mine.remove(rng.choice(mine))
+        out.extend(mine)
+    json.dump(out, open(a.out, "w"), ensure_ascii=False, indent=1)
+    print("programów: %d, kanałów: %d" % (len(out), len({p["channel"] for p in out})))
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/holdout2_select.py =====
+
+
+===== PLIK: prototype/run_holdout2.py =====
+
+#!/usr/bin/env python3
+"""Uruchamia zamrożony detektor (frozen_holdout2/) na wszystkich programach holdout2_selection.json.
+
+Kanały równolegle (--jobs), programy jednego kanału po kolei (wspólna pamięć klatek kanału).
+Wyjście każdego programu idzie do pliku w out_holdout2/logs/, nie na ekran: wyniki detektora czytamy
+dopiero po oznaczeniu prawdy (oznaczanie na ślepo).
+
+Użycie: run_holdout2.py PLAYLIST.m3u8 [--jobs 3] [--out out_holdout2]
+"""
+import argparse, concurrent.futures as cf, json, os, re, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run_channel(m3u, progs, out):
+    done = []
+    for p in progs:
+        tag = re.sub(r"[^\w-]+", "_", p["channel"]).strip("_") + "_" + p["epg_start_utc"].replace("-", "").replace(
+            " ", "_").replace(":", "") + "Z"
+        log = os.path.join(out, "logs", tag + ".log")
+        if os.path.exists(log) and "══" in open(log, encoding="utf-8", errors="replace").read():
+            done.append((tag, 0, 0.0))
+            continue
+        cmd = [sys.executable, "-I", os.path.join(HERE, "frozen_holdout2", "adprobe.py"), m3u,
+               "--channel", p["channel"], "--epg-start", p["epg_start_utc"], "--tz", "UTC",
+               "--duration", str(p["minutes"]), "--quick", "--par", "6", "--extra-par", "4,8", "--ts-cut",
+               "--probe-s", "1.11", "--workers", "6", "--out", out]
+        t0 = time.monotonic()
+        rc = 1
+        for attempt in range(2):
+            with open(log, "w") as f:
+                rc = subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=HERE)
+            if rc == 0:
+                break
+            time.sleep(5)
+        done.append((tag, rc, time.monotonic() - t0))
+        print("%s rc=%d %.0f s" % (tag, rc, time.monotonic() - t0), flush=True)
+    return done
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("m3u")
+    ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--out", default="out_holdout2")
+    ap.add_argument("--selection", default="holdout2_selection.json")
+    a = ap.parse_args()
+    sel = json.load(open(os.path.join(HERE, a.selection)))
+    out = os.path.join(HERE, a.out)
+    os.makedirs(os.path.join(out, "logs"), exist_ok=True)
+    by_ch = {}
+    for p in sel:
+        by_ch.setdefault(p["channel"], []).append(p)
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        res = [r for rs in ex.map(lambda ps: run_channel(a.m3u, ps, out), by_ch.values()) for r in rs]
+    bad = [r for r in res if r[1] != 0]
+    print("gotowe: %d programów, błędy: %d %s" % (len(res), len(bad), [b[0] for b in bad]))
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/run_holdout2.py =====
+
+
+===== PLIK: prototype/gt_sheet.py =====
+
+#!/usr/bin/env python3
+"""Arkusze do oznaczania prawdziwego startu programu NA ŚLEPO (bez wyników detektora).
+
+overview: pierwsze klatki kolejnych fragmentów z pamięci klatek (out_holdout2/<kanał>_frames, kolorowe
+          podglądy zapisane przy pobieraniu), podpisane tylko czasem względem EPG. Bez wyników, progów
+          i bez zaznaczenia, co wybrał detektor.
+dense:    pełne fragmenty pokrywające [OD, DO] (s względem EPG): klatki w kolorze co --step s (yadif),
+          czas względem EPG w tej samej podstawie co detektor (od pierwszej klatki kluczowej fragmentu),
+          oraz lista ciszy i czerni w tym przedziale.
+
+Użycie:
+  gt_sheet.py overview --channel "PL: TVN" --epg "2026-12-03 10:30" [--out out_holdout2] [--lo -150 --hi 330]
+              [--fetch PLAYLIST.m3u8 --suffix _b]   # klatki spoza okna detektora: pobierz
+  gt_sheet.py dense PLAYLIST.m3u8 --channel "PL: TVN" --epg "2026-12-03 10:30" --range 40:60 [--step 0.5]
+Arkusze trafiają do out_holdout2/gt/. Tokeny z playlisty nie są zapisywane.
+"""
+import argparse, datetime as dt, glob, os, re, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import adskip_detect as ad  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def slug(ch):
+    return re.sub(r"[^\w-]+", "_", ch).strip("_")
+
+
+def epg_ts(s):
+    return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def tag(ch, epg):
+    return slug(ch) + "_" + epg.replace("-", "").replace(" ", "_").replace(":", "") + "Z"
+
+
+def overview(a):
+    S = epg_ts(a.epg)
+    cache = os.path.join(HERE, a.out, slug(a.channel) + "_frames")
+    if a.fetch:                      # brakujące klatki (np. poza oknem detektora −180…+480 s): pobierz
+        from adprobe import channels, media, Frames
+        import concurrent.futures as cf, time
+        live = channels(a.fetch)[a.channel]
+        segs = media("%s&utc=%d&lutc=%d" % (live, int(S + min(a.lo, -150)) - 30, int(time.time())))
+        fr = Frames(cache, 700_000, cut=True)
+        need = [s for s in segs if a.lo <= s["wall"] - S <= a.hi]
+        with cf.ThreadPoolExecutor(6) as ex:
+            list(ex.map(fr.get, need))
+    items = []
+    for jpg in glob.glob(os.path.join(cache, "*.jpg")):
+        k = os.path.basename(jpg)[:-4]
+        if not k.isdigit():
+            continue
+        off = int(k) / 1000 - S
+        if a.lo <= off <= a.hi:
+            items.append((off, jpg))
+    items.sort()
+    cols, w, h = a.cols, a.w, a.w * 9 // 16
+    sh = Image.new("RGB", (cols * w, ((len(items) + cols - 1) // cols) * (h + 14)), "black")
+    d = ImageDraw.Draw(sh)
+    for k, (off, jpg) in enumerate(items):
+        x, y = (k % cols) * w, (k // cols) * (h + 14)
+        sh.paste(Image.open(jpg).convert("RGB").resize((w - 2, h)), (x, y + 14))
+        d.text((x + 3, y + 1), "%+.1f" % off, fill="yellow")
+    os.makedirs(os.path.join(HERE, a.out, "gt"), exist_ok=True)
+    path = os.path.join(HERE, a.out, "gt", tag(a.channel, a.epg) + "_overview%s.jpg" % a.suffix)
+    sh.save(path, quality=80)
+    print(path, "klatek:", len(items))
+
+
+def frames_rgb(ts, step, w, h):
+    """Klatki w kolorze co `step` s: [(czas od pierwszej klatki kluczowej, obraz)]."""
+    vf = "yadif,showinfo,select='isnan(prev_selected_t)+gte(t-prev_selected_t\\,%s)',scale=%d:%d,showinfo" % (
+        step - 0.01, w, h)
+    r = subprocess.run(["ffmpeg", "-v", "info", "-nostats", "-i", ts, "-map", "0:v:0", "-vf", vf, "-vsync", "0",
+                        "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"], capture_output=True, timeout=180)
+    err = r.stderr.decode("utf-8", "replace")
+    # dwa showinfo: pierwszy widzi wszystkie klatki (szukamy pierwszej kluczowej), drugi tylko wybrane
+    lines = [ln for ln in err.splitlines() if "Parsed_showinfo" in ln and "pts_time:" in ln]
+    first = [ln for ln in lines if "Parsed_showinfo_1" in ln]
+    sel = [ln for ln in lines if "Parsed_showinfo_4" in ln]
+    key0 = next((float(re.search(r"pts_time:(-?[\d.]+)", ln).group(1)) for ln in first if "iskey:1" in ln), None)
+    if key0 is None and first:
+        key0 = float(re.search(r"pts_time:(-?[\d.]+)", first[0]).group(1))
+    times = [float(re.search(r"pts_time:(-?[\d.]+)", ln).group(1)) - key0 for ln in sel]
+    n = min(len(times), len(r.stdout) // (w * h * 3))
+    return [(times[k], np.frombuffer(r.stdout[k * w * h * 3:(k + 1) * w * h * 3], np.uint8).reshape(h, w, 3))
+            for k in range(n)]
+
+
+def dense(a):
+    from adprobe import channels, media, Frames
+    import time
+    S = epg_ts(a.epg)
+    t1, t2 = (float(x) for x in a.range.split(":"))
+    live = channels(a.m3u)[a.channel]
+    segs = media("%s&utc=%d&lutc=%d" % (live, int(S + min(t1, -150)) - 30, int(time.time())))
+    fr = Frames(os.path.join(HERE, a.out, slug(a.channel) + "_frames"), 700_000)
+    idx = [i for i, s in enumerate(segs) if s["wall"] - S + s["dur"] > t1 and s["wall"] - S < t2]
+    rows, sil, blk = [], [], []
+    for i in idx:
+        p = fr.full(segs[i])
+        base = segs[i]["wall"] - S
+        for t, img in frames_rgb(p, a.step, a.w, a.w * 9 // 16):
+            if t1 - 0.01 <= base + t <= t2 + 0.01:
+                rows.append((base + t, img))
+        sil += [(base + x, base + y) for x, y in ad.silences(p)]
+        blk += [(base + x, base + y) for x, y in ad.blacks(p)]
+    rows.sort(key=lambda r: r[0])
+    cols, w, h = a.cols, a.w, a.w * 9 // 16
+    sh = Image.new("RGB", (cols * w, ((len(rows) + cols - 1) // cols) * (h + 14)), "black")
+    d = ImageDraw.Draw(sh)
+    for k, (t, img) in enumerate(rows):
+        x, y = (k % cols) * w, (k // cols) * (h + 14)
+        sh.paste(Image.fromarray(img).resize((w - 2, h)), (x, y + 14))
+        d.text((x + 3, y + 1), "%+.1f" % t, fill="yellow")
+    os.makedirs(os.path.join(HERE, a.out, "gt"), exist_ok=True)
+    path = os.path.join(HERE, a.out, "gt", tag(a.channel, a.epg) + "_dense_%g_%g.jpg" % (t1, t2))
+    sh.save(path, quality=82)
+    print(path, "klatek:", len(rows), "fragmenty od:", ["%+.1f" % (segs[i]["wall"] - S) for i in idx])
+    print("cisza:", ["%+.1f…%+.1f" % s for s in sil if s[1] >= t1 - 3 and s[0] <= t2 + 3])
+    print("czerń:", ["%+.1f…%+.1f" % b for b in blk if b[1] >= t1 - 3 and b[0] <= t2 + 3])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="mode", required=True)
+    o = sub.add_parser("overview")
+    o.add_argument("--channel", required=True)
+    o.add_argument("--epg", required=True, help="start EPG UTC 'RRRR-MM-DD GG:MM'")
+    o.add_argument("--out", default="out_holdout2")
+    o.add_argument("--lo", type=float, default=-150)
+    o.add_argument("--hi", type=float, default=330)
+    o.add_argument("--cols", type=int, default=8)
+    o.add_argument("--w", type=int, default=200)
+    o.add_argument("--fetch", metavar="PLAYLIST", help="pobierz brakujące klatki z tego M3U")
+    o.add_argument("--suffix", default="")
+    d = sub.add_parser("dense")
+    d.add_argument("m3u")
+    d.add_argument("--channel", required=True)
+    d.add_argument("--epg", required=True)
+    d.add_argument("--range", required=True, help="OD:DO w s względem EPG")
+    d.add_argument("--step", type=float, default=0.5)
+    d.add_argument("--out", default="out_holdout2")
+    d.add_argument("--cols", type=int, default=6)
+    d.add_argument("--w", type=int, default=264)
+    a = ap.parse_args()
+    overview(a) if a.mode == "overview" else dense(a)
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/gt_sheet.py =====
+
+
+===== PLIK: prototype/full_bench.py =====
+
+#!/usr/bin/env python3
+"""Pomiar u dostawcy: ile trwa pobranie PEŁNYCH fragmentów granicy przy kilku połączeniach naraz.
+
+Do tej pory model czasu zakładał prędkość zmierzoną dla jednego połączenia (pełny fragment ~4,8 ×
+szybciej niż trwa). Tu mierzymy fale:
+  * N pełnych fragmentów naraz, N ∈ {1, 2, 3, 4, 6, 8} (pobranie granicy po zakończeniu szukania),
+  * fale mieszane jak przy pobieraniu na zapas (speculative_boundary): c próbek ciętych po klatce
+    kluczowej (ts_cut + dekodowanie) + f pełnych fragmentów w tej samej fali: 2+4 i 4+2 (par 6),
+    4+4 i 2+6 (par 8). Mierzymy, o ile pełne fragmenty spowalniają próbki tej samej fali.
+
+Fragmenty losowane bez powtórzeń z listy catch-upu, poza oknem −180…+600 s i poza klatkami uczącymi,
+żeby nie trafiać w to, co wcześniejsze pomiary już pobrały (możliwa pamięć podręczna serwera).
+Kolejność wariantów mieszana losowo w każdym powtórzeniu. Wyniki bez adresów (tokeny zostają lokalnie).
+
+Użycie: full_bench.py PLAYLIST.m3u8 --programs holdout_selection.json [--channels 6] [--reps 2] [--json out.json]
+"""
+import argparse, concurrent.futures as cf, datetime as dt, json, os, random, statistics as st, sys, tempfile, time
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import adskip_detect as ad  # noqa: E402
+import ts_cut  # noqa: E402
+from adprobe import channels, media, UA  # noqa: E402
+
+FULL_N = (1, 2, 3, 4, 6, 8)
+MIXED = ((2, 4), (4, 2), (4, 4), (2, 6))        # (próbki cięte, pełne fragmenty) w jednej fali
+
+
+def fetch(seg, kind, tmpdir, tag):
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(seg["url"], headers={"User-Agent": UA}), timeout=60) as r:
+            ttfb = time.monotonic() - t0
+            data = r.read() if kind == "full" else ts_cut.read_keyframe(r, cap=700_000)
+        t_net = time.monotonic() - t0
+    except Exception as e:
+        return {"kind": kind, "ok": False, "error": type(e).__name__ + ":" + str(getattr(e, "code", ""))[:20],
+                "time": time.monotonic() - t0}
+    out = {"kind": kind, "ok": True, "bytes": len(data), "ttfb": ttfb, "net": t_net, "dur": seg["dur"]}
+    if kind == "full":
+        out["speed"] = seg["dur"] / t_net                  # ile × szybciej niż czas odtwarzania
+        out["total"] = t_net
+    else:
+        p = os.path.join(tmpdir, tag + ".ts")
+        open(p, "wb").write(data)
+        t1 = time.monotonic()
+        g = ad.luma_keyframe(p)
+        out["decode"] = time.monotonic() - t1
+        out["ok"] = g is not None
+        out["total"] = t_net + out["decode"]
+        os.remove(p)
+    return out
+
+
+def wave(segs, kinds, td):
+    t0 = time.monotonic()
+    with cf.ThreadPoolExecutor(len(kinds)) as ex:
+        res = list(ex.map(lambda x: fetch(x[1], x[2], td, "%d" % x[0]), [(k, s, kd) for k, (s, kd) in
+                                                                          enumerate(zip(segs, kinds))]))
+    return time.monotonic() - t0, res
+
+
+def q(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else float("nan")
+
+
+def summary(waves):
+    lines = ["Pełne fragmenty, N naraz (bez próbek):",
+             "  N   fal  fala med / p90 / maks [s]   jeden fragm. med [s]  prędkość med / p10 [×]  "
+             "suma Mb/s med   MB/fragm.  błędy"]
+    for n in FULL_N:
+        ws = [w for w in waves if w["type"] == "full" and w["n"] == n]
+        rq = [r for w in ws for r in w["req"]]
+        ok = [r for r in rq if r["ok"]]
+        if not ws:
+            continue
+        walls = [w["wall"] for w in ws]
+        agg = [sum(r["bytes"] for r in w["req"] if r["ok"]) * 8 / 1e6 / w["wall"] for w in ws]
+        lines.append("  %-3d %4d  %.2f / %.2f / %.2f           %.2f                  %.1f / %.1f              %5.0f"
+                     "          %.2f       %d/%d" % (
+                         n, len(ws), st.median(walls), q(walls, .9), max(walls), st.median(r["net"] for r in ok),
+                         st.median(r["speed"] for r in ok), q([r["speed"] for r in ok], .1), st.median(agg),
+                         st.mean(r["bytes"] for r in ok) / 1e6, len(rq) - len(ok), len(rq)))
+    lines.append("Fale mieszane (próbki cięte + pełne fragmenty naraz):")
+    lines.append("  c+f   fal  fala med / p90 [s]  próbka med / p90 [s]  pełny med / p90 [s]  prędkość pełnych med [×]"
+                 "  błędy")
+    for c, f in MIXED:
+        ws = [w for w in waves if w["type"] == "mixed" and (w["c"], w["f"]) == (c, f)]
+        if not ws:
+            continue
+        rq = [r for w in ws for r in w["req"]]
+        cut = [r for r in rq if r["ok"] and r["kind"] == "cut"]
+        full = [r for r in rq if r["ok"] and r["kind"] == "full"]
+        walls = [w["wall"] for w in ws]
+        cut_round = [max(r["total"] for r in w["req"] if r["kind"] == "cut" and r["ok"]) for w in ws
+                     if any(r["kind"] == "cut" and r["ok"] for r in w["req"])]
+        lines.append("  %d+%d  %4d  %.2f / %.2f          %.2f / %.2f (runda %.2f)  %.2f / %.2f          %.1f"
+                     "                     %d/%d" % (
+                         c, f, len(ws), st.median(walls), q(walls, .9), st.median(r["total"] for r in cut),
+                         q([r["total"] for r in cut], .9), st.median(cut_round), st.median(r["net"] for r in full),
+                         q([r["net"] for r in full], .9), st.median(r["speed"] for r in full),
+                         len([r for r in rq if not r["ok"]]), len(rq)))
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("m3u")
+    ap.add_argument("--programs", required=True, help="JSON z channel / epg_start_utc (np. holdout_selection.json)")
+    ap.add_argument("--channels", type=int, default=6)
+    ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--pause", type=float, default=0.5)
+    ap.add_argument("--json")
+    ap.add_argument("--seed", type=int, default=12)
+    a = ap.parse_args()
+    rng = random.Random(a.seed)
+    live = channels(a.m3u)
+    progs = json.load(open(a.programs))[:a.channels]
+    waves = []
+    with tempfile.TemporaryDirectory() as td:
+        for pr in progs:
+            S = dt.datetime.strptime(pr["epg_start_utc"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp()
+            segs = media("%s&utc=%d&lutc=%d" % (live[pr["channel"]], int(S) - 180, int(time.time())))
+            n = len(segs)
+            taken = {int(k * (n - 1) / 29) for k in range(30)} | {int(k * (n - 1) / 15) for k in range(16)}
+            pool = [s for i, s in enumerate(segs) if s["wall"] - S > 600 and i not in taken]
+            rng.shuffle(pool)
+            print("## %s  fragmentów w puli: %d" % (pr["channel"], len(pool)), flush=True)
+            for rep in range(a.reps):
+                combos = [("full", n_, 0, n_) for n_ in FULL_N] + [("mixed", c + f, c, f) for c, f in MIXED]
+                rng.shuffle(combos)
+                for typ, tot, c, f in combos:
+                    if len(pool) < tot:
+                        print("  za mało fragmentów w puli", flush=True)
+                        break
+                    sel = [pool.pop() for _ in range(tot)]
+                    kinds = ["cut"] * c + ["full"] * (tot - c)
+                    wall, res = wave(sel, kinds, td)
+                    w = {"channel": pr["channel"], "type": typ, "n": tot, "c": c, "f": tot - c, "wall": wall,
+                         "req": res, "rep": rep}
+                    waves.append(w)
+                    full = [r for r in res if r["kind"] == "full" and r["ok"]]
+                    cut = [r for r in res if r["kind"] == "cut" and r["ok"]]
+                    print("  %-5s c=%d f=%d  fala %.2f s  pełne: med %.2f s (%.1f×)  próbki: maks %s  błędy %d" % (
+                        typ, c, tot - c, wall, st.median(r["net"] for r in full) if full else float("nan"),
+                        st.median(r["speed"] for r in full) if full else float("nan"),
+                        "%.2f s" % max(r["total"] for r in cut) if cut else "-",
+                        sum(1 for r in res if not r["ok"])), flush=True)
+                    time.sleep(a.pause)
+    if a.json:
+        json.dump(waves, open(a.json, "w"), indent=1)
+    print()
+    print(summary(waves))
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/full_bench.py =====
+
+
+===== PLIK: prototype/par_bench.py =====
+
+#!/usr/bin/env python3
+"""Pomiar u dostawcy: ile trwa jedna runda próbek przy `par` zapytaniach naraz (4/6/8) i przy dwóch
+sposobach czytania próbki: zwykłe 700 KB albo strumieniowe cięcie po klatce kluczowej (ts_cut.py).
+
+Runda = `par` zapytań wysłanych naraz o różne fragmenty z okna −180…+480 s; czas rundy = najdłuższe
+zapytanie + dekodowanie klatki (ffmpeg, równolegle). Kolejność (par, tryb) mieszana losowo w każdym
+powtórzeniu, żeby pora dnia nie faworyzowała żadnego wariantu. Wyniki bez adresów (tokeny zostają lokalnie).
+
+Użycie: par_bench.py PLAYLIST.m3u8 --programs holdout_selection.json [--channels 6] [--reps 3] [--json out.json]
+"""
+import argparse, concurrent.futures as cf, datetime as dt, json, os, random, subprocess, sys, tempfile, time
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import adskip_detect as ad  # noqa: E402
+import ts_cut  # noqa: E402
+from adprobe import channels, media, UA  # noqa: E402
+
+CAP = 700_000
+
+
+def fetch(url, mode, tmpdir, tag):
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+            ttfb = time.monotonic() - t0
+            data = r.read(CAP) if mode == "700k" else ts_cut.read_keyframe(r, cap=CAP)
+        t_net = time.monotonic() - t0
+    except Exception as e:
+        return {"ok": False, "error": type(e).__name__ + ":" + str(getattr(e, "code", ""))[:20],
+                "time": time.monotonic() - t0}
+    p = os.path.join(tmpdir, tag + ".ts")
+    open(p, "wb").write(data)
+    t1 = time.monotonic()
+    g = ad.luma_keyframe(p)
+    dec = time.monotonic() - t1
+    os.remove(p)
+    return {"ok": g is not None, "bytes": len(data), "ttfb": ttfb, "net": t_net, "decode": dec, "total": t_net + dec}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("m3u")
+    ap.add_argument("--programs", required=True, help="JSON z channel / epg_start_utc (np. holdout_selection.json)")
+    ap.add_argument("--channels", type=int, default=6)
+    ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--pars", default="4,6,8")
+    ap.add_argument("--pause", type=float, default=0.5)
+    ap.add_argument("--json")
+    ap.add_argument("--seed", type=int, default=6)
+    a = ap.parse_args()
+    rng = random.Random(a.seed)
+    live = channels(a.m3u)
+    progs = json.load(open(a.programs))[:a.channels]
+    pars = [int(x) for x in a.pars.split(",")]
+    waves = []
+    with tempfile.TemporaryDirectory() as td:
+        for pr in progs:
+            S = dt.datetime.strptime(pr["epg_start_utc"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp()
+            segs = media("%s&utc=%d&lutc=%d" % (live[pr["channel"]], int(S) - 180, int(time.time())))
+            pool = [s["url"] for s in segs if -180 <= s["wall"] - S <= 480]
+            print("##", pr["channel"], "fragmentów w oknie:", len(pool), flush=True)
+            for rep in range(a.reps):
+                combos = [(p, m) for p in pars for m in ("700k", "cut")]
+                rng.shuffle(combos)
+                for par, mode in combos:
+                    urls = rng.sample(pool, par)
+                    t0 = time.monotonic()
+                    with cf.ThreadPoolExecutor(par) as ex:
+                        res = list(ex.map(lambda x: fetch(x[1], mode, td, "%d" % x[0]), enumerate(urls)))
+                    wall = time.monotonic() - t0
+                    waves.append({"channel": pr["channel"], "par": par, "mode": mode, "wall": wall, "req": res})
+                    ok = [r for r in res if r.get("ok")]
+                    print("  par=%d %-4s runda %.2f s  ok %d/%d  śr. %.0f KB  TTFB maks %.2f s" % (
+                        par, mode, wall, len(ok), len(res), sum(r["bytes"] for r in ok) / max(1, len(ok)) / 1000,
+                        max((r["ttfb"] for r in ok), default=0)), flush=True)
+                    time.sleep(a.pause)
+    if a.json:
+        json.dump(waves, open(a.json, "w"), indent=1)
+    import statistics as st
+    print("\npar  tryb  rund  runda med / p90 / maks [s]   TTFB med  pobranie med  dekod. med  śr. KB  błędy")
+    for par in pars:
+        for mode in ("700k", "cut"):
+            ws = [w for w in waves if w["par"] == par and w["mode"] == mode]
+            rq = [r for w in ws for r in w["req"]]
+            ok = [r for r in rq if r.get("ok")]
+            walls = sorted(w["wall"] for w in ws)
+            p90 = walls[min(len(walls) - 1, int(0.9 * len(walls)))]
+            print("%-4d %-5s %4d  %.2f / %.2f / %.2f           %.2f      %.2f          %.2f        %4.0f   %d/%d" % (
+                par, mode, len(ws), st.median(walls), p90, walls[-1], st.median(r["ttfb"] for r in ok),
+                st.median(r["net"] for r in ok), st.median(r["decode"] for r in ok),
+                sum(r["bytes"] for r in ok) / max(1, len(ok)) / 1000, len(rq) - len(ok), len(rq)))
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/par_bench.py =====
+
+
+===== PLIK: prototype/m_channel_loo.py =====
+
+#!/usr/bin/env python3
+"""Pamięć przesunięcia M per kanał (sekcja 4.4 PROMPT.md), holdout 2: dla każdego programu M = mediana
+prawdziwych startów POZOSTAŁYCH programów tego kanału (z reklamami, start w oknie), planer odtworzony bez
+sieci z M = 0 i z tym M (6 naraz, cięcie TS). Porównuje rundy, próbki i czas. Użycie: m_channel_loo.py"""
+import json,os,collections,statistics as st,sys
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.argv=['x']
+import eval_holdout2 as e
+os.chdir(HERE)
+gt=json.load(open('ground_truth_holdout2.json'))
+by=collections.defaultdict(dict)
+for k,g in gt.items():
+    if g.get('expect')!='samo P' and -120<=g['start']<=480: by[k.split('|')[0]][k]=g['start']
+res=[]
+for k,g in gt.items():
+    ch,epg=k.split('|')
+    f=os.path.join('out_holdout2',e.tag(ch,epg),'wyniki.json')
+    if not os.path.exists(f): continue
+    w=json.load(open(f)); v=w['variants']['warm/ncc/mainbest']
+    others=[s for kk,s in by[ch].items() if kk!=k]
+    if not others: continue
+    M=st.median(others)
+    s0,t0,pl0,_=e.replay_time(w,v,6,1.11,M=0.0)
+    s1,t1,pl1,_=e.replay_time(w,v,6,1.11,M=M)
+    b0,b1=pl0.result[0],pl1.result[0]
+    res.append((k,M,pl0.rounds,pl1.rounds,b0==b1,pl0.result[1],pl1.result[1],t0,t1,len(pl0.asked),len(pl1.asked)))
+same=[r for r in res if r[4] and r[5]==r[6]]
+print('programów z M (LOO, z innych programów kanału w holdout 2):',len(res),'| ta sama granica i stan:',len(same))
+print('rundy śr. M=0: %.2f  M=LOO: %.2f | próbki %.1f → %.1f'%(st.mean(r[2] for r in same),st.mean(r[3] for r in same),st.mean(r[9] for r in same),st.mean(r[10] for r in same)))
+print('czas śr. M=0: %.2f s  M=LOO: %.2f s'%(st.mean(r[7] for r in same),st.mean(r[8] for r in same)))
+print('zmienione wyniki:'); [print('  ',r[0],'M=%.0f'%r[1],r[5],'→',r[6],'granica ta sama' if r[4] else 'granica inna') for r in res if not (r[4] and r[5]==r[6])]
+===== KONIEC PLIKU: prototype/m_channel_loo.py =====
+
+
+===== PLIK: prototype/exp_noyadif_compare.py =====
+
+#!/usr/bin/env python3
+"""Doświadczenie 2 analizy: dekodowanie klatek bez yadif (exp_noyadif/, jedyna zmiana: VF_KEY bez yadif) kontra
+zamrożony kod (frozen_holdout2/, z yadif) na losowej próbce 24 programów holdout 2 (exp_noyadif_selection.json,
+ziarno „2026:noyadif”). Wariant par6. Skuteczność względem ground_truth_holdout2.json, czas dekodowania klatki
+z probe_cost.avg_decode_s.
+
+Użycie: exp_noyadif_compare.py [--md wynik.md]"""
+import argparse, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.argv, _argv = sys.argv[:1], sys.argv
+import eval_holdout2 as ev  # noqa: E402
+sys.argv = _argv
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--md")
+a = ap.parse_args()
+sel = json.load(open(os.path.join(HERE, "exp_noyadif_selection.json")))
+gt = json.load(open(os.path.join(HERE, "ground_truth_holdout2.json")))
+lines = []
+P = lambda s="": (lines.append(s), print(s))
+P("| program | prawda | z yadif: ląd | bez yadif: ląd | z yadif | bez yadif | dekod. z / bez [ms] |")
+P("|---|---|---|---|---|---|---|")
+tot = {"y": 0, "n": 0, "same": 0, "cnt": 0, "dy": [], "dn": []}
+for p in sel:
+    key = "%s|%s" % (p["channel"], p["epg_start_utc"])
+    t = ev.tag(p["channel"], p["epg_start_utc"])
+    fy = os.path.join(HERE, "out_holdout2", t, "wyniki.json")
+    fn = os.path.join(HERE, "out_noyadif", t, "wyniki.json")
+    if not (os.path.exists(fy) and os.path.exists(fn)):
+        P("| %s | brak wyniku | | | | | |" % key)
+        continue
+    wy, wn = json.load(open(fy)), json.load(open(fn))
+    vy, vn = wy["variants"]["warm/ncc/mainbest"], wn["variants"]["warm/ncc/mainbest"]
+    g = gt[key]
+    sy, _, ky, _ = ev.judge(g, vy["landing"], vy["state"])
+    sn, _, kn, _ = ev.judge(g, vn["landing"], vn["state"])
+    dy, dn = wy["probe_cost"]["avg_decode_s"], wn["probe_cost"]["avg_decode_s"]
+    tot["y"] += sy
+    tot["n"] += sn
+    tot["cnt"] += 1
+    tot["same"] += vy["landing"] == vn["landing"] and vy["state"] == vn["state"]
+    if dy and dn:
+        tot["dy"].append(dy)
+        tot["dn"].append(dn)
+    P("| %s | %s | %s (%s) | %s (%s) | %s | %s | %s / %s |" % (
+        key, g["start"], vy["landing"], vy["state"], vn["landing"], vn["state"], "ok" if sy else ky, "ok" if sn else kn,
+        round(1000 * dy) if dy else "–", round(1000 * dn) if dn else "–"))
+P()
+n = tot["cnt"]
+P("Z yadif: %d/%d poprawnie; bez yadif: %d/%d; ten sam wynik (lądowanie i stan): %d/%d." % (tot["y"], n, tot["n"], n,
+                                                                                          tot["same"], n))
+if tot["dy"]:
+    P("Średni czas dekodowania klatki (z próbek pobranych w danym przebiegu): z yadif %.0f ms, bez yadif %.0f ms." % (
+        1000 * sum(tot["dy"]) / len(tot["dy"]), 1000 * sum(tot["dn"]) / len(tot["dn"])))
+if a.md:
+    open(a.md, "w").write("\n".join(lines) + "\n")
+===== KONIEC PLIKU: prototype/exp_noyadif_compare.py =====
+
+
+===== PLIK: prototype/exp_noyadif_decode_bench.py =====
+
+#!/usr/bin/env python3
+"""Eksperyment 2: czas dekodowania pierwszej klatki kluczowej z yadif i bez, na tych samych pełnych fragmentach
+(po jednym losowym z każdego kanału w out_holdout2/*_frames), 3 powtórzenia na przemian, jeden proces.
+Użycie: exp_noyadif_decode_bench.py out_holdout2"""
+import glob, os, random, subprocess, sys, time, statistics as st
+import numpy as np
+root = sys.argv[1]
+files = sorted(glob.glob(os.path.join(root, "*_frames", "*_full.ts")))
+by = {}
+for f in files:
+    by.setdefault(os.path.dirname(f), []).append(f)
+random.seed(7)
+pick = [random.choice(v) for k, v in sorted(by.items())]
+W, H = 384, 216
+VF = {"yadif": "select='eq(pict_type,I)',yadif=mode=0:parity=-1:deint=1", "bez": "select='eq(pict_type,I)'"}
+out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "yb_preview.jpg")
+def dec(f, vf):
+    cmd = ["ffmpeg", "-v", "error", "-y", "-skip_frame", "nokey", "-i", f, "-map", "0:v:0", "-frames:v", "1",
+           "-vf", vf + ",scale=%d:%d:flags=area,format=gray" % (W, H), "-f", "rawvideo", "pipe:1",
+           "-map", "0:v:0", "-frames:v", "1", "-vf", vf + ",scale=480:-2", out]
+    t = time.perf_counter(); r = subprocess.run(cmd, capture_output=True); dt = time.perf_counter() - t
+    return dt, np.frombuffer(r.stdout[:W * H], np.uint8).astype(np.float32) if len(r.stdout) >= W * H else None
+T = {"yadif": [], "bez": []}; diffs = []
+for f in pick:
+    for rep in range(3):
+        order = ["yadif", "bez"] if rep % 2 == 0 else ["bez", "yadif"]
+        res = {}
+        for k in order:
+            dt, a = dec(f, k and VF[k]); T[k].append(dt); res[k] = a
+    if res["yadif"] is not None and res["bez"] is not None:
+        diffs.append(float(np.mean(np.abs(res["yadif"] - res["bez"]))))
+print("plików", len(pick), "pomiarów", len(T["yadif"]))
+for k in T:
+    print(k, "mediana %.0f ms, średnio %.0f ms" % (1000 * st.median(T[k]), 1000 * st.mean(T[k])))
+print("różnica luma (śr. |Δ| na piksel, 0-255): mediana %.2f, maks %.2f" % (st.median(diffs), max(diffs)))
+===== KONIEC PLIKU: prototype/exp_noyadif_decode_bench.py =====
+
+
+===== PLIK: prototype/compare_opt.py =====
+
+#!/usr/bin/env python3
+"""Porównanie przed/po optymalizacji 6.12 na zapisanych danych 21 programów (bez sieci).
+
+Czas rundy próbek: zmierzony u dostawcy 6.12 (par_bench.py, z serwera w chmurze, mediana z 24 rund na komórkę)
+dla danej równoległości i sposobu czytania próbki. Pełne fragmenty granicy: --full-model measured (domyślnie):
+fala N fragmentów naraz wg full_bench.py (6.12), dwa etapy (przedział granicy, potem dobrane wstecz),
+fragmenty pobrane na zapas gotowe po (runda − 1) × runda_próbek + fala par; old: długość / 4,8 + 0,3 s.
+--bandwidth Mb/s: ograniczenie łącza (sieć domowa).
+„Przed” = kod z 5.12 (before_opt/), par=4, bez pobierania na zapas, próbka 700 KB.
+
+Użycie: python3 -I compare_opt.py [--full-model measured|old] [--bandwidth 50]"""
+import argparse, importlib.util, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--full-model", choices=("measured", "old"), default="measured")
+_ap.add_argument("--bandwidth", type=float)
+_a = _ap.parse_args()
+sys.argv = sys.argv[:1]
+spec = importlib.util.spec_from_file_location("fs", os.path.join(HERE, "fail_sim.py"))
+fs = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fs)
+
+ROUND = {(4, "700k"): 1.32, (4, "cut"): 1.07, (6, "700k"): 1.36, (6, "cut"): 1.11, (8, "700k"): 1.41, (8, "cut"): 1.17}
+MODEL = 1.35   # model z 5.12 (1,2 s + 0,15 s), którego używała analiza
+
+fs.new_rp.FULL_MODEL, fs.new_rp.BANDWIDTH = _a.full_model, _a.bandwidth
+print("Model pełnych fragmentów: %s%s" % (_a.full_model, ", łącze %g Mb/s" % _a.bandwidth if _a.bandwidth else ""))
+data = fs.new_rp.load(os.path.join(HERE, "..", "data", "adskip_data_21.json"))
+
+
+def old_run(p, probe_s):
+    """Kod sprzed optymalizacji (par=4, bez zapasu). Przy modelu measured czas pełnych fragmentów liczony
+    tak samo jak dla nowego kodu: etap 1 = b−1, b; etap 2 = dobrane wstecz."""
+    fs.old_rp.PROBE_S = probe_s
+    r = fs.old_rp.run(p, 1)
+    if fs.new_rp.FULL_MODEL == "measured" and r["frag"] is not None:
+        grid = [w[0] for w in p["window"]]
+        b = grid.index(r["frag"])
+        _, _, nfull = fs.old_rp.boundary(p, grid, b - 1, b, p["thr"])
+        r["est_s"] = round(fs.new_rp.est_time(r["rounds"], probe_s, 4, [2, nfull - 2], [[], []], p["segment_s"]), 1)
+    return r
+
+
+def summarize(name, fn):
+    res = {"strojący": [], "odłożony": []}
+    for p in data["programs"]:
+        r = fn(p)
+        ok, _ = fs.new_rp.verdict(p, r["landing"], r["state"])
+        res[p["set"]].append((ok, r["probes"], r["rounds"], r["est_s"]))
+    allr = res["strojący"] + res["odłożony"]
+    est = [x[3] for x in allr]
+    cell = lambda rs: "%d/%d" % (sum(x[0] for x in rs), len(rs))
+    print("| %s | %s | %s | %s | %.1f | %.1f | %.1f–%.1f | %.2f | %d/21 |" % (
+        name, cell(res["strojący"]), cell(res["odłożony"]), cell(allr), sum(x[1] for x in allr) / 21,
+        sum(x[2] for x in allr) / 21, min(est), max(est), sum(est) / 21, sum(e <= 5.0 for e in est)))
+
+
+print("| Konfiguracja | strojące | odłożone | razem | próbki śr. | rundy śr. | czas min–maks [s] | czas śr. [s] | ≤ 5 s |")
+print("|---|---|---|---|---|---|---|---|---|")
+summarize("Przed (5.12): par=4, 700 KB — model 1,35 s", lambda p: old_run(p, MODEL))
+summarize("Przed (5.12): par=4, 700 KB — zmierzone 1,32 s", lambda p: old_run(p, ROUND[(4, "700k")]))
+for par in (4, 6, 8):
+    for mode in ("700k", "cut"):
+        for spec_ in ((False, True) if (par, mode) == (4, "700k") else (True,)):
+            name = "Po: par=%d, %s%s" % (par, "700 KB" if mode == "700k" else "cięcie TS",
+                                         ", z zapasem" if spec_ else ", bez zapasu")
+            summarize(name + " — zmierzone %.2f s" % ROUND[(par, mode)],
+                      lambda p, par=par, mode=mode, s=spec_: fs.new_rp.run(p, par, s, probe_s=ROUND[(par, mode)]))
+===== KONIEC PLIKU: prototype/compare_opt.py =====
+
+
+===== PLIK: prototype/fail_sim.py =====
+
+#!/usr/bin/env python3
+"""Monte Carlo utraty próbek: kod przed optymalizacją (utracona próbka = 0,0 = reklama) kontra kod po
+(None = nieznany; opcjonalnie jedno ponowienie, wtedy utrata = p²). Te same losowania dla obu wersji.
+
+Użycie: python3 -I fail_sim.py [--rates 0.05,0.10] [--trials 200]
+Dane: ../data/adskip_data_21.json; kod „przed”: before_opt/ (zamrożona kopia z 5.12)."""
+import argparse, importlib.util, math, os, random, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+
+
+def load(name, path, ad=None):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    if ad is not None:
+        sys.modules["adskip_detect"] = ad          # replay.py robi „import adskip_detect as ad”
+    spec.loader.exec_module(m)
+    return m
+
+
+old_ad = load("ad_old", os.path.join(HERE, "before_opt", "adskip_detect.py"))
+old_rp = load("rp_old", os.path.join(HERE, "before_opt", "replay.py"), old_ad)
+new_ad = load("ad_new", os.path.join(ROOT, "adskip_detect.py"))
+new_rp = load("rp_new", os.path.join(ROOT, "replay.py"), new_ad)
+
+
+def run_old(p, lost):
+    """Stary planer (fine_gap=1, par=4, bez prefetchu); utracona próbka = 0,0."""
+    grid = [w[0] for w in p["window"]]
+    score = [w[1] for w in p["window"]]
+    thr = p["thr"]
+    pl = old_ad.StartPlanner(grid, thr["enter"], thr["exit"], M=0.0, lo=-120.0, hi=480.0)
+    while True:
+        wave = pl.next_wave()
+        if not wave:
+            break
+        for i in wave:
+            pl.feed(i, 0.0 if i in lost else score[i])
+    b, state, why = pl.result
+    if b is None:
+        return 0.0, state, None
+    land, why, _ = old_rp.boundary(p, grid, b - 1, b, thr)
+    if land is None and why != "brak danych":
+        land = round(grid[b] - 1.5, 1)
+    return land, state, grid[b]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rates", default="0.05,0.10")
+    ap.add_argument("--trials", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=1)
+    a = ap.parse_args()
+    data = new_rp.load(os.path.join(ROOT, "data", "adskip_data_21.json"))
+    print("%-42s %8s %9s %10s %12s %12s %8s" % ("wariant", "poprawne", "ocenialne", "ucięte>2s", "fałsz.przew.",
+                                                "brak przew.", "brak dan."))
+    for rate in (float(x) for x in a.rates.split(",")):
+        for name, kind, p_lost in (("przed: 0,0 = reklama", "old", rate), ("przed + 1 ponowienie", "old", rate * rate),
+                                   ("po: None", "new", rate), ("po: None + 1 ponowienie", "new", rate * rate)):
+            rng = random.Random(a.seed)
+            n = ok = cut = fs = ns = nodata = 0
+            n_p = 0
+            for _ in range(a.trials):
+                for p in data["programs"]:
+                    lost = frozenset(i for i in range(len(p["window"])) if rng.random() < p_lost)
+                    if kind == "old":
+                        land, state, frag = run_old(p, lost)
+                    else:
+                        r = new_rp.run(p, 4, True, lost=lost)
+                        land, state, frag = r["landing"], r["state"], r["frag"]
+                    good, err = new_rp.verdict(p, land, state)
+                    n += 1; ok += good
+                    nodata += land is None
+                    if p["gt"].get("expect") == "samo P":
+                        n_p += 1; fs += land is not None and land > 0.5
+                    else:
+                        cut += err is not None and err > 2.0
+                        ns += frag is None
+            print("%-42s %7.1f%% %8.1f%% %9.2f%% %11.2f%% %11.2f%% %7.2f%%" % (
+                "utrata %2.0f%%, %s" % (100 * rate, name), 100.0 * ok / n, 100.0 * ok / max(1, n - nodata),
+                100.0 * cut / n, 100.0 * fs / n_p, 100.0 * ns / (n - n_p), 100.0 * nodata / n))
+    print("\nocenialne: poprawne wśród przebiegów, które da się ocenić bez sieci (bez „brak dan.”).\n"
+          "ucięte>2s: lądowanie > 2 s za prawdziwym startem (odsetek wszystkich przebiegów); fałsz.przew.: przewinięcie\n"
+          "programu bez reklam (odsetek takich programów); brak przew.: brak przewinięcia mimo reklam; brak dan.: planer\n"
+          "wskazał fragment, którego pełnych danych nie ma w zapisie (nie da się ocenić bez sieci).")
+
+
+if __name__ == "__main__":
+    main()
+===== KONIEC PLIKU: prototype/fail_sim.py =====
+
+
+===== PLIK: prototype/evaluate.py =====
+
+#!/usr/bin/env python3
+"""Zbiorcze metryki z wyników adprobe.py: błąd lądowania względem ground_truth.json, próbki, rundy
+i szacowany czas do wyniku.
+
+Użycie: evaluate.py out/ ground_truth.json [--variants warm/ncc/mainbest,par6:warm/ncc/mainbest]
+Bez --variants: wszystkie warianty z plików.
+
+Czas: pole est_s z wyniki.json (adprobe v4: rundy × 1,35 s + ⌈pełne fragmenty nie pobrane na zapas / par⌉
+× seg / 4,8 + 0,3 s). Dla starych plików (bez est_s) ten sam wzór bez pobierania na zapas, par = 4.
+Błąd: lądowanie − prawdziwy start. Ujemny = pokazuje końcówkę planszy (do przyjęcia), dodatni = ucina
+początek programu. Dla "expect": "samo P" poprawny wynik to brak przewijania."""
+import argparse, glob, json, math, os
+
+ap = argparse.ArgumentParser()
+ap.add_argument("out")
+ap.add_argument("gt")
+ap.add_argument("--variants", default="", help="lista kluczy wariantów po przecinku (domyślnie wszystkie)")
+ap.add_argument("--probe-s", type=float, default=1.35, help="czas rundy próbek dla starych plików")
+ap.add_argument("--speed", type=float, default=4.8, help="pobieranie pełnego fragmentu: × czas rzeczywisty")
+a = ap.parse_args()
+gt = json.load(open(a.gt))
+rows = []
+order = []
+want = [x for x in a.variants.split(",") if x]
+for f in sorted(glob.glob(os.path.join(a.out, "*Z", "wyniki.json"))):
+    w = json.load(open(f))
+    ch = w["channel"]
+    if ch not in gt:
+        continue
+    t = gt[ch]
+    seg = w.get("segment_s") or 6.4
+    for key, v in w["variants"].items():
+        if want and key not in want:
+            continue
+        if key not in order:
+            order.append(key)
+        b = v.get("boundary") or {}
+        nfull = b.get("full_segments", 0)
+        if "est_s" in v:
+            est = v["est_s"]
+        else:
+            est = v["rounds"] * a.probe_s + ((math.ceil(nfull / 4) * seg / a.speed + 0.3) if nfull else 0.0)
+        land = v.get("landing")
+        if t.get("expect") == "samo P":
+            ok = v["state"].startswith("samo P") or (land is not None and land <= 0.5)
+            err = None
+        elif "start" in t and land is not None:
+            err = round(land - t["start"], 1)
+            ok = -5.0 <= err <= 2.0
+        else:
+            err, ok = None, None
+        rows.append((ch, key, v["state"], land, t.get("start"), err, ok, v.get("probes"), v["rounds"], nfull, round(est, 1)))
+
+hdr = ("kanał", "wariant", "stan", "ląd", "prawda", "błąd", "ok", "próbki", "rundy", "pełne", "czas≈s")
+print(" | ".join(hdr))
+for r in rows:
+    print(" | ".join("" if x is None else str(x) for x in r))
+for key in order:
+    sel = [r for r in rows if r[1] == key]
+    errs = [r[5] for r in sel if r[5] is not None]
+    oks = [r[6] for r in sel if r[6] is not None]
+    est = [r[10] for r in sel]
+    print("\n%s: %d/%d poprawnych (−5…+2 s albo brak przewijania), |błąd| maks %s s, próbki śr. %.1f, rundy śr. %.1f, "
+          "czas≈ %.1f–%.1f s (śr. %.1f), ≤ 5 s: %d/%d" % (
+              key, sum(oks), len(oks), max((abs(e) for e in errs), default=None), sum(r[7] for r in sel) / len(sel),
+              sum(r[8] for r in sel) / len(sel), min(est), max(est), sum(est) / len(est), sum(x <= 5.0 for x in est),
+              len(est)))
+===== KONIEC PLIKU: prototype/evaluate.py =====
+
+
+===== PLIK: prototype/cold_test.py =====
+
+#!/usr/bin/env python3
+"""Eksperyment: ile klatek i jaki próg stałości wystarcza na zimny start (bez pamięci kanału).
+Używa klatek z pamięci podręcznej adprobe.py (bez pobierania obrazu; pobiera tylko listę HLS).
+Wynik na poziomie fragmentu (bez dokładnej granicy). Użycie: cold_test.py PLAYLIST.m3u8 ground_truth.json"""
+import datetime as dt, json, os, re, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import adprobe as P  # noqa: E402
+ad = P.ad
+CH = [("PL: TVN", "16:55", 65), ("PL: Polsat HD", "17:00", 50), ("PL: TVN 24", "17:00", 75),
+      ("PL: Polsat News HD", "17:00", 75), ("PL: TVP Info", "17:30", 40), ("PL: TV4 HD", "17:00", 60)]
+VARIANTS = [("list8 p0.80", 8, 0.80, 0.6), ("list8 p1.00", 8, 1.00, 0.75), ("list12 p0.90", 12, 0.90, 0.6),
+            ("list16 p0.85", 16, 0.85, 0.6), ("list16 p0.90", 16, 0.90, 0.6), ("list30 p0.80", 30, 0.80, 0.6)]
+m3u, gtf = sys.argv[1], sys.argv[2]
+gt = json.load(open(gtf))
+chans = P.channels(m3u)
+for name, hm, dur in CH:
+    S = dt.datetime.strptime("2026-12-04 " + hm, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp()
+    segs = P.media("%s&utc=%d&lutc=%d" % (chans[name], int(S) - 180, int(time.time())))
+    fr = P.Frames(os.path.join("out", re.sub(r"[^\w-]+", "_", name).strip("_") + "_frames"), 700_000)
+    grid = [s["wall"] - S for s in segs]
+    n = len(segs)
+    win = [i for i, t in enumerate(grid) if -180 <= t <= 480]
+    g = {}
+    for i in win:
+        g[i] = fr.get(segs[i])
+    truth = (gt.get(name) or {}).get("start")
+    out = []
+    for label, k, pers, keep in VARIANTS:
+        idx = [int(j * (n - 1) / (k - 1)) for j in range(k)]
+        lum = [fr.get(segs[i]) for i in idx]
+        lum = [x for x in lum if x is not None]
+        m = ad.ChannelModel(lum, persist=pers, keep_frac=keep)
+        if not m.comps:
+            out.append("%s: brak maski" % label)
+            continue
+        ls = [m.score(x) for x in lum]
+        thr = ad.thresholds(ls, [ls[j] for j in m.kept])
+        pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], lo=-120, hi=480)
+        while True:
+            wave = pl.next_wave()
+            if not wave:
+                break
+            for i in wave:
+                pl.feed(i, m.score(g[i]) if g.get(i) is not None else None)   # None = brak klatki, nie reklama
+        b, state, _ = pl.result
+        est = grid[b] if b is not None else 0.0
+        err = None if truth is None else round(est - truth, 1)
+        out.append("%s: %s %s (błąd fragmentu %s, maska %d px/%d skł.)" % (label, state, None if b is None else round(est, 1),
+                                                                         err, m.mask.sum(), len(m.comps)))
+    print("══", name, "prawda", truth)
+    for o in out:
+        print("   ", o)
+===== KONIEC PLIKU: prototype/cold_test.py =====
+
+
+===== PLIK: catchup_probe.py =====
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Test catch-upu IPTV pod wykrywanie reklam (fork Nuvio).
+
+Uruchom na komputerze w tej samej sieci co telewizor, np.:
+
+    python catchup_probe.py "http://.../playlist.m3u8" --epg "https://epg.team/1.1.xml.tar.gz" --frames
+
+Sprawdza:
+  1. jak dostawca podaje catch-up (rodzaj linku, HLS czy TS, czy lista jest od razu cała),
+  2. jak szybko da się buforować (sekundy materiału na sekundę pobierania),
+  3. czy można pobierać kilka fragmentów naraz i czy druga sesja nie wyrzuca pierwszej,
+  4. czy działają zapytania o zakres bajtów (Range), jak często są klatki kluczowe,
+  5. z --frames: zapisuje klatki z okolic początku programu i z jego środka, uczy się
+     maski logo/oprawy kanału i pokazuje, gdzie wg niej kończą się reklamy.
+
+Wymagania: Python 3.9+, ffmpeg i ffprobe w PATH. Do analizy logo: pip install numpy pillow
+Skrypt łączy się tylko z Twoim dostawcą IPTV i serwerem EPG. Raport (catchup_report.json)
+i to, co skrypt wypisuje, mają ukryte tokeny i hasła z linków.
+"""
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import gzip
+import html
+import io
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+try:
+    sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
+
+try:  # wspólny detektor (adskip_detect.py obok tego skryptu; wymaga numpy)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import adskip_detect as ad
+except Exception:
+    ad = None
+PROBE_BYTES = 700_000  # próbka czyta tylko początek fragmentu (pierwsza klatka kluczowa), potem zrywa połączenie
+DEFAULT_UA = "VLC/3.0.0 LibVLC/3.0.0"  # tak jak fork (LIVE_TV_STREAM_HEADERS)
+FORCE_HTTPS = False  # --force-https: linki http:// pobieraj przez https:// (np. gdy sieć przepuszcza tylko HTTPS)
+DOWNLOADED = [0]
+DL_LOCK = threading.Lock()
+
+# ───────────────────────────── ukrywanie tokenów ─────────────────────────────
+SECRETS = set()
+SECRET_PARAMS = r"token|key|auth|sign|signature|password|pass|pwd|username|user|login|hash|wmsauthsign|session|sid|s|e|exp|expires|md5|st"
+
+
+_SECRET_RE = [None, -1]   # skompilowany wzorzec i liczba sekretów, z której powstał
+NOT_SECRET = re.compile(r"(ch|id|index|chunk|seg|segment|mono|video|audio|stream|live|hls|tracks?|\d{3,4}p)"
+                        r"[\d_-]*", re.I)
+
+
+def note_secrets(url):
+    """Zapamiętuje fragmenty linku, które wyglądają na token/login, żeby ich nie wypisywać.
+    Wywoływane tylko dla linku playlisty i wybranych kanałów (nie dla 55 000 pozycji)."""
+    try:
+        p = urllib.parse.urlsplit(url)
+    except Exception:
+        return
+    m = XTREAM_LIVE.match(url.split("?")[0]) or re.match(r"^https?://[^/]+/timeshift/([^/]+)/([^/]+)/", url, re.I)
+    if m:   # Xtream: login i hasło bez względu na długość
+        SECRETS.update(x for x in (m.group(2) if m.re is XTREAM_LIVE else m.group(1),
+                                   m.group(3) if m.re is XTREAM_LIVE else m.group(2))
+                       if x and x.lower() not in ("live", "timeshift", "movie", "series"))
+    for seg in p.path.split("/"):
+        if re.fullmatch(r"[A-Za-z0-9_-]{6,}", seg) and re.search(r"\d", seg) and re.search(r"[A-Za-z]", seg) \
+                and not NOT_SECRET.fullmatch(seg):
+            SECRETS.add(seg)
+    for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True):
+        if not v:
+            continue
+        if (re.fullmatch(SECRET_PARAMS, k, re.I) and len(v) >= 4) or (len(v) >= 6 and not v.isdigit()):
+            SECRETS.add(v)
+    for x in (p.username, p.password):
+        if x:
+            SECRETS.add(x)
+
+
+def redact(text):
+    if not isinstance(text, str):
+        return text
+    if SECRETS and _SECRET_RE[1] != len(SECRETS):
+        alt = "|".join(re.escape(x) for x in sorted(SECRETS, key=len, reverse=True))
+        _SECRET_RE[0] = re.compile(r"(?<![A-Za-z0-9])(?:%s)(?![A-Za-z0-9])" % alt)
+        _SECRET_RE[1] = len(SECRETS)
+    if _SECRET_RE[0] is not None:
+        text = _SECRET_RE[0].sub("<UKRYTE>", text)
+    return re.sub(r"([?&](?:%s)=)[^&\s\"']+" % SECRET_PARAMS, r"\1<UKRYTE>", text, flags=re.I)
+
+
+def say(*parts):
+    print(redact(" ".join(str(p) for p in parts)), flush=True)
+
+
+# ───────────────────────────────── HTTP ─────────────────────────────────
+class Resp:
+    def __init__(self, url):
+        self.status = None
+        self.url = url
+        self.headers = {}
+        self.body = b""
+        self.ttfb = None
+        self.elapsed = None
+        self.error = None
+
+    @property
+    def ok(self):
+        return self.error is None and self.status is not None and 200 <= self.status < 300
+
+    def brief(self):
+        return {"status": self.status, "error": self.error, "bytes": len(self.body),
+                "ttfb_s": round(self.ttfb, 3) if self.ttfb is not None else None,
+                "time_s": round(self.elapsed, 3) if self.elapsed is not None else None}
+
+
+def fetch(url, headers=None, timeout=20, max_bytes=None, seconds=None, rng=None, rate=None):
+    if FORCE_HTTPS and url.lower().startswith("http://"):
+        url = "https://" + url[7:]
+    h = {"User-Agent": DEFAULT_UA}
+    h.update(headers or {})
+    if rng:
+        h["Range"] = "bytes=%d-%d" % rng
+    r = Resp(url)
+    t0 = time.monotonic()
+    try:
+        req = urllib.request.Request(url, headers=h)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            r.ttfb = time.monotonic() - t0
+            r.status = getattr(resp, "status", None) or resp.getcode()
+            r.url = resp.geturl()
+            r.headers = {k.lower(): v for k, v in resp.headers.items()}
+            chunks, n = [], 0
+            while True:
+                if max_bytes is not None and n >= max_bytes:
+                    break
+                if seconds is not None and time.monotonic() - t0 >= seconds:
+                    break
+                want = 65536 if max_bytes is None else min(65536, max_bytes - n)
+                b = resp.read(want)
+                if not b:
+                    break
+                chunks.append(b)
+                n += len(b)
+                if rate:  # czyta nie szybciej niż rate bajtów/s (jak odtwarzacz z pełnym buforem)
+                    lag = n / rate - (time.monotonic() - t0)
+                    if lag > 0:
+                        time.sleep(lag)
+            r.body = b"".join(chunks)
+    except urllib.error.HTTPError as e:
+        r.status = e.code
+        r.ttfb = time.monotonic() - t0
+        r.error = "HTTP %d" % e.code
+        try:
+            r.body = e.read(2048)
+        except Exception:
+            pass
+    except Exception as e:  # timeout, reset, DNS...
+        r.error = "%s: %s" % (type(e).__name__, e)
+    r.elapsed = time.monotonic() - t0
+    with DL_LOCK:
+        DOWNLOADED[0] += len(r.body)
+    return r
+
+
+# ─────────────────────────────── playlista M3U ───────────────────────────────
+ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
+
+
+def first_unquoted_comma(s):
+    quoted = False
+    for i, c in enumerate(s):
+        if c == '"':
+            quoted = not quoted
+        elif c == "," and not quoted:
+            return i
+    return -1
+
+
+def iter_m3u(lines, header):
+    """Strumieniowe czytanie M3U: generator kanałów; `header` (dict) wypełnia się z #EXTM3U."""
+    meta, extra = None, {}
+    for raw in lines:
+        if isinstance(raw, bytes):
+            raw = raw.decode("utf-8", "replace")
+        line = raw.strip()
+        if not line:
+            continue
+        up = line.upper()
+        if up.startswith("#EXTM3U"):
+            header.update(ATTR_RE.findall(line))
+        elif up.startswith("#EXTINF"):
+            i = first_unquoted_comma(line)
+            attrs = dict(ATTR_RE.findall(line[:i] if i >= 0 else line))
+            name = (line[i + 1:] if i >= 0 else "").strip() or attrs.get("tvg-name", "")
+            meta = {"name": name, "attrs": attrs}
+        elif line.upper().startswith("#EXTGRP:"):
+            if meta is not None:   # grupa w osobnej linii (np. hls.gd: „#EXTGRP:2. Poland”)
+                meta["attrs"].setdefault("group-title", line[8:].strip())
+        elif line.startswith("#EXTVLCOPT:"):
+            k, _, v = line[11:].partition("=")
+            if k.lower() == "http-user-agent":
+                extra["User-Agent"] = v.strip()
+            elif k.lower() in ("http-referrer", "http-referer"):
+                extra["Referer"] = v.strip()
+        elif line.startswith("#"):
+            continue
+        elif meta is not None:
+            url, hdr = line, dict(extra)
+            if "|" in url:
+                url, _, kodi = url.partition("|")
+                for part in kodi.split("&"):
+                    k, _, v = part.partition("=")
+                    if k:
+                        hdr[urllib.parse.unquote(k)] = urllib.parse.unquote(v)
+            yield {"name": meta["name"], "attrs": meta["attrs"], "url": url.strip(), "headers": hdr}
+            meta, extra = None, {}
+
+
+def parse_m3u(text):
+    header = {}
+    chans = list(iter_m3u(text.splitlines(), header))
+    return header, chans
+
+
+PL_GROUP = re.compile(r"(pol(and|ska|ish)?\b|\bpl\b|polsk)", re.I)
+
+
+def pick_score(ch, cu, nw):
+    """Ranking kandydatów na kanał: dokładna nazwa, polska grupa/prefiks, tvg-id, dni catch-upu."""
+    name_n = norm(ch["name"])
+    sc = 100 if name_n == nw else 40 - min(30, len(name_n) - len(nw))
+    if PL_GROUP.search(ch["attrs"].get("group-title", "")) or re.match(r"^\s*pl\s*[:|\-]", ch["name"], re.I):
+        sc += 30
+    if ch["attrs"].get("tvg-id"):
+        sc += 5
+    sc += min(14, (cu or {}).get("days") or 0)
+    if re.search(r"\bhd\b", ch["name"], re.I):
+        sc += 2
+    return sc
+
+
+def scan_playlist(url, wanted, keep=3):
+    """Czyta playlistę linia po linii (55 000 kanałów nie trafia do pamięci). Zwraca nagłówek,
+    statystyki i najlepszych kandydatów z catch-upem dla każdej szukanej nazwy."""
+    if FORCE_HTTPS and url.lower().startswith("http://"):
+        url = "https://" + url[7:]
+    header, stats, hosts, examples = {}, {"channels": 0, "with_catchup": 0, "catchup_kinds": {}}, set(), []
+    cands = {w: [] for w in wanted}
+    norms = {w: norm(w) for w in wanted}
+    req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_UA})
+    n_bytes = 0
+
+    def lines(resp):
+        nonlocal n_bytes
+        for raw in resp:
+            n_bytes += len(raw)
+            yield raw
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        for ch in iter_m3u(lines(resp), header):
+            stats["channels"] += 1
+            cu = catchup_of(ch["attrs"], header)
+            if cu:
+                stats["with_catchup"] += 1
+                stats["catchup_kinds"][cu["kind"]] = stats["catchup_kinds"].get(cu["kind"], 0) + 1
+            if len(hosts) < 50:
+                hosts.add(urllib.parse.urlsplit(ch["url"]).netloc)
+            if len(examples) < 3:
+                examples.append(ch)
+            if not cu:
+                continue
+            nn = norm(ch["name"])
+            for w, nw in norms.items():
+                if nw and (nn == nw or nw in nn):
+                    lst = cands[w]
+                    lst.append((pick_score(ch, cu, nw), stats["channels"], dict(ch, cu=cu)))
+                    lst.sort(key=lambda x: (-x[0], x[1]))
+                    del lst[keep:]
+    with DL_LOCK:
+        DOWNLOADED[0] += n_bytes
+    stats["stream_hosts"] = sorted(hosts)[:10]
+    return header, stats, examples, cands
+
+
+def catchup_of(attrs, header):
+    """Ten sam odczyt atrybutów co m3uCatchup() w LiveTvPlaylistParser.kt."""
+    def v(n):
+        x = attrs.get(n) or header.get(n)
+        return x.strip() if x and x.strip() else None
+    t = v("catchup") or v("catchup-type")
+    t = t.lower() if t else None
+    d = v("catchup-days") or v("tvg-rec") or v("timeshift")
+    days = int(d) if d and d.isdigit() else None
+    tpl = v("catchup-source")
+    if t is None and (days or 0) <= 0:
+        return None
+    if t in ("disabled", "none", "0") or days == 0:
+        return None
+    if t in (None, "default", "1"):
+        kind = "default" if tpl else "shift"
+    elif t == "append":
+        kind = "append"
+    elif t in ("shift", "timeshift"):
+        kind = "shift"
+    elif t in ("flussonic", "flussonic-hls", "flussonic-ts", "fs"):
+        kind = "flussonic"
+    elif t in ("xc", "xtream"):
+        kind = "xtream"
+    elif tpl:
+        kind = "default"
+    else:
+        return None
+    if kind in ("default", "append") and not tpl:
+        return None
+    return {"kind": kind, "days": max(1, min(30, days or 1)), "template": tpl, "attr": t}
+
+
+# ───────────────────── linki catch-up (jak LiveTvCatchupLinks.kt) ─────────────────────
+XTREAM_LIVE = re.compile(r"^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\d+)(\.[A-Za-z0-9]+)?$", re.I)
+FLUSSONIC = re.compile(r"^(https?://[^/]+)/([^?]*?)(?:/([^/?]*))?(\?.*)?$", re.I)
+FORMATTED = re.compile(r"\$?\{(utc|start|utcend|end|lutc|now|timestamp):([^}]+)\}")
+DIVIDED = re.compile(r"\$?\{(duration|offset):(\d+)\}")
+PLAIN = re.compile(r"\$?\{(utc|start|utcend|end|lutc|now|timestamp|duration|offset|Y|m|d|H|M|S)\}")
+
+
+def is_xtream_live(url):
+    m = XTREAM_LIVE.match(url.split("?")[0])
+    return bool(m) and url[len(m.group(1)):].lower().startswith("/live/")
+
+
+def fill(template, start, end, now):
+    if "{" not in template:
+        return template
+    duration = end - start
+
+    def epoch(n):
+        return end if n in ("utcend", "end") else now if n in ("lutc", "now", "timestamp") else start
+
+    def pattern(p, e):
+        t = dt.datetime.fromtimestamp(e, dt.timezone.utc)
+        m = {"Y": "%04d" % t.year, "m": "%02d" % t.month, "d": "%02d" % t.day,
+             "H": "%02d" % t.hour, "M": "%02d" % t.minute, "S": "%02d" % t.second}
+        return "".join(m.get(c, c) for c in p)
+
+    out = FORMATTED.sub(lambda m: pattern(m.group(2), epoch(m.group(1))), template)
+    out = DIVIDED.sub(lambda m: str((duration if m.group(1) == "duration" else now - start)
+                                    // max(1, int(m.group(2)))), out)
+    loc = dt.datetime.fromtimestamp(start)
+    plain = {"duration": str(duration), "offset": str(now - start), "Y": "%04d" % loc.year,
+             "m": "%02d" % loc.month, "d": "%02d" % loc.day, "H": "%02d" % loc.hour,
+             "M": "%02d" % loc.minute, "S": "%02d" % loc.second}
+    return PLAIN.sub(lambda m: plain.get(m.group(1)) or str(epoch(m.group(1))), out)
+
+
+def xtream(live, start, duration, hls):
+    m = XTREAM_LIVE.match(live.split("?")[0])
+    if not m:
+        return None
+    ext = ".m3u8" if hls else (m.group(5) or ".ts")
+    t = dt.datetime.fromtimestamp(start).strftime("%Y-%m-%d:%H-%M")
+    return "%s/timeshift/%s/%s/%d/%s/%s%s" % (m.group(1), m.group(2), m.group(3),
+                                              (duration + 59) // 60, t, m.group(4), ext)
+
+
+def shift(live, start, now):
+    return "%s%sutc=%d&lutc=%d" % (live, "&" if "?" in live else "?", start, now)
+
+
+def flussonic(live, start, duration):
+    m = FLUSSONIC.match(live)
+    if not m or not m.group(2):
+        return None
+    host, stream, file, query = m.group(1), m.group(2), m.group(3) or "", m.group(4) or ""
+    if not file or file.endswith(".m3u8"):
+        base = (file[:-5] if file.endswith(".m3u8") else file) or "index"
+        return "%s/%s/%s-%d-%d.m3u8%s" % (host, stream, base, start, duration, query)
+    return "%s/%s/timeshift_abs-%d.ts%s" % (host, stream, start, query)
+
+
+def catchup_link(live, cu, start, end, now, hls=False):
+    if cu["kind"] in ("xtream", "shift") and is_xtream_live(live):
+        start -= start % 60  # panel Xtream: pełne minuty, jak replayChannel()
+    end = max(end, start + 60)
+    k, tpl = cu["kind"], cu["template"]
+    if k == "xtream":
+        return xtream(live, start, end - start, hls), start
+    if k == "append":
+        return live + fill(tpl, start, end, now), start
+    if k == "default":
+        if re.match(r"https?://", tpl, re.I):
+            return fill(tpl, start, end, now), start
+        return live + fill(tpl, start, end, now), start
+    if k == "shift":
+        return ((xtream(live, start, end - start, hls) if is_xtream_live(live) else None)
+                or shift(live, start, now)), start
+    if k == "flussonic":
+        return flussonic(live, start, end - start), start
+    return None, start
+
+
+# ──────────────────────────────────── EPG ────────────────────────────────────
+def norm(name):
+    n = name.lower()
+    n = re.sub(r"\b(hd|fhd|uhd|4k|sd|pl|polska|hevc|h265|backup|\(pl\))\b", " ", n)
+    return re.sub(r"[^a-z0-9ąćęłńóśźż]+", "", n)
+
+
+def xmltv_time(s):
+    s = (s or "").strip()
+    m = re.match(r"(\d{14})\s*([+-]\d{4})?", s)
+    if not m:
+        return None
+    t = dt.datetime.strptime(m.group(1), "%Y%m%d%H%M%S")
+    if m.group(2):
+        sign = 1 if m.group(2)[0] == "+" else -1
+        off = dt.timedelta(hours=int(m.group(2)[1:3]), minutes=int(m.group(2)[3:5])) * sign
+        return (t - off).replace(tzinfo=dt.timezone.utc).timestamp()
+    return t.replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def load_epg(url, tests):
+    say("• Pobieram EPG…")
+    r = fetch(url, timeout=180)
+    if not r.ok or not r.body:
+        say("  EPG niedostępne:", r.error or r.status)
+        return {}
+    data = r.body
+    xml = None
+    if data[:2] == b"\x1f\x8b":
+        try:
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
+                members = [m for m in tf.getmembers() if m.isfile()]
+                members.sort(key=lambda m: (not m.name.lower().endswith(".xml"), -m.size))
+                xml = tf.extractfile(members[0]).read()
+        except tarfile.ReadError:
+            xml = gzip.decompress(data)
+    else:
+        xml = data
+    say("  EPG: %.1f MB po rozpakowaniu" % (len(xml) / 1e6))
+    by_id, by_name = {}, {}
+    for i, ch in enumerate(tests):
+        if ch["attrs"].get("tvg-id"):
+            by_id.setdefault(ch["attrs"]["tvg-id"], []).append(i)
+        by_name.setdefault(norm(ch["attrs"].get("tvg-name") or ch["name"]), []).append(i)
+    matched = {}  # epg id -> [(test index, "id"/"nazwa")]
+    progs = {}
+    for _, el in ET.iterparse(io.BytesIO(xml), events=("end",)):
+        if el.tag == "channel":
+            cid = el.get("id")
+            for i in by_id.get(cid, []):
+                matched.setdefault(cid, []).append((i, "tvg-id"))
+            for d in el.findall("display-name"):
+                for i in by_name.get(norm(d.text or ""), []):
+                    matched.setdefault(cid, []).append((i, "nazwa"))
+            el.clear()
+        elif el.tag == "programme":
+            cid = el.get("channel")
+            if cid in matched or cid in by_id:
+                start, stop = xmltv_time(el.get("start")), xmltv_time(el.get("stop"))
+                title = (el.findtext("title") or "").strip()
+                if start and stop and stop > start:
+                    progs.setdefault(cid, []).append({"start": start, "stop": stop, "title": title})
+            el.clear()
+    for cid in by_id:
+        for i in by_id[cid]:
+            if (i, "tvg-id") not in matched.get(cid, []):
+                matched.setdefault(cid, []).append((i, "tvg-id"))
+    result = {}
+    for kind in ("tvg-id", "nazwa"):
+        for cid, items in matched.items():
+            for i, k in items:
+                if k == kind and i not in result and progs.get(cid):
+                    result[i] = {"epg_id": cid, "match": k, "programmes": sorted(progs[cid], key=lambda p: p["start"])}
+    return result
+
+
+def pick_programme(progs, now, days, at=None):
+    if not progs:
+        return None
+    if at is not None:
+        inside = [p for p in progs if p["start"] <= at < p["stop"]]
+        return inside[0] if inside else min(progs, key=lambda p: abs(p["start"] - at))
+    target = now - 24 * 3600
+    cands = [p for p in progs if 25 * 60 <= p["stop"] - p["start"] <= 150 * 60
+             and p["start"] > now - days * 86400 + 3600 and p["stop"] < now - 600]
+    if not cands:
+        cands = [p for p in progs if p["stop"] < now - 600 and p["start"] > now - days * 86400 + 3600]
+    return min(cands, key=lambda p: abs(p["start"] - target)) if cands else None
+
+
+# ──────────────────────────────────── HLS ────────────────────────────────────
+def attr_list(line):
+    out = {}
+    for m in re.finditer(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)', line.split(":", 1)[1] if ":" in line else ""):
+        out[m.group(1)] = m.group(2).strip('"')
+    return out
+
+
+def iso_time(s):
+    s = s.strip().replace("Z", "+00:00")
+    s = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", s)
+    s = re.sub(r"(\.\d{1,6})\d*", r"\1", s)
+    m = re.match(r"(.*\.)(\d{1,5})([+-].*)?$", s)
+    if m:  # fromisoformat w 3.9 chce 3 lub 6 cyfr ułamka
+        s = m.group(1) + m.group(2).ljust(6, "0") + (m.group(3) or "")
+    try:
+        t = dt.datetime.fromisoformat(s)
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=dt.timezone.utc)
+        return t.timestamp()
+    except ValueError:
+        return None
+
+
+def parse_hls(text, base):
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if any(l.startswith("#EXT-X-STREAM-INF") for l in lines):
+        variants, pending = [], None
+        for l in lines:
+            if l.startswith("#EXT-X-STREAM-INF"):
+                pending = attr_list(l)
+            elif not l.startswith("#") and pending is not None:
+                variants.append({"bandwidth": int(pending.get("BANDWIDTH", "0") or 0),
+                                 "resolution": pending.get("RESOLUTION"), "codecs": pending.get("CODECS"),
+                                 "url": urllib.parse.urljoin(base, l)})
+                pending = None
+        audio = sum(1 for l in lines if l.startswith("#EXT-X-MEDIA") and "TYPE=AUDIO" in l)
+        return {"master": True, "variants": variants, "separate_audio": audio}
+    segs, dur, pdt = [], None, None
+    info = {"master": False, "target": None, "media_sequence": 0, "endlist": False, "type": None,
+            "cue_out": 0, "cue_in": 0, "daterange": 0, "scte35": 0, "discontinuity": 0,
+            "key": None, "init_map": False, "byterange": False, "pdt": False}
+    for l in lines:
+        if l.startswith("#EXT-X-TARGETDURATION:"):
+            info["target"] = float(l.split(":", 1)[1] or 0)
+        elif l.startswith("#EXT-X-MEDIA-SEQUENCE:"):
+            info["media_sequence"] = int(l.split(":", 1)[1] or 0)
+        elif l.startswith("#EXT-X-PLAYLIST-TYPE:"):
+            info["type"] = l.split(":", 1)[1]
+        elif l == "#EXT-X-ENDLIST":
+            info["endlist"] = True
+        elif l.startswith("#EXTINF:"):
+            try:
+                dur = float(l[8:].split(",")[0])
+            except ValueError:
+                dur = None
+        elif l.startswith("#EXT-X-PROGRAM-DATE-TIME:"):
+            pdt = iso_time(l.split(":", 1)[1])
+            info["pdt"] = True
+        elif l.startswith("#EXT-X-CUE-OUT"):
+            info["cue_out"] += 1
+        elif l.startswith("#EXT-X-CUE-IN"):
+            info["cue_in"] += 1
+        elif l.startswith("#EXT-X-DATERANGE"):
+            info["daterange"] += 1
+            if "SCTE35" in l:
+                info["scte35"] += 1
+        elif l.startswith(("#EXT-X-SCTE35", "#EXT-OATCLS-SCTE35")):
+            info["scte35"] += 1
+        elif l == "#EXT-X-DISCONTINUITY":
+            info["discontinuity"] += 1
+        elif l.startswith("#EXT-X-KEY"):
+            info["key"] = attr_list(l).get("METHOD")
+        elif l.startswith("#EXT-X-MAP"):
+            info["init_map"] = True
+        elif l.startswith("#EXT-X-BYTERANGE"):
+            info["byterange"] = True
+        elif not l.startswith("#"):
+            segs.append({"url": urllib.parse.urljoin(base, l), "dur": dur if dur else (info["target"] or 6.0),
+                         "pdt": pdt})
+            dur, pdt = None, None
+    t, anchor = 0.0, None
+    for s in segs:
+        s["t"] = t
+        if s["pdt"] is not None and anchor is None:
+            anchor = s["pdt"] - t
+        t += s["dur"]
+    for s in segs:
+        s["wall"] = (anchor + s["t"]) if anchor is not None else None
+    info["segments"] = segs
+    info["total_s"] = round(t, 1)
+    return info
+
+
+def load_media(url, headers):
+    """Link catch-upu → (opis, lista mediów 'player', lista 'probe') lub błąd."""
+    r = fetch(url, headers, max_bytes=65536, timeout=25)
+    note_secrets(r.url)
+    if not r.ok:
+        return {"error": r.error or r.status, "request": r.brief()}, None, None
+    body = r.body
+    is_playlist = body.lstrip(b"\xef\xbb\xbf \r\n\t").startswith(b"#EXTM3U")
+    if is_playlist and len(body) >= 65536:
+        r = fetch(url, headers, max_bytes=8 << 20, timeout=25)
+        body = r.body
+    if not is_playlist:
+        return {"format": "ts" if body[:1] == b"\x47" else "inne", "request": r.brief(),
+                "content_type": r.headers.get("content-type")}, None, None
+    p = parse_hls(body.decode("utf-8", "replace"), r.url)
+    desc = {"format": "hls", "request": r.brief(), "redirected": r.url != url}
+    if p["master"]:
+        vs = sorted(p["variants"], key=lambda v: v["bandwidth"])
+        desc["variants"] = [{k: v[k] for k in ("bandwidth", "resolution", "codecs")} for v in vs]
+        desc["separate_audio"] = p["separate_audio"]
+        if not vs:
+            return desc, None, None
+        out = []
+        for v in (vs[-1], vs[0]) if len(vs) > 1 else (vs[0],):
+            rr = fetch(v["url"], headers, max_bytes=8 << 20, timeout=25)
+            note_secrets(rr.url)
+            if not rr.ok:
+                out.append(None)
+                continue
+            m = parse_hls(rr.body.decode("utf-8", "replace"), rr.url)
+            m["playlist_url"], m["bandwidth"], m["resolution"] = rr.url, v["bandwidth"], v["resolution"]
+            out.append(m)
+        player = out[0]
+        probe = out[1] if len(out) > 1 and out[1] else player
+        return desc, player, probe
+    p["playlist_url"], p["bandwidth"], p["resolution"] = r.url, None, None
+    return desc, p, p
+
+
+def media_summary(m):
+    if not m:
+        return None
+    segs = m["segments"]
+    durs = [s["dur"] for s in segs] or [0]
+    return {"segments": len(segs), "listed_s": m["total_s"], "segment_s": round(sum(durs) / len(durs), 2),
+            "target": m["target"], "endlist": m["endlist"], "playlist_type": m["type"],
+            "program_date_time": m["pdt"], "encrypted": m["key"] not in (None, "NONE"),
+            "init_map_fmp4": m["init_map"], "byterange": m["byterange"], "discontinuities": m["discontinuity"],
+            "ad_markers": {"cue_out": m["cue_out"], "cue_in": m["cue_in"], "daterange": m["daterange"],
+                           "scte35": m["scte35"]},
+            "bandwidth": m["bandwidth"], "resolution": m["resolution"]}
+
+
+# ─────────────────────────────── ffmpeg / ffprobe ───────────────────────────────
+def have(tool):
+    return shutil.which(tool) is not None
+
+
+def ffprobe_segment(path):
+    out = {}
+    try:
+        j = json.loads(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries",
+             "stream=codec_type,codec_name,profile,width,height,r_frame_rate,field_order,sample_rate,channels:format=duration",
+             "-of", "json", path], capture_output=True, text=True, timeout=60).stdout or "{}")
+        out["streams"] = j.get("streams", [])
+        out["duration_s"] = float(j.get("format", {}).get("duration", 0) or 0)
+        pk = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                             "packet=pts_time,flags", "-of", "csv=p=0", path],
+                            capture_output=True, text=True, timeout=60).stdout.split()
+        times, first_key = [], None
+        for i, line in enumerate(pk):
+            parts = line.split(",")
+            if len(parts) < 2 or parts[0] in ("", "N/A"):
+                continue
+            if i == 0:
+                first_key = "K" in parts[1]
+            if "K" in parts[1]:
+                times.append(float(parts[0]))
+        gaps = [round(b - a, 2) for a, b in zip(times, times[1:])]
+        out["keyframes"] = len(times)
+        out["keyframe_interval_s"] = round(sum(gaps) / len(gaps), 2) if gaps else None
+        out["segment_starts_with_keyframe"] = first_key
+    except Exception as e:
+        out["error"] = str(e)
+    return out
+
+
+def media_duration(path):
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", path], capture_output=True, text=True,
+                                    timeout=60).stdout.strip() or 0)
+    except Exception:
+        return 0.0
+
+
+def first_frame(ts_path, jpg_path):
+    t0 = time.monotonic()
+    # -skip_frame nokey + select I: bez klatek B/P z poprzedniej GOP (TVP Info: kaszana z bloków)
+    ok = subprocess.run(["ffmpeg", "-v", "error", "-y", "-skip_frame", "nokey", "-i", ts_path, "-frames:v", "1",
+                         "-vf", "select='eq(pict_type,I)',yadif=mode=0:parity=-1:deint=1,scale=640:-2", jpg_path],
+                        capture_output=True, timeout=60).returncode == 0 and os.path.exists(jpg_path)
+    return ok, time.monotonic() - t0
+
+
+# ──────────────────────────────── testy sieci ────────────────────────────────
+def sequential_test(segs, headers, n, save_to=None):
+    rows, saved = [], None
+    for i, s in enumerate(segs[:n]):
+        r = fetch(s["url"], headers, timeout=30)
+        rows.append({**r.brief(), "content_s": s["dur"]})
+        if i == 0 and r.ok and save_to:
+            with open(save_to, "wb") as f:
+                f.write(r.body)
+            saved = save_to
+    ok = [x for x in rows if x["status"] in (200, 206) and not x["error"]]
+    wall = sum(x["time_s"] for x in ok) or 1e-9
+    content = sum(x["content_s"] for x in ok)
+    byts = sum(x["bytes"] for x in ok)
+    return {"requests": len(rows), "ok": len(ok),
+            "speed_x_realtime": round(content / wall, 2) if ok else None,
+            "throughput_mbps": round(byts * 8 / wall / 1e6, 2) if ok else None,
+            "stream_mbps": round(byts * 8 / content / 1e6, 2) if content else None,
+            "median_ttfb_s": round(sorted(x["ttfb_s"] for x in ok)[len(ok) // 2], 3) if ok else None,
+            "errors": [x["error"] or x["status"] for x in rows if x not in ok]}, saved
+
+
+def parallel_test(segs, headers, workers, picks):
+    t0 = time.monotonic()
+    with cf.ThreadPoolExecutor(workers) as ex:
+        results = list(ex.map(lambda s: (s, fetch(s["url"], headers, timeout=30)), picks))
+    wall = time.monotonic() - t0
+    ok = [(s, r) for s, r in results if r.ok]
+    return {"workers": workers, "requests": len(results), "ok": len(ok),
+            "speed_x_realtime": round(sum(s["dur"] for s, _ in ok) / wall, 2) if ok else 0,
+            "throughput_mbps": round(sum(len(r.body) for _, r in ok) * 8 / wall / 1e6, 2) if ok else 0,
+            "slowest_s": round(max((r.elapsed or 0) for _, r in results), 2),
+            "errors": sorted({str(r.error or r.status) for _, r in results if not r.ok})}
+
+
+def spread(segs, count, lo=0.1, hi=0.95):
+    if not segs:
+        return []
+    idx = sorted({min(len(segs) - 1, int(len(segs) * (lo + (hi - lo) * k / max(1, count - 1))))
+                  for k in range(count)})
+    return [segs[i] for i in idx]
+
+
+def session_test(ch, cu, prog, player, other, headers, seconds, preroll):
+    """A gra catch-up; po 12 s B otwiera ten sam kanał 20 min dalej, po 26 s C otwiera kanał na żywo."""
+    log, lock, stop = [], threading.Lock(), threading.Event()
+    t0 = time.monotonic()
+
+    def rec(who, what, r):
+        status, error = (r.get("status"), r.get("error")) if isinstance(r, dict) else (r.status, r.error)
+        with lock:
+            log.append({"t": round(time.monotonic() - t0, 1), "who": who, "what": what,
+                        "status": status, "error": error})
+
+    def player_loop():
+        # Jak odtwarzacz: pobiera do 50 s zapasu, potem tyle, ile ubywa przy oglądaniu.
+        segs, i, last_pl, ahead = player["segments"], 0, time.monotonic(), 0.0
+        while not stop.is_set() and time.monotonic() - t0 < seconds and segs:
+            if ahead - (time.monotonic() - t0) > 50:
+                time.sleep(0.5)
+                continue
+            s = segs[min(i, len(segs) - 1)]
+            rec("A", "fragment", fetch(s["url"], headers, timeout=30))
+            ahead += s["dur"]
+            i += 1
+            if time.monotonic() - last_pl > 10:
+                rec("A", "lista", fetch(player["playlist_url"], headers, max_bytes=8 << 20))
+                last_pl = time.monotonic()
+
+    def second_session():
+        time.sleep(12)
+        now = int(time.time())
+        url, _ = catchup_link(ch["url"], cu, int(prog["start"]) + 20 * 60, int(prog["stop"]), now,
+                              hls=is_xtream_live(ch["url"]))
+        note_secrets(url or "")
+        d, pl, pr = load_media(url, headers)
+        rec("B", "nowy catch-up (+20 min)", d.get("request") or {"error": d.get("error")})
+        m = pr or pl
+        for s in (m["segments"][:2] if m else []):
+            rec("B", "fragment", fetch(s["url"], headers, timeout=30))
+
+    def live_session():
+        time.sleep(26)
+        target = other or ch
+        d, pl, pr = load_media(target["url"], target["headers"] or headers)
+        rec("C", "na żywo: lista/strumień", d.get("request") or {"error": d.get("error")})
+        m = pr or pl
+        if m and m["segments"]:
+            for s in m["segments"][-2:]:
+                rec("C", "na żywo: fragment", fetch(s["url"], target["headers"] or headers, timeout=30))
+        else:
+            rec("C", "na żywo (TS, 4 s)", fetch(target["url"], target["headers"] or headers, seconds=4))
+
+    threads = [threading.Thread(target=f, daemon=True) for f in (player_loop, second_session, live_session)]
+    for th in threads:
+        th.start()
+    threads[0].join(seconds + 30)
+    stop.set()
+    for th in threads[1:]:
+        th.join(60)
+
+    def errs(who, a, b):
+        return sum(1 for x in log if x["who"] == who and a <= x["t"] < b and (x["error"] or not x["status"]
+                                                                               or x["status"] >= 400))
+
+    def count(who, a, b):
+        return sum(1 for x in log if x["who"] == who and a <= x["t"] < b)
+    return {"A_before_B": [errs("A", 0, 12), count("A", 0, 12)],
+            "A_with_B": [errs("A", 12, 26), count("A", 12, 26)],
+            "A_with_C": [errs("A", 26, 1e9), count("A", 26, 1e9)],
+            "B_errors": [errs("B", 0, 1e9), count("B", 0, 1e9)],
+            "C_errors": [errs("C", 0, 1e9), count("C", 0, 1e9)],
+            "log": log}
+
+
+def progressive_test(url, headers, workdir):
+    """Catch-up jako jeden strumień TS: prędkość i druga sesja w trakcie."""
+    out = {}
+    path = os.path.join(workdir, "progressive.ts")
+    r = fetch(url, headers, seconds=15, timeout=20)
+    with open(path, "wb") as f:
+        f.write(r.body)
+    content = media_duration(path) if have("ffprobe") else 0
+    out["sequential"] = {**r.brief(), "content_s": round(content, 1),
+                         "speed_x_realtime": round(content / r.elapsed, 2) if content and r.elapsed else None}
+    if have("ffprobe"):
+        out["probe"] = ffprobe_segment(path)
+    os.remove(path)
+    return out
+
+
+def progressive_sessions(url_a, url_b, live, headers, byte_rate):
+    """A czyta strumień TS (tempem ~2× strumienia) 24 s; po 8 s B otwiera inny moment, po 16 s C kanał na żywo."""
+    out = {}
+
+    def a():
+        out["A"] = fetch(url_a, headers, seconds=24, timeout=20, rate=byte_rate)
+
+    def b():
+        time.sleep(8)
+        out["B"] = fetch(url_b, headers, seconds=5, timeout=20, rate=byte_rate)
+
+    def c():
+        time.sleep(16)
+        out["C"] = fetch(live["url"], live["headers"] or headers, seconds=4, timeout=20, max_bytes=4 << 20)
+    ths = [threading.Thread(target=f, daemon=True) for f in (a, b, c)]
+    for t in ths:
+        t.start()
+    for t in ths:
+        t.join(60)
+    ra = out.get("A")
+    res = {k: v.brief() for k, v in out.items()}
+    ended = bool(ra) and (ra.error is not None or (ra.elapsed or 0) < 22)
+    # Urwany przed startem B: to nie wyrzucenie przez drugą sesję, tylko krótki/niestabilny strumień.
+    res["A_ended_early"] = ended and (ra.elapsed or 0) >= 8
+    res["A_inconclusive"] = ended and (ra.elapsed or 0) < 8
+    return res
+
+
+# ───────────────────────────── klatki i maska logo ─────────────────────────────
+def collect_frames(name, probe, prog, start, outdir, headers, step, window, learn_n, workers):
+    """Klatki: okno startu co `step` s oraz klatki uczące. Gdy lista sięga dalej niż program
+    (tu: 3 h), klatki uczące są rozłożone na całej liście, czyli na kilku programach: maska
+    kanału nie łapie wtedy napisów jednego programu, plakietek „premiera” ani piktogramów wieku."""
+    segs = probe["segments"]
+    S, E = prog["start"], prog["stop"]
+    for s in segs:
+        s["abs"] = s["wall"] if s["wall"] is not None else start + s["t"]
+        s["off"] = s["abs"] - S
+
+    def nearest(off):
+        return min(segs, key=lambda s: abs(s["off"] - off))
+    win, seen = [], set()
+    t = -(S - start)
+    while t <= window:
+        s = nearest(t)
+        if id(s) not in seen and abs(s["off"] - t) <= max(step, s["dur"]):
+            seen.add(id(s))
+            win.append(s)
+        t += step
+    span0, span1 = segs[0]["off"], segs[-1]["off"]
+    whole_list = span1 - span0 >= 1.5 * (E - S)
+    learn = []
+    for k in range(learn_n):
+        if whole_list:
+            off = span0 + (span1 - span0) * k / max(1, learn_n - 1)
+        else:
+            off = (E - S) * (0.25 + 0.65 * k / max(1, learn_n - 1))
+        s = nearest(off)
+        if id(s) not in seen:
+            seen.add(id(s))
+            learn.append(s)
+    os.makedirs(outdir, exist_ok=True)
+    cost = []
+
+    def grab(item):
+        kind, s = item
+        sign = "+" if s["off"] >= 0 else "-"
+        a = abs(int(round(s["off"])))
+        base = "%s_%s%02d-%02d" % (kind, sign, a // 60, a % 60)
+        ts = os.path.join(outdir, base + ".ts")
+        jpg = os.path.join(outdir, base + ".jpg")
+        r = fetch(s["url"], headers, timeout=30, max_bytes=PROBE_BYTES)   # tylko początek fragmentu
+        if not r.ok:
+            return kind, s, None, None, r.brief(), 0
+        with open(ts, "wb") as f:
+            f.write(r.body)
+        t0 = time.monotonic()
+        luma = None
+        if ad is not None:
+            luma = ad.luma_keyframe(ts, jpg)
+            ok = luma is not None
+        else:
+            ok, _ = first_frame(ts, jpg)
+        dec = time.monotonic() - t0
+        os.remove(ts)
+        return kind, s, (jpg if ok else None), luma, r.brief(), dec
+    items = [("start", s) for s in win] + [("ucz", s) for s in learn]
+    with cf.ThreadPoolExecutor(max(1, workers)) as ex:
+        res = list(ex.map(grab, items))
+    frames = {"start": [], "ucz": [], "whole_list": whole_list}
+    for kind, s, jpg, luma, brief, dec in res:
+        cost.append({"bytes": brief["bytes"], "time_s": brief["time_s"], "ttfb_s": brief["ttfb_s"],
+                     "decode_s": round(dec, 3), "ok": bool(jpg)})
+        if jpg:
+            frames[kind].append((s["off"], jpg, luma))
+    frames["start"].sort(key=lambda x: x[0])
+    okc = [c for c in cost if c["ok"]]
+    summary = {"probes": len(cost), "ok": len(okc), "bytes_per_probe_limit": PROBE_BYTES,
+               "avg_kb": round(sum(c["bytes"] for c in okc) / len(okc) / 1024) if okc else None,
+               "avg_ttfb_s": round(sum(c["ttfb_s"] or 0 for c in okc) / len(okc), 3) if okc else None,
+               "avg_download_s": round(sum(c["time_s"] for c in okc) / len(okc), 2) if okc else None,
+               "avg_decode_s": round(sum(c["decode_s"] for c in okc) / len(okc), 3) if okc else None}
+    say("  Klatki: %d z okna startu, %d uczących (%s) → %s" % (
+        len(frames["start"]), len(frames["ucz"]), "cała lista, kilka programów" if whole_list else "25–90% programu", outdir))
+    say("  Koszt jednej próbki (początek fragmentu): %s KB, TTFB %s s, pobranie %s s, dekodowanie %s s" % (
+        summary["avg_kb"], summary["avg_ttfb_s"], summary["avg_download_s"], summary["avg_decode_s"]))
+    return frames, summary
+
+
+def analyse_logo(frames, outdir, step):
+    """Wspólny detektor (adskip_detect.py): maska dwuetapowa, składowe, korelacja kształtu,
+    histereza, planer z regułą 60 s i trzema stanami okna."""
+    if ad is None:
+        say("  (analiza logo pominięta: brak numpy/pillow albo adskip_detect.py obok skryptu)")
+        return {"skipped": "brak numpy/pillow/adskip_detect"}
+    import numpy as np
+    from PIL import Image
+    learn = [x[2] for x in frames["ucz"] if x[2] is not None]
+    win = [x for x in frames["start"] if x[2] is not None]
+    if len(learn) < 6 or len(win) < 4:
+        return {"skipped": "za mało klatek"}
+    model = ad.ChannelModel(learn)
+    Image.fromarray((model.mask * 255).astype("uint8")).resize((ad.W * 2, ad.H * 2)).save(os.path.join(outdir, "maska.png"))
+    Image.fromarray((np.clip(model.persist_map, 0, 1) * 255).astype("uint8")).resize((ad.W * 2, ad.H * 2)).save(
+        os.path.join(outdir, "stalosc.png"))
+    if not model.comps:
+        say("  Maska: brak stałych elementów oprawy (0 składowych) – kanał bez logo w tych klatkach?")
+        return {"model": model.summary()}
+    ls = [model.score(g) for g in learn]
+    thr = ad.thresholds(ls, [ls[k] for k in model.kept])
+    timeline = [(off, round(model.score(g), 3), jpg) for off, jpg, g in win]
+    labels = ad.hysteresis([s for _, s, _ in timeline], thr["enter"], thr["exit"])
+    grid = [off for off, _, _ in timeline]
+    pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], M=0, par=4, lo=max(grid[0], -120.0), hi=grid[-1])
+    while True:
+        wave = pl.next_wave()
+        if not wave:
+            break
+        for i in wave:
+            pl.feed(i, timeline[i][1])
+    b, state, why = pl.result
+    with open(os.path.join(outdir, "timeline.csv"), "w", encoding="utf-8") as f:
+        f.write("offset_s,score,label,file\n")
+        for (off, sc, p), lab in zip(timeline, labels):
+            f.write("%d,%.3f,%s,%s\n" % (off, sc, "P" if lab else "R", os.path.basename(p)))
+    summ = model.summary()
+    say("  Maska: %d px w %d składowych (główna: %s px), z %d/%d klatek uczących uznanych za program" % (
+        summ["mask_px"], len(summ["components"]), summ["components"][model.main]["px"], summ["kept_frames"],
+        summ["learn_frames"]))
+    say("  Progi: mediana programu %.2f, wejście %.2f, zejście %.2f" % (thr["median"], thr["enter"], thr["exit"]))
+    say("  Oś czasu względem startu z EPG (P = oprawa kanału, R = brak):")
+    for (off, sc, _), lab in zip(timeline, labels):
+        sign = "+" if off >= 0 else "-"
+        a = abs(int(round(off)))
+        say("     %s%02d:%02d  %.2f  %s %s" % (sign, a // 60, a % 60, sc, "P" if lab else "R", "█" * int(sc * 30)))
+    if b is not None:
+        say("  ⇒ %s: program zaczyna się między %+d s a %+d s względem EPG" % (state, grid[b - 1], grid[b]))
+    else:
+        say("  ⇒ %s: %s" % (state, why))
+    return {"model": summ, "thresholds": thr, "learn_scores": [round(x, 3) for x in ls],
+            "timeline": [[int(off), sc, "P" if lab else "R"] for (off, sc, _), lab in zip(timeline, labels)],
+            "planner": {"state": state, "why": why, "probes": len(pl.asked), "rounds": pl.rounds,
+                        "programme_start_between_s": [grid[b - 1], grid[b]] if b is not None else None}}
+
+
+# ───────────────────────────────── decyzja ─────────────────────────────────
+def recommend(ch):
+    m = ch.get("media", {})
+    seq = (ch.get("sequential") or {}).get("speed_x_realtime") or \
+          ((ch.get("progressive") or {}).get("sequential") or {}).get("speed_x_realtime")
+    par = [p for p in ch.get("parallel", []) if p["ok"] == p["requests"]]
+    par_ok = max([p["workers"] for p in par], default=1)
+    sess = ch.get("sessions") or {}
+    kicks = bool(sess) and (sess["A_with_B"][0] > 0 or sess["A_with_C"][0] > 0)
+    second_ok = (not sess) or (sess["B_errors"][0] == 0 and not kicks)   # brak testu sesji ≠ porażka
+    whole = m.get("endlist") or (m.get("listed_s", 0) >= 0.9 * ch.get("requested_s", 1))
+    live_like = m.get("format") == "hls" and not whole
+    lines = []
+    if m.get("format") == "ts":
+        mode = "C"
+        lines.append("Catch-up przychodzi jako jeden strumień TS: brak listy fragmentów, każda próbka to nowy link "
+                     "od danej sekundy (utc=); bufor do przodu w trakcie odtwarzania można pożyczyć z trybu B.")
+    elif live_like:
+        mode = "C"
+        lines.append("Lista catch-upu nie jest od razu cała (rośnie w czasie rzeczywistym): nie da się buforować daleko do przodu.")
+    elif par_ok >= 2 and second_ok and (seq or 0) >= 2:
+        mode = "A"
+        lines.append("Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.")
+    else:
+        mode = "B"
+        lines.append("Cała lista od razu, ale pobieranie równoległe lub druga sesja sprawiają problemy.")
+    if seq is not None:
+        lines.append("Buforowanie: %.1f× szybciej niż odtwarzanie." % seq)
+    rg = ch.get("range") or {}
+    if rg.get("status") == 206:
+        lines.append("Range działa: próbka może pobrać tylko początek fragmentu (pierwszą klatkę kluczową).")
+    elif rg:
+        lines.append("Range nie działa: próbka czyta tylko początek fragmentu (~%d KB) i zrywa połączenie."
+                     % (PROBE_BYTES // 1024))
+    if not sess and m.get("format") == "hls":
+        lines.append("Test kilku sesji pominięty (--no-sessions): tryb zakłada, że druga sesja nie przerywa pierwszej.")
+    kf = (ch.get("segment_probe") or {}).get("keyframe_interval_s")
+    if kf:
+        lines.append("Klatka kluczowa co %.1f s, fragment ~%.1f s." % (kf, m.get("segment_s") or 0))
+    ps = (ch.get("progressive") or {}).get("sessions") or {}
+    if ps.get("A_ended_early"):
+        kicks = True
+    if kicks:
+        lines.append("UWAGA: druga sesja przerwała pierwszą (błędy A po starcie B/C).")
+    return mode, lines
+
+
+MODES = {
+    "A": "A – niezależne próbki: osobne zapytania o pojedyncze fragmenty (najniższa jakość), równolegle, "
+         "wyszukiwanie binarne granic jeszcze przed/tuż po starcie odtwarzania.",
+    "B": "B – analiza danych odtwarzacza: duży bufor do przodu dla catch-upu, kopia klatek kluczowych i dźwięku "
+         "z tego, co ExoPlayer i tak pobiera; próbki poza buforem tylko sekwencyjnie, między zapytaniami odtwarzacza.",
+    "C": "C – skoki przez nowe linki: każda próbka to nowy link catch-upu od danej sekundy (utc=…); "
+         "na starcie krótkie wyszukiwanie przed odtworzeniem, w trakcie wykrycie przerwy na bieżąco i skok dalej.",
+}
+
+
+# ──────────────────────────────────── main ────────────────────────────────────
+def main():
+    global DEFAULT_UA, FORCE_HTTPS
+    ap = argparse.ArgumentParser(description="Test catch-upu IPTV pod wykrywanie reklam")
+    ap.add_argument("playlist", help="link do playlisty M3U")
+    ap.add_argument("--epg", help="link do EPG (XMLTV, .xml / .gz / .tar.gz)")
+    ap.add_argument("--channels", default="TVN,Polsat,TVN24",
+                    help="nazwy kanałów do testu, po przecinku (domyślnie: TVN,Polsat,TVN24)")
+    ap.add_argument("--at", help="zamiast automatu: programy trwające o tej godzinie, np. '2026-12-04 20:00' (czas lokalny)")
+    ap.add_argument("--preroll", type=int, default=180, help="ile sekund przed startem z EPG zacząć (180)")
+    ap.add_argument("--max-parallel", type=int, default=4, help="najwięcej równoległych zapytań w teście (4)")
+    ap.add_argument("--frames", action="store_true", help="zapisz klatki i przeanalizuj maskę logo")
+    ap.add_argument("--frames-step", type=int, default=20, help="co ile sekund klatka w oknie startu (20)")
+    ap.add_argument("--frames-window", type=int, default=600, help="do ilu sekund po starcie z EPG (600)")
+    ap.add_argument("--learn", type=int, default=24, help="ile klatek uczących maskę kanału (24)")
+    ap.add_argument("--session-seconds", type=int, default=45, help="długość testu kilku sesji (45)")
+    ap.add_argument("--no-sessions", action="store_true", help="pomiń test kilku sesji naraz")
+    ap.add_argument("--user-agent", default=DEFAULT_UA)
+    ap.add_argument("--force-https", action="store_true", help="pobieraj linki http:// przez https://")
+    ap.add_argument("--out", default="catchup_test", help="folder na raport i klatki")
+    ap.add_argument("--max-mb", type=int, default=900, help="limit pobranych danych w MB (900)")
+    a = ap.parse_args()
+    DEFAULT_UA = a.user_agent
+    FORCE_HTTPS = a.force_https
+    os.makedirs(a.out, exist_ok=True)
+    note_secrets(a.playlist)
+    report = {"generated": dt.datetime.now().isoformat(timespec="seconds"), "channels": []}
+    if not have("ffmpeg") or not have("ffprobe"):
+        say("UWAGA: brak ffmpeg/ffprobe w PATH – pominę klatki kluczowe i klatki obrazu.")
+
+    say("• Pobieram playlistę (strumieniowo)…")
+    wanted = [w.strip() for w in a.channels.split(",") if w.strip()]
+    try:
+        header, stats, examples, cands = scan_playlist(a.playlist, wanted)
+    except Exception as e:
+        say("Nie udało się pobrać playlisty:", "%s: %s" % (type(e).__name__, e))
+        return 1
+    for c in examples:
+        note_secrets(c["url"])
+    report["playlist"] = {**stats, "header": {k: v for k, v in header.items() if "catchup" in k or "tvg" in k},
+                          "examples": [{"name": c["name"], "url": c["url"], "attrs": c["attrs"]} for c in examples]}
+    say("  Kanały: %d, z catch-upem: %d, rodzaje: %s" % (stats["channels"], stats["with_catchup"], stats["catchup_kinds"]))
+
+    tests, used = [], set()
+    for w in wanted:
+        best = next(((sc, i, c) for sc, i, c in cands[w] if i not in used), None)
+        if best:
+            sc, i, c = best
+            used.add(i)
+            note_secrets(c["url"])
+            if c["attrs"].get("catchup-source"):
+                note_secrets(c["attrs"]["catchup-source"])
+            tests.append({"i": i, **c})
+            others = [x[2]["name"] for x in cands[w] if x[1] != i]
+            say("  %s → %s (grupa: %s)%s" % (w, c["name"], c["attrs"].get("group-title", "-"),
+                                          ("; inne: " + ", ".join(others)) if others else ""))
+        else:
+            say("  Nie znalazłem kanału z catch-upem dla:", w)
+    if not tests:
+        say("Brak kanałów do testu. Podaj --channels z nazwami z playlisty.")
+        path = os.path.join(a.out, "catchup_report.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(redact(json.dumps(report, ensure_ascii=False, indent=1, default=str)))
+        say("Raport (sama playlista):", path)
+        return 1
+
+    epg = load_epg(a.epg, tests) if a.epg else {}
+    at = None
+    if a.at:
+        at = dt.datetime.strptime(a.at, "%Y-%m-%d %H:%M").timestamp()
+    workdir = os.path.join(a.out, "_tmp")
+    os.makedirs(workdir, exist_ok=True)
+
+    for n, ch in enumerate(tests):
+        if DOWNLOADED[0] > a.max_mb * 1e6:
+            say("Limit danych osiągnięty – kończę.")
+            break
+        say("\n══ %s ══" % ch["name"])
+        cu = ch["cu"]
+        res = {"name": ch["name"], "catchup": {k: cu[k] for k in ("kind", "days", "attr", "template")},
+               "live_url": ch["url"]}
+        now = int(time.time())
+        e = epg.get(n)
+        prog = pick_programme(e["programmes"], now, cu["days"], at) if e else None
+        if prog:
+            res["epg"] = {"id": e["epg_id"], "match": e["match"], "title": prog["title"],
+                          "start": dt.datetime.fromtimestamp(prog["start"]).isoformat(timespec="minutes"),
+                          "minutes": round((prog["stop"] - prog["start"]) / 60)}
+            say("  Program: %s, %s (%d min), EPG dopasowane po: %s" % (
+                html.unescape(html.unescape(prog["title"])), res["epg"]["start"], res["epg"]["minutes"], e["match"]))
+        else:
+            base = (at or now - 24 * 3600)
+            base -= base % 3600
+            prog = {"start": base, "stop": base + 3600, "title": "(bez EPG)"}
+            res["epg"] = None
+            say("  Brak EPG dla kanału – biorę pełną godzinę sprzed doby.")
+        url, start = catchup_link(ch["url"], cu, int(prog["start"]) - a.preroll, int(prog["stop"]), now,
+                                  hls=is_xtream_live(ch["url"]))
+        note_secrets(url or "")
+        res["catchup_url"] = url
+        res["requested_s"] = int(prog["stop"]) - start
+        if not url:
+            say("  Nie umiem zbudować linku catch-upu dla tego kanału.")
+            report["channels"].append(res)
+            continue
+        say("  Link:", url)
+        headers = ch["headers"] or {}
+        desc, player, probe = load_media(url, headers)
+        res["media"] = {**desc, **(media_summary(player) or {})}
+        res["probe_variant"] = media_summary(probe) if probe is not player else "ta sama"
+        if desc.get("format") != "hls" or not player:
+            say("  Format:", desc.get("format"), desc.get("error", ""))
+            if desc.get("format") == "ts":
+                res["progressive"] = progressive_test(url, headers, workdir)
+                pg = res["progressive"]
+                say("  Strumień TS: %s× czasu rzeczywistego" % pg["sequential"].get("speed_x_realtime"))
+                kf = (pg.get("probe") or {}).get("keyframe_interval_s")
+                if kf:
+                    say("  Klatka kluczowa co %s s" % kf)
+                content = pg["sequential"].get("content_s") or 0
+                if not a.no_sessions and content > 0:
+                    byte_rate = 2 * pg["sequential"]["bytes"] / content
+                    url_b, _ = catchup_link(ch["url"], cu, int(prog["start"]) + 20 * 60, int(prog["stop"]), now,
+                                            hls=is_xtream_live(ch["url"]))
+                    note_secrets(url_b or "")
+                    other = next((t for t in tests if t is not ch), ch)
+                    say("  Test kilku sesji (24 s)…")
+                    pg["sessions"] = progressive_sessions(url, url_b, other, headers, byte_rate)
+                    ps = pg["sessions"]
+                    say("  A urwane po starcie B/C: %s%s; B: %s; C: %s" % (
+                        ps["A_ended_early"], " (A skończyło się przed B – wynik niepewny)" if ps["A_inconclusive"] else "",
+                        ps.get("B", {}).get("status"), ps.get("C", {}).get("status")))
+            mode, lines = recommend(res)
+            res["recommendation"] = {"mode": mode, "why": lines}
+            report["channels"].append(res)
+            continue
+        mm = res["media"]
+        say("  HLS: %d fragmentów po ~%.1f s, na liście %.0f s z żądanych %d s, ENDLIST=%s, PDT=%s, znaczniki reklam=%s" % (
+            mm["segments"], mm["segment_s"], mm["listed_s"], res["requested_s"], mm["endlist"],
+            mm["program_date_time"], mm["ad_markers"]))
+        if desc.get("variants"):
+            say("  Warianty:", ", ".join("%s %.1f Mb/s" % (v["resolution"], v["bandwidth"] / 1e6) for v in desc["variants"]))
+        if player["segments"] and player["segments"][0]["wall"] is not None:
+            res["pdt_offset_s"] = round(player["segments"][0]["wall"] - start, 1)
+            say("  Pierwszy fragment wg PDT: %+.1f s względem żądanego startu" % res["pdt_offset_s"])
+            if abs(res["pdt_offset_s"]) >= 600:
+                say("  UWAGA: przesunięcie %+.0f min – szablon catch-upu ({Y}{m}{d}{H}, Xtream) albo serwer używa "
+                    "innej strefy czasowej niż ten komputer (czas lokalny vs UTC)." % (res["pdt_offset_s"] / 60))
+        if not player["endlist"]:
+            time.sleep(8)
+            again = load_media(url, headers)[1]
+            if again:
+                res["refetch_after_8s"] = {
+                    "segments_before": len(player["segments"]), "segments_after": len(again["segments"]),
+                    "first_changed": bool(again["segments"]) and bool(player["segments"])
+                    and again["segments"][0]["url"] != player["segments"][0]["url"],
+                    "last_changed": bool(again["segments"]) and bool(player["segments"])
+                    and again["segments"][-1]["url"] != player["segments"][-1]["url"]}
+                say("  Lista po 8 s:", res["refetch_after_8s"])
+
+        seg_file = os.path.join(workdir, "seg0.ts")
+        res["sequential"], saved = sequential_test(player["segments"], headers, 6, seg_file)
+        say("  Po kolei (6 fragmentów, jakość odtwarzania): %s× czasu rzeczywistego, %s Mb/s łącza, strumień %s Mb/s, TTFB %s s" % (
+            res["sequential"]["speed_x_realtime"], res["sequential"]["throughput_mbps"],
+            res["sequential"]["stream_mbps"], res["sequential"]["median_ttfb_s"]))
+        if probe is not player and probe["segments"]:
+            res["sequential_probe_variant"], _ = sequential_test(probe["segments"], headers, 3)
+            say("  Najniższa jakość (3 fragmenty): %s× czasu rzeczywistego, strumień %s Mb/s" % (
+                res["sequential_probe_variant"]["speed_x_realtime"], res["sequential_probe_variant"]["stream_mbps"]))
+        if player["segments"]:
+            rr = fetch(player["segments"][0]["url"], headers, rng=(0, 262143), max_bytes=262144)
+            res["range"] = {"status": rr.status, "bytes": len(rr.body),
+                            "accept_ranges": rr.headers.get("accept-ranges")}
+            say("  Range na fragmencie: HTTP %s (%d B)" % (rr.status, len(rr.body)))
+        if saved and have("ffprobe"):
+            res["segment_probe"] = ffprobe_segment(saved)
+            sp = res["segment_probe"]
+            v = next((s for s in sp.get("streams", []) if s.get("codec_type") == "video"), {})
+            au = [s for s in sp.get("streams", []) if s.get("codec_type") == "audio"]
+            say("  Wideo: %s %sx%s %s %s; klatka kluczowa co %s s; fragment zaczyna się od klatki kluczowej: %s; audio: %s" % (
+                v.get("codec_name"), v.get("width"), v.get("height"), v.get("r_frame_rate"), v.get("field_order", ""),
+                sp.get("keyframe_interval_s"), sp.get("segment_starts_with_keyframe"),
+                ", ".join("%s %sch" % (x.get("codec_name"), x.get("channels")) for x in au) or "osobno/brak"))
+            os.remove(saved)
+
+        res["parallel"] = []
+        rest = player["segments"][6:]
+        for w in (2, 4, 8):
+            if w > a.max_parallel or len(rest) < w:
+                break
+            time.sleep(2)
+            p = parallel_test(rest, headers, w, spread(rest, w * 2, 0.1 + 0.05 * w, 0.95))
+            res["parallel"].append(p)
+            say("  Równolegle ×%d: %d/%d OK, %s× czasu rzeczywistego, %s Mb/s, najwolniejsze %s s %s" % (
+                w, p["ok"], p["requests"], p["speed_x_realtime"], p["throughput_mbps"], p["slowest_s"],
+                ("błędy: %s" % p["errors"]) if p["errors"] else ""))
+            if p["ok"] < p["requests"]:
+                break
+
+        if not a.no_sessions:
+            other = next((t for t in tests if t is not ch), None)
+            say("  Test kilku sesji (%d s)…" % a.session_seconds)
+            res["sessions"] = session_test(ch, cu, prog, player, other, headers, a.session_seconds, a.preroll)
+            s = res["sessions"]
+            say("  Sesja A (odtwarzanie) błędy/zapytania: przed B %s, z B %s, z C %s; B: %s; C: %s" % (
+                s["A_before_B"], s["A_with_B"], s["A_with_C"], s["B_errors"], s["C_errors"]))
+
+        if a.frames and have("ffmpeg") and probe and probe["segments"]:
+            fdir = os.path.join(a.out, "klatki_" + re.sub(r"[^\w-]+", "_", ch["name"]).strip("_"))
+            par_ok = max([p["workers"] for p in res["parallel"] if p["ok"] == p["requests"]], default=1)
+            frames, cost = collect_frames(ch["name"], probe, prog, start, fdir, headers,
+                                          a.frames_step, a.frames_window, a.learn, min(par_ok, 3))
+            res["probe_cost"] = cost
+            res["logo"] = analyse_logo(frames, fdir, a.frames_step)
+
+        mode, lines = recommend(res)
+        res["recommendation"] = {"mode": mode, "why": lines}
+        report["channels"].append(res)
+
+    shutil.rmtree(workdir, ignore_errors=True)
+    report["downloaded_mb"] = round(DOWNLOADED[0] / 1e6, 1)
+    path = os.path.join(a.out, "catchup_report.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(redact(json.dumps(report, ensure_ascii=False, indent=1, default=str)))
+    say("\n══ Podsumowanie ══")
+    for ch in report["channels"]:
+        rec = ch.get("recommendation")
+        if rec:
+            say("%s → tryb %s" % (ch["name"], MODES[rec["mode"]]))
+            for line in rec["why"]:
+                say("   - " + line)
+    say("\nPobrano łącznie %.0f MB. Raport: %s" % (report["downloaded_mb"], path))
+    say("Wyślij mi catchup_report.json (tokeny są ukryte) i – jeśli użyłeś --frames – maska.png oraz timeline.csv.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+===== KONIEC PLIKU: catchup_probe.py =====

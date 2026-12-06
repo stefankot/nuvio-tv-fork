@@ -1,0 +1,6 @@
+══ PL: Stopklatka TV  EPG 2026-12-03 17:35  prawda: None
+  maska ciepła: 478 px, składowe 2, główna 1, stabilne [0]; zimna: 435 px; koszt {'new_probes': 142, 'wall_s': 20.1, 'avg_kb': 35, 'avg_ttfb_s': 0.549, 'avg_time_s': 0.729, 'avg_decode_s': 0.099, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag  255.0  ląd  246.4  błąd   None  prób 21 rund 4  pełne 5 (na zapas 3)  czas≈  6.1 s  in 0.50 out 0.30 med 0.99
+  par4:warm/ncc/mainbest     R→P    frag  255.0  ląd  246.4  błąd   None  prób 21 rund 6  pełne 5 (na zapas 3)  czas≈  8.3 s  in 0.50 out 0.30 med 0.99
+  par8:warm/ncc/mainbest     R→P    frag  255.0  ląd  246.4  błąd   None  prób 24 rund 3  pełne 5 (na zapas 0)  czas≈  5.0 s  in 0.50 out 0.30 med 0.99
+  list16/ncc/mainbest        R→P    frag  255.0  ląd  246.4  błąd   None  prób 21 rund 4  pełne 5 (na zapas 3)  czas≈  6.1 s  in 0.50 out 0.30 med 0.99

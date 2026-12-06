@@ -1,0 +1,91 @@
+### PL: TVP 1 HD 2026-12-04 18:30
+══ PL: TVP 1 HD  EPG 2026-12-04 18:30  prawda: None
+  maska ciepła: 1005 px, składowe 4, główna 2, stabilne [1]; zimna: 641 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   47.0  ląd   41.8  błąd   None  prób 12 rund 4  in 0.49 out 0.29 med 0.98 otsu True
+  list16/ncc/mainbest  R→P    frag   47.0  ląd   40.5  błąd   None  prób 12 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  fast:warm/ncc/mainbest R→P    frag   60.4  ląd   41.8  błąd   None  prób  9 rund 3  in 0.49 out 0.29 med 0.98 otsu True
+### PL: TVP 2 HD 2026-12-05 12:05
+══ PL: TVP 2 HD  EPG 2026-12-05 12:05  prawda: None
+  maska ciepła: 171 px, składowe 1, główna 0, stabilne []; zimna: 149 px; koszt {'new_probes': 142, 'wall_s': 47.4, 'avg_kb': 684, 'avg_ttfb_s': 0.608, 'avg_time_s': 1.185, 'avg_decode_s': 0.134, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag  218.8  ląd  217.3  błąd   None  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+  list16/ncc/mainbest  R→P    frag  218.8  ląd  217.3  błąd   None  prób 17 rund 5  in 0.42 out 0.25 med 0.85 otsu False
+  fast:warm/ncc/mainbest R→P    frag  231.9  ląd  225.6  błąd   None  prób 14 rund 4  in 0.47 out 0.28 med 0.94 otsu True
+### PL: TVN 7 2026-12-04 18:00
+══ PL: TVN 7  EPG 2026-12-04 18:00  prawda: None
+  maska ciepła: 301 px, składowe 2, główna 0, stabilne [1]; zimna: 209 px; koszt {'new_probes': 147, 'wall_s': 48.4, 'avg_kb': 683, 'avg_ttfb_s': 0.622, 'avg_time_s': 1.201, 'avg_decode_s': 0.103, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   68.7  ląd   63.6  błąd   None  prób 12 rund 3  in 0.48 out 0.29 med 0.97 otsu True
+  list16/ncc/mainbest  R→P    frag   68.7  ląd   63.6  błąd   None  prób 12 rund 3  in 0.47 out 0.28 med 0.93 otsu True
+  fast:warm/ncc/mainbest R→P    frag   68.7  ląd   63.6  błąd   None  prób 10 rund 3  in 0.48 out 0.29 med 0.97 otsu True
+### PL: Polsat 2 HD 2026-12-05 12:00
+══ PL: Polsat 2 HD  EPG 2026-12-05 12:00  prawda: None
+  maska ciepła: 419 px, składowe 2, główna 0, stabilne [1]; zimna: 229 px; koszt {'new_probes': 143, 'wall_s': 49.2, 'avg_kb': 684, 'avg_ttfb_s': 0.641, 'avg_time_s': 1.219, 'avg_decode_s': 0.142, 'failures': 0}
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  list16/ncc/mainbest  samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.50 out 0.30 med 0.99 otsu False
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+### PL: TV Puls 2026-12-04 19:00
+══ PL: TV Puls  EPG 2026-12-04 19:00  prawda: None
+  maska ciepła: 422 px, składowe 2, główna 1, stabilne []; zimna: 200 px; koszt {'new_probes': 142, 'wall_s': 47.1, 'avg_kb': 684, 'avg_ttfb_s': 0.608, 'avg_time_s': 1.186, 'avg_decode_s': 0.125, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   40.4  ląd   34.4  błąd   None  prób 12 rund 4  in 0.50 out 0.30 med 0.99 otsu True
+  list16/ncc/mainbest  R→P    frag   40.4  ląd   34.4  błąd   None  prób 12 rund 4  in 0.48 out 0.29 med 0.96 otsu True
+  fast:warm/ncc/mainbest R→P    frag   53.9  ląd   34.4  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 0.99 otsu True
+### PL: TV 6 2026-12-05 12:10
+══ PL: TV 6  EPG 2026-12-05 12:10  prawda: None
+  maska ciepła: 348 px, składowe 2, główna 1, stabilne [0]; zimna: 331 px; koszt {'new_probes': 143, 'wall_s': 48.4, 'avg_kb': 682, 'avg_ttfb_s': 0.614, 'avg_time_s': 1.192, 'avg_decode_s': 0.144, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   69.6  ląd   66.7  błąd   None  prób 12 rund 3  in 0.50 out 0.30 med 1.00 otsu True
+  list16/ncc/mainbest  R→P    frag   69.6  ląd   66.7  błąd   None  prób 12 rund 3  in 0.49 out 0.29 med 0.98 otsu True
+  fast:warm/ncc/mainbest R→P    frag   76.2  ląd   66.7  błąd   None  prób 10 rund 3  in 0.50 out 0.30 med 1.00 otsu True
+### PL: TTV 2026-12-04 19:35
+══ PL: TTV  EPG 2026-12-04 19:35  prawda: None
+  maska ciepła: 227 px, składowe 2, główna 1, stabilne []; zimna: 164 px; koszt {'new_probes': 145, 'wall_s': 47.5, 'avg_kb': 684, 'avg_ttfb_s': 0.608, 'avg_time_s': 1.186, 'avg_decode_s': 0.113, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag  237.8  ląd  236.3  błąd   None  prób 25 rund 7  in 0.45 out 0.27 med 0.89 otsu True
+  list16/ncc/mainbest  R→P    frag  237.8  ląd  236.3  błąd   None  prób 25 rund 7  in 0.46 out 0.28 med 0.92 otsu True
+  fast:warm/ncc/mainbest R→P    frag  244.3  ląd   None  błąd   None  prób 21 rund 7  in 0.45 out 0.27 med 0.89 otsu True
+### PL: Polsat Cafe HD 2026-12-05 12:00
+══ PL: Polsat Cafe HD  EPG 2026-12-05 12:00  prawda: None
+  maska ciepła: 267 px, składowe 2, główna 1, stabilne [0]; zimna: 283 px; koszt {'new_probes': 146, 'wall_s': 50.9, 'avg_kb': 684, 'avg_ttfb_s': 0.644, 'avg_time_s': 1.222, 'avg_decode_s': 0.152, 'failures': 0}
+  warm/ncc/mainbest    P→R→P  frag  127.4  ląd  117.2  błąd   None  prób 19 rund 5  in 0.45 out 0.27 med 0.91 otsu True
+  list16/ncc/mainbest  P→R→P  frag  127.4  ląd  117.2  błąd   None  prób 19 rund 5  in 0.42 out 0.26 med 0.85 otsu False
+  fast:warm/ncc/mainbest P→R→P  frag  127.4  ląd  117.2  błąd   None  prób 17 rund 5  in 0.45 out 0.27 med 0.91 otsu True
+### PL: TVN Style 2026-12-04 19:50
+══ PL: TVN Style  EPG 2026-12-04 19:50  prawda: None
+  maska ciepła: 358 px, składowe 2, główna 1, stabilne []; zimna: 81 px; koszt {'new_probes': 129, 'wall_s': 43.8, 'avg_kb': 684, 'avg_ttfb_s': 0.646, 'avg_time_s': 1.225, 'avg_decode_s': 0.111, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   62.2  ląd   57.0  błąd   None  prób 14 rund 4  in 0.42 out 0.25 med 0.83 otsu True
+  list16/ncc/mainbest  R→P    frag   62.2  ląd   57.0  błąd   None  prób 14 rund 4  in 0.46 out 0.28 med 0.92 otsu True
+  fast:warm/ncc/mainbest R→P    frag   75.1  ląd   None  błąd   None  prób 10 rund 3  in 0.42 out 0.25 med 0.83 otsu True
+### PL: TVN Turbo 2026-12-05 12:45
+══ PL: TVN Turbo  EPG 2026-12-05 12:45  prawda: None
+  maska ciepła: 259 px, składowe 2, główna 1, stabilne []; zimna: 425 px; koszt {'new_probes': 146, 'wall_s': 48.3, 'avg_kb': 684, 'avg_ttfb_s': 0.628, 'avg_time_s': 1.206, 'avg_decode_s': 0.106, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   -6.9  ląd  -14.1  błąd   None  prób  9 rund 3  in 0.46 out 0.27 med 0.91 otsu True
+  list16/ncc/mainbest  R→P    frag  -13.1  ląd  -14.1  błąd   None  prób 10 rund 4  in 0.48 out 0.29 med 0.96 otsu True
+  fast:warm/ncc/mainbest R→P    frag   -0.6  ląd  -14.1  błąd   None  prób  6 rund 2  in 0.46 out 0.27 med 0.91 otsu True
+### PL: Stopklatka TV 2026-12-04 18:40
+══ PL: Stopklatka TV  EPG 2026-12-04 18:40  prawda: None
+  maska ciepła: 449 px, składowe 2, główna 1, stabilne [0]; zimna: 320 px; koszt {'new_probes': 142, 'wall_s': 43.4, 'avg_kb': 683, 'avg_ttfb_s': 0.526, 'avg_time_s': 1.105, 'avg_decode_s': 0.095, 'failures': 0}
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+  list16/ncc/mainbest  samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.48 out 0.29 med 0.96 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+### PL: Nowa TV HD 2026-12-05 13:00
+══ PL: Nowa TV HD  EPG 2026-12-05 13:00  prawda: None
+  maska ciepła: 516 px, składowe 2, główna 1, stabilne [0]; zimna: 507 px; koszt {'new_probes': 142, 'wall_s': 48.8, 'avg_kb': 684, 'avg_ttfb_s': 0.646, 'avg_time_s': 1.226, 'avg_decode_s': 0.127, 'failures': 0}
+  warm/ncc/mainbest    P→R→P  frag   62.5  ląd   55.6  błąd   None  prób 13 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+  list16/ncc/mainbest  P→R→P  frag   62.5  ląd   55.6  błąd   None  prób 13 rund 4  in 0.49 out 0.30 med 0.99 otsu False
+  fast:warm/ncc/mainbest P→R→P  frag   75.8  ląd   55.6  błąd   None  prób 10 rund 3  in 0.49 out 0.30 med 0.99 otsu True
+### PL: TV Republika 2026-12-04 19:45
+══ PL: TV Republika  EPG 2026-12-04 19:45  prawda: None
+  maska ciepła: 9185 px, składowe 19, główna 3, stabilne [2, 5, 11]; zimna: 6792 px; koszt {'new_probes': 142, 'wall_s': 48.8, 'avg_kb': 684, 'avg_ttfb_s': 0.619, 'avg_time_s': 1.197, 'avg_decode_s': 0.161, 'failures': 0}
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+  list16/ncc/mainbest  samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.46 out 0.27 med 0.91 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd   None  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+### PL: wPolsce.pl HD 2026-12-05 12:55
+══ PL: wPolsce.pl HD  EPG 2026-12-05 12:55  prawda: None
+  maska ciepła: 12144 px, składowe 4, główna 2, stabilne [0, 1]; zimna: 11138 px; koszt {'new_probes': 142, 'wall_s': 44.2, 'avg_kb': 684, 'avg_ttfb_s': 0.539, 'avg_time_s': 1.117, 'avg_decode_s': 0.111, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   -5.4  ląd   -8.9  błąd   None  prób  8 rund 2  in 0.43 out 0.26 med 0.86 otsu True
+  list16/ncc/mainbest  R→P    frag   -5.4  ląd   -8.9  błąd   None  prób  8 rund 2  in 0.45 out 0.27 med 0.91 otsu False
+  fast:warm/ncc/mainbest R→P    frag   -5.4  ląd   -8.9  błąd   None  prób  6 rund 2  in 0.43 out 0.26 med 0.86 otsu True
+### PL: TVN 24 BiS 2026-12-04 20:00
+══ PL: TVN 24 BiS  EPG 2026-12-04 20:00  prawda: None
+  maska ciepła: 6876 px, składowe 1, główna 0, stabilne []; zimna: 6043 px; koszt {'new_probes': 148, 'wall_s': 48.6, 'avg_kb': 684, 'avg_ttfb_s': 0.614, 'avg_time_s': 1.19, 'avg_decode_s': 0.103, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag  145.4  ląd  133.4  błąd   None  prób 16 rund 4  in 0.39 out 0.23 med 0.77 otsu True
+  list16/ncc/mainbest  R→P    frag  145.4  ląd  133.4  błąd   None  prób 16 rund 4  in 0.41 out 0.24 med 0.81 otsu True
+  fast:warm/ncc/mainbest R→P    frag  145.4  ląd  133.4  błąd   None  prób 16 rund 4  in 0.39 out 0.23 med 0.77 otsu True
+done

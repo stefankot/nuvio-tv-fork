@@ -1,0 +1,6 @@
+══ PL: Nowa TV HD  EPG 2026-12-04 19:10  prawda: None
+  maska ciepła: 471 px, składowe 2, główna 1, stabilne []; zimna: 403 px; koszt {'new_probes': 142, 'wall_s': 25.4, 'avg_kb': 122, 'avg_ttfb_s': 0.569, 'avg_time_s': 0.89, 'avg_decode_s': 0.154, 'failures': 0}
+  warm/ncc/mainbest          limit  frag   None  ląd    0.0  błąd   None  prób 39 rund 9  pełne 0 (na zapas 5)  czas≈ 10.0 s  in 0.49 out 0.30 med 0.98
+  par4:warm/ncc/mainbest     limit  frag   None  ląd    0.0  błąd   None  prób 30 rund 9  pełne 0 (na zapas 5)  czas≈ 10.0 s  in 0.49 out 0.30 med 0.98
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 38 rund 7  pełne 0 (na zapas 5)  czas≈  7.8 s  in 0.49 out 0.30 med 0.98
+  list16/ncc/mainbest        limit  frag   None  ląd    0.0  błąd   None  prób 39 rund 9  pełne 0 (na zapas 5)  czas≈ 10.0 s  in 0.49 out 0.30 med 0.99

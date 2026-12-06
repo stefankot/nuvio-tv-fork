@@ -1,0 +1,6 @@
+══ PL: TV 6  EPG 2026-12-03 14:25  prawda: None
+  maska ciepła: 307 px, składowe 2, główna 1, stabilne [0]; zimna: 317 px; koszt {'new_probes': 142, 'wall_s': 25.5, 'avg_kb': 152, 'avg_ttfb_s': 0.557, 'avg_time_s': 0.898, 'avg_decode_s': 0.162, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag  165.1  ląd  158.8  błąd   None  prób 23 rund 5  pełne 4 (na zapas 6)  czas≈  5.9 s  in 0.49 out 0.29 med 0.98
+  par4:warm/ncc/mainbest     P→R→P  frag  165.1  ląd  158.8  błąd   None  prób 22 rund 6  pełne 4 (na zapas 2)  czas≈  8.3 s  in 0.49 out 0.29 med 0.98
+  par8:warm/ncc/mainbest     P→R→P  frag  165.1  ląd  158.8  błąd   None  prób 22 rund 4  pełne 4 (na zapas 6)  czas≈  4.7 s  in 0.49 out 0.29 med 0.98
+  list16/ncc/mainbest        P→R→P  frag  165.1  ląd  158.8  błąd   None  prób 23 rund 5  pełne 4 (na zapas 6)  czas≈  5.9 s  in 0.50 out 0.30 med 1.00

@@ -1,0 +1,23 @@
+PL_Nowa_TV_HD_frames       klatek  142 składowe  2 aktywne 2  maks |Δwynik| 2.48e-07
+PL_Polsat_2_HD_frames      klatek  143 składowe  3 aktywne 2  maks |Δwynik| 2.00e-07
+PL_Polsat_Cafe_HD_frames   klatek  146 składowe  2 aktywne 1  maks |Δwynik| 3.18e-07
+PL_Polsat_HD_frames        klatek  167 składowe  3 aktywne 2  maks |Δwynik| 1.72e-07
+PL_Polsat_News_HD_frames   klatek  169 składowe  6 aktywne 3  maks |Δwynik| 1.81e-07
+PL_Stopklatka_TV_frames    klatek  142 składowe  2 aktywne 2  maks |Δwynik| 1.76e-07
+PL_TTV_frames              klatek  145 składowe  0 aktywne 0  maks |Δwynik| 0.00e+00
+PL_TV4_HD_frames           klatek  167 składowe  2 aktywne 2  maks |Δwynik| 1.68e-07
+PL_TVN_24_BiS_frames       klatek  148 składowe  3 aktywne 2  maks |Δwynik| 1.60e-07
+PL_TVN_24_frames           klatek  173 składowe 10 aktywne 1  maks |Δwynik| 2.10e-07
+PL_TVN_7_frames            klatek  147 składowe  4 aktywne 1  maks |Δwynik| 1.45e-07
+PL_TVN_Style_frames        klatek  145 składowe  2 aktywne 1  maks |Δwynik| 1.61e-07
+PL_TVN_Turbo_frames        klatek  146 składowe  2 aktywne 1  maks |Δwynik| 1.68e-07
+PL_TVN_frames              klatek  168 składowe  3 aktywne 2  maks |Δwynik| 1.53e-07
+PL_TVP_1_HD_frames         klatek  142 składowe  6 aktywne 1  maks |Δwynik| 1.33e-07
+PL_TVP_2_HD_frames         klatek  142 składowe  2 aktywne 1  maks |Δwynik| 1.94e-07
+PL_TVP_Info_frames         klatek  166 składowe  8 aktywne 3  maks |Δwynik| 2.04e-07
+PL_TV_6_frames             klatek  143 składowe  2 aktywne 2  maks |Δwynik| 1.96e-07
+PL_TV_Puls_frames          klatek  142 składowe  2 aktywne 2  maks |Δwynik| 1.69e-07
+PL_TV_Republika_frames     klatek  142 składowe 13 aktywne 4  maks |Δwynik| 2.30e-07
+PL_wPolsce_pl_HD_frames    klatek  142 składowe  8 aktywne 3  maks |Δwynik| 2.13e-07
+razem 3167 klatek: maks |Δ| 3.18e-07; score() stary 1.68 ms, nowy 0.04 ms (41.3×)
+nauka maski: stary 0.10 s, nowy 0.06 s na kanał; pamięć składowych: stary 1676 KB, nowy 350 KB na kanał (4.8×)

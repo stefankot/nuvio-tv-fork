@@ -1,0 +1,6 @@
+══ PL: TTV  EPG 2026-12-04 11:35  prawda: None
+  maska ciepła: 303 px, składowe 2, główna 1, stabilne [0]; zimna: 269 px; koszt {'new_probes': 145, 'wall_s': 25.0, 'avg_kb': 130, 'avg_ttfb_s': 0.58, 'avg_time_s': 0.909, 'avg_decode_s': 0.115, 'failures': 0}
+  warm/ncc/mainbest          brak   frag   None  ląd    0.0  błąd   None  prób 33 rund 8  pełne 0 (na zapas 6)  czas≈  8.9 s  in 0.49 out 0.29 med 0.97
+  par4:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 24 rund 7  pełne 0 (na zapas 4)  czas≈  7.8 s  in 0.49 out 0.29 med 0.97
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 39 rund 8  pełne 0 (na zapas 6)  czas≈  8.9 s  in 0.49 out 0.29 med 0.97
+  list16/ncc/mainbest        brak   frag   None  ląd    0.0  błąd   None  prób 33 rund 8  pełne 0 (na zapas 6)  czas≈  8.9 s  in 0.49 out 0.29 med 0.98

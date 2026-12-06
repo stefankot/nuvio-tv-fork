@@ -1,0 +1,6 @@
+══ PL: Polsat HD  EPG 2026-12-05 11:55  prawda: None
+  maska ciepła: 364 px, składowe 2, główna 0, stabilne [1]; zimna: 364 px; koszt {'new_probes': 143, 'wall_s': 26.2, 'avg_kb': 184, 'avg_ttfb_s': 0.566, 'avg_time_s': 0.938, 'avg_decode_s': 0.137, 'failures': 0}
+  warm/ncc/mainbest          limit  frag   None  ląd    0.0  błąd   None  prób 40 rund 8  pełne 0 (na zapas 5)  czas≈  8.9 s  in 0.50 out 0.30 med 0.99
+  par4:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 25 rund 8  pełne 0 (na zapas 4)  czas≈  8.9 s  in 0.50 out 0.30 med 0.99
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 39 rund 6  pełne 0 (na zapas 8)  czas≈  6.7 s  in 0.50 out 0.30 med 0.99
+  list16/ncc/mainbest        limit  frag   None  ląd    0.0  błąd   None  prób 40 rund 8  pełne 0 (na zapas 5)  czas≈  8.9 s  in 0.49 out 0.29 med 0.98

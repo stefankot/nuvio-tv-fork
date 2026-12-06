@@ -1,0 +1,74 @@
+--- a/replay.py
++++ b/replay.py
+@@ -50,15 +50,16 @@
+             kf += [tuple(x) for x in have[i]["kf"]]
+             sil += [tuple(x) for x in have[i]["sil"]]
+             blk += [tuple(x) for x in have[i]["blk"]]
+-        kf.sort()
++        kf.sort(key=lambda r: r[0])
+         return kf, sil, blk
+
+     used.update({ia, ib, *extra})
+     c = collect()
+     if c is None:
+-        return None, "brak danych", len(used)
++        return None, "brak danych", used
+     _, t_logo, _ = ad.land(c[0], thr["enter"], thr["exit"], **LAND_KW)
+     if t_logo is not None:
+-        t_rise = ad.logo_rise(c[0], t_logo, thr["exit"])
++        idx_logo = next((k for k, (t, s) in enumerate(c[0]) if t == t_logo and s >= thr["enter"]), None)
++        t_rise = ad.logo_rise(c[0], t_logo, thr["exit"], idx=idx_logo)
+         i = ia
+         while i > 0 and grid[i] > t_rise - LOOK_BACK:
+             i -= 1
+@@ -69,22 +70,26 @@
+             used.add(i)
+         c = collect()
+         if c is None:
+-            return None, "brak danych", len(used)
++            return None, "brak danych", used
+     landing, t_logo, why = ad.land(c[0], thr["enter"], thr["exit"], c[1], c[2], **{"before": LOOK_BACK, **LAND_KW})
+-    return (None if landing is None else round(landing, 1)), why, len(used)
++    return (None if landing is None else round(landing, 1)), why, used
+
+-def run(p, fine_gap, par=4):
++def run(p, fine_gap=1, par=4, speculative=True):
+     """Planer + granica dla jednego programu. Zwraca stan, lądowanie, próbki, rundy i szacowany czas."""
+     grid = [w[0] for w in p["window"]]
+     score = [w[1] for w in p["window"]]
+     thr = p["thr"]
+     kw = {"M": 0.0, "lo": -120.0, "hi": 480.0, "fine_gap": fine_gap, "par": par, **PLANNER_KW}
++    eff_par = kw["par"]
+     pl = ad.StartPlanner(grid, thr["enter"], thr["exit"], **kw)
++    spec_fetched = set()
+     while True:
+         wave = pl.next_wave()
+         if not wave:
+             break
++        if speculative and len(wave) < eff_par:
++            spec_fetched.update(pl.speculative_boundary(eff_par - len(wave), spec_fetched))
+         for i in wave:
+             pl.feed(i, score[i])
+     b, state, why = pl.result
+@@ -91,13 +96,13 @@
+     if b is None:
+         out["landing"], out["why"], out["est_s"] = 0.0, why, round(pl.rounds * PROBE_S, 1)
+         return out
+-    if fine_gap == 1:
+-        land, why, nfull = boundary(p, grid, b - 1, b, thr)
+-        if land is None and why != "brak danych":
+-            land = round(grid[b] - 1.5, 1)
+-    else:
+-        ia = pl.boundary[0] if pl.boundary else b - 1
+-        land, why, nfull = boundary(p, grid, ia, b, thr, extra=range(ia, b + 1))
++    ia = b - 1 if fine_gap == 1 else (pl.boundary[0] if pl.boundary else b - 1)
++    extra = () if fine_gap == 1 else range(ia, b + 1)
++    land, why, used = boundary(p, grid, ia, b, thr, extra=extra)
++    if land is None and why != "brak danych":
++        land = round(grid[b] - 1.5, 1)
++    rem_full = len(used - spec_fetched)
++    full_rounds = math.ceil(rem_full / eff_par) if rem_full else 0
+     out["landing"], out["why"] = land, why
+-    out["est_s"] = round(pl.rounds * PROBE_S + math.ceil(nfull / 4) * p["segment_s"] / SPEED + 0.3, 1)
++    out["est_s"] = round(pl.rounds * PROBE_S + full_rounds * p["segment_s"] / SPEED + 0.3, 1)
+     return out

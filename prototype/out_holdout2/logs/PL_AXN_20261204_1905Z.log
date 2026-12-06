@@ -1,0 +1,6 @@
+══ PL: AXN  EPG 2026-12-04 19:05  prawda: None
+  maska ciepła: 271 px, składowe 2, główna 0, stabilne []; zimna: 286 px; koszt {'new_probes': 142, 'wall_s': 23.2, 'avg_kb': 61, 'avg_ttfb_s': 0.561, 'avg_time_s': 0.791, 'avg_decode_s': 0.159, 'failures': 0}
+  warm/ncc/mainbest          brak   frag   None  ląd    0.0  błąd   None  prób 36 rund 8  pełne 0 (na zapas 5)  czas≈  8.9 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     limit  frag   None  ląd    0.0  błąd   None  prób 30 rund 8  pełne 0 (na zapas 2)  czas≈  8.9 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 42 rund 7  pełne 0 (na zapas 5)  czas≈  7.8 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        brak   frag   None  ląd    0.0  błąd   None  prób 36 rund 8  pełne 0 (na zapas 5)  czas≈  8.9 s  in 0.50 out 0.30 med 1.00

@@ -1,0 +1,6 @@
+══ PL: Polsat Cafe HD  EPG 2026-12-04 09:30  prawda: None
+  maska ciepła: 466 px, składowe 2, główna 0, stabilne [1]; zimna: 466 px; koszt {'new_probes': 145, 'wall_s': 28.3, 'avg_kb': 173, 'avg_ttfb_s': 0.636, 'avg_time_s': 1.0, 'avg_decode_s': 0.141, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag   57.4  ląd   49.9  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.29 med 0.98
+  par4:warm/ncc/mainbest     P→R→P  frag   57.4  ląd   49.9  błąd   None  prób 11 rund 3  pełne 5 (na zapas 1)  czas≈  5.0 s  in 0.49 out 0.29 med 0.98
+  par8:warm/ncc/mainbest     P→R→P  frag   57.4  ląd   49.9  błąd   None  prób 11 rund 2  pełne 5 (na zapas 5)  czas≈  2.5 s  in 0.49 out 0.29 med 0.98
+  list16/ncc/mainbest        P→R→P  frag   57.4  ląd   49.9  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.30 med 0.99

@@ -1,0 +1,177 @@
+══ PL: TVN  EPG 2026-12-04 16:55  prawda: {'start': 99.4, 'kind': 'P→R→P', 'note': 'Detektywi 4.12 17:55; napisy końcowe poprzedniego serialu z logo do +44 s, reklamy +50…+98,9 s (ostatnia Apart), plansza DETEKTYWI od +99,9 s'}
+  maska ciepła: 308 px, składowe 2, główna 0, stabilne []; zimna: 1327 px; koszt {'new_probes': 6, 'wall_s': 2.7, 'avg_kb': 684, 'avg_ttfb_s': 0.621, 'avg_time_s': 1.195, 'avg_decode_s': 0.104, 'failures': 0}
+  warm/ncc/mainbest    P→R→P  frag  101.0  ląd   98.5  błąd   -0.9  prób 15 rund 5  in 0.48 out 0.29 med 0.96 otsu True
+  warm/ncc/main        P→R→P  frag  101.0  ląd   98.5  błąd   -0.9  prób 15 rund 5  in 0.48 out 0.29 med 0.96 otsu True
+  warm/ncc/mean        P→R→P  frag  101.0  ląd   98.4  błąd   -1.0  prób 15 rund 5  in 0.45 out 0.27 med 0.89 otsu True
+  warm/ori/mainbest    P→R→P  frag   94.1  ląd   92.6  błąd   -6.8  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/ori/main        P→R→P  frag   94.1  ląd   92.6  błąd   -6.8  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/ori/mean        P→R→P  frag   94.1  ląd   92.6  błąd   -6.8  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/edge/mainbest   P→R→P  frag  101.0  ląd   90.2  błąd   -9.2  prób 15 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/main       P→R→P  frag  101.0  ląd   90.2  błąd   -9.2  prób 15 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/mean       P→R→P  frag  101.0  ląd   95.3  błąd   -4.1  prób 15 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ncc/mainbest    samo R frag   None  ląd    0.0  błąd  -99.4  prób 13 rund 4  in 0.20 out 0.12 med 0.40 otsu True
+  cold/ncc/main        samo R frag   None  ląd    0.0  błąd  -99.4  prób 13 rund 4  in 0.20 out 0.12 med 0.40 otsu True
+  cold/ncc/mean        P→R→P  frag  107.2  ląd  102.2  błąd    2.8  prób 13 rund 4  in 0.23 out 0.14 med 0.45 otsu False
+  cold/ori/mainbest    R→P    frag  -85.8  ląd  -87.3  błąd -186.7  prób 14 rund 4  in 0.47 out 0.28 med 0.95 otsu True
+  cold/ori/main        R→P    frag  -85.8  ląd  -87.3  błąd -186.7  prób 14 rund 4  in 0.47 out 0.28 med 0.95 otsu True
+  cold/ori/mean        samo P frag   None  ląd    0.0  błąd  -99.4  prób 14 rund 4  in 0.47 out 0.28 med 0.94 otsu False
+  cold/edge/mainbest   limit  frag   None  ląd    0.0  błąd  -99.4  prób 28 rund 8  in 0.44 out 0.26 med 0.87 otsu True
+  cold/edge/main       limit  frag   None  ląd    0.0  błąd  -99.4  prób 28 rund 8  in 0.44 out 0.26 med 0.87 otsu True
+  cold/edge/mean       R→P    frag  -21.9  ląd  -28.2  błąd -127.6  prób 10 rund 3  in 0.44 out 0.27 med 0.88 otsu False
+  list8/ncc/mainbest   brak   frag   None  ląd    0.0  błąd  -99.4  prób 21 rund 6  in 0.12 out 0.07 med 0.25 otsu True
+  list8/ncc/main       brak   frag   None  ląd    0.0  błąd  -99.4  prób 21 rund 6  in 0.12 out 0.07 med 0.25 otsu True
+  list8/ncc/mean       P→R→P  frag  133.5  ląd  131.0  błąd   31.6  prób 15 rund 4  in 0.20 out 0.12 med 0.39 otsu False
+  list8/ori/mainbest   P→R→P  frag   50.2  ląd   46.4  błąd  -53.0  prób  9 rund 3  in 0.44 out 0.27 med 0.88 otsu False
+  list8/ori/main       P→R→P  frag   50.2  ląd   46.4  błąd  -53.0  prób  9 rund 3  in 0.44 out 0.27 med 0.88 otsu False
+  list8/ori/mean       samo P frag   None  ląd    0.0  błąd  -99.4  prób 14 rund 4  in 0.45 out 0.27 med 0.90 otsu False
+  list8/edge/mainbest  samo R frag   None  ląd    0.0  błąd  -99.4  prób 13 rund 4  in 0.44 out 0.27 med 0.88 otsu True
+  list8/edge/main      samo R frag   None  ląd    0.0  błąd  -99.4  prób 13 rund 4  in 0.44 out 0.27 med 0.88 otsu True
+  list8/edge/mean      R→P    frag   88.0  ląd   86.5  błąd  -12.9  prób 13 rund 4  in 0.43 out 0.26 med 0.85 otsu False
+══ PL: Polsat HD  EPG 2026-12-04 17:00  prawda: {'start': 56.6, 'kind': 'P→R→P', 'note': "Pierwsza miłość 4.12 18:00; zapowiedzi z logo do +35 s, plansza 'ogłoszenie nadawcy' +36 s, reklamy +39…+56,1 s, scena na moście od +57,1 s, logo od +58,4 s"}
+  maska ciepła: 415 px, składowe 1, główna 0, stabilne []; zimna: 815 px; koszt {'new_probes': 6, 'wall_s': 2.7, 'avg_kb': 684, 'avg_ttfb_s': 0.607, 'avg_time_s': 1.188, 'avg_decode_s': 0.141, 'failures': 0}
+  warm/ncc/mainbest    P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.45 out 0.27 med 0.90 otsu True
+  warm/ncc/main        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.45 out 0.27 med 0.90 otsu True
+  warm/ncc/mean        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.45 out 0.27 med 0.90 otsu True
+  warm/ori/mainbest    P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/ori/main        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/ori/mean        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/mainbest   P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/main       P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/mean       P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  cold/ncc/mainbest    P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  cold/ncc/main        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  cold/ncc/mean        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.41 out 0.25 med 0.82 otsu False
+  cold/ori/mainbest    P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/main        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/mean        P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.49 out 0.29 med 0.98 otsu False
+  cold/edge/mainbest   P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  cold/edge/main       P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  cold/edge/mean       R→P    frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.48 out 0.29 med 0.97 otsu False
+  list8/ncc/mainbest   P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.46 out 0.27 med 0.91 otsu False
+  list8/ncc/main       P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.46 out 0.27 med 0.91 otsu False
+  list8/ncc/mean       R→P    frag   70.1  ląd   68.6  błąd   12.0  prób 14 rund 4  in 0.27 out 0.16 med 0.55 otsu False
+  list8/ori/mainbest   P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/main       P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/mean       R→P    frag   63.9  ląd   43.6  błąd  -13.0  prób 14 rund 4  in 0.47 out 0.28 med 0.93 otsu False
+  list8/edge/mainbest  P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  list8/edge/main      P→R→P  frag   63.9  ląd   56.9  błąd    0.3  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  list8/edge/mean      R→P    frag   83.1  ląd   78.3  błąd   21.7  prób 12 rund 3  in 0.41 out 0.24 med 0.82 otsu False
+══ PL: TVN 24  EPG 2026-12-04 17:00  prawda: {'start': 6.5, 'kind': 'R→P', 'note': "Tak jest 4.12 18:00; reklamy do +1,4 s, czarna plansza 'reklama' +1,8…+5,8 s, czołówka bez oprawy od +6,8 s, belka od +18,5 s"}
+  maska ciepła: 8607 px, składowe 12, główna 0, stabilne [2]; zimna: 9469 px; koszt {'new_probes': 6, 'wall_s': 2.6, 'avg_kb': 684, 'avg_ttfb_s': 0.64, 'avg_time_s': 1.223, 'avg_decode_s': 0.107, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.37 out 0.22 med 0.74 otsu True
+  warm/ncc/main        R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.37 out 0.22 med 0.74 otsu True
+  warm/ncc/mean        R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.33 out 0.20 med 0.66 otsu True
+  warm/ori/mainbest    brak   frag   None  ląd    0.0  błąd   -6.5  prób 22 rund 6  in 0.49 out 0.30 med 0.99 otsu False
+  warm/ori/main        R→P    frag   14.5  ląd    6.0  błąd   -0.5  prób 14 rund 4  in 0.49 out 0.30 med 0.99 otsu False
+  warm/ori/mean        R→P    frag   14.5  ląd    6.0  błąd   -0.5  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  warm/edge/mainbest   P→R→P  frag  -37.2  ląd  -43.2  błąd  -49.7  prób 12 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  warm/edge/main       R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.49 out 0.30 med 0.99 otsu False
+  warm/edge/mean       R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 13 rund 4  in 0.49 out 0.30 med 0.99 otsu False
+  cold/ncc/mainbest    R→P    frag   27.2  ląd   21.0  błąd   14.5  prób  8 rund 2  in 0.35 out 0.21 med 0.69 otsu True
+  cold/ncc/main        R→P    frag   27.2  ląd   21.0  błąd   14.5  prób  8 rund 2  in 0.35 out 0.21 med 0.69 otsu True
+  cold/ncc/mean        R→P    frag   27.2  ląd   24.7  błąd   18.2  prób  8 rund 2  in 0.31 out 0.19 med 0.63 otsu True
+  cold/ori/mainbest    R→P    frag   14.5  ląd    6.0  błąd   -0.5  prób 14 rund 4  in 0.47 out 0.28 med 0.95 otsu False
+  cold/ori/main        R→P    frag   14.5  ląd    6.0  błąd   -0.5  prób 14 rund 4  in 0.47 out 0.28 med 0.95 otsu False
+  cold/ori/mean        R→P    frag  -50.0  ląd  -51.5  błąd  -58.0  prób 14 rund 4  in 0.46 out 0.28 med 0.93 otsu False
+  cold/edge/mainbest   R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.47 out 0.28 med 0.94 otsu True
+  cold/edge/main       R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.47 out 0.28 med 0.94 otsu True
+  cold/edge/mean       R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 13 rund 4  in 0.46 out 0.27 med 0.91 otsu True
+  list8/ncc/mainbest   R→P    frag   33.2  ląd   26.7  błąd   20.2  prób 11 rund 3  in 0.37 out 0.22 med 0.75 otsu True
+  list8/ncc/main       R→P    frag   33.2  ląd   26.7  błąd   20.2  prób 11 rund 3  in 0.37 out 0.22 med 0.75 otsu True
+  list8/ncc/mean       R→P    frag   33.2  ląd   29.7  błąd   23.2  prób 11 rund 3  in 0.37 out 0.22 med 0.74 otsu True
+  list8/ori/mainbest   P→R→P  frag   14.5  ląd    6.0  błąd   -0.5  prób 18 rund 5  in 0.47 out 0.28 med 0.95 otsu False
+  list8/ori/main       P→R→P  frag   14.5  ląd    6.0  błąd   -0.5  prób 18 rund 5  in 0.47 out 0.28 med 0.95 otsu False
+  list8/ori/mean       samo P frag   None  ląd    0.0  błąd   -6.5  prób 14 rund 4  in 0.47 out 0.28 med 0.95 otsu False
+  list8/edge/mainbest  P→R→P  frag   20.5  ląd    6.0  błąd   -0.5  prób 13 rund 4  in 0.47 out 0.28 med 0.94 otsu False
+  list8/edge/main      P→R→P  frag   20.5  ląd    6.0  błąd   -0.5  prób 13 rund 4  in 0.47 out 0.28 med 0.94 otsu False
+  list8/edge/mean      P→R→P  frag   20.5  ląd    6.0  błąd   -0.5  prób 13 rund 4  in 0.47 out 0.28 med 0.94 otsu False
+══ PL: Polsat News HD  EPG 2026-12-04 17:00  prawda: None
+  maska ciepła: 6619 px, składowe 7, główna 0, stabilne [5, 3, 2]; zimna: 9309 px; koszt {'new_probes': 6, 'wall_s': 2.8, 'avg_kb': 684, 'avg_ttfb_s': 0.817, 'avg_time_s': 1.391, 'avg_decode_s': 0.161, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag   21.3  ląd   17.8  błąd   None  prób  9 rund 3  in 0.40 out 0.24 med 0.81 otsu True
+  warm/ncc/main        R→P    frag   21.3  ląd   17.8  błąd   None  prób  9 rund 3  in 0.40 out 0.24 med 0.81 otsu True
+  warm/ncc/mean        R→P    frag   28.4  ląd   24.3  błąd   None  prób  8 rund 2  in 0.35 out 0.21 med 0.70 otsu True
+  warm/ori/mainbest    R→P    frag -147.3  ląd -152.8  błąd   None  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  warm/ori/main        R→P    frag -135.0  ląd -152.8  błąd   None  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  warm/ori/mean        R→P    frag  -10.4  ląd  -11.9  błąd   None  prób  8 rund 3  in 0.49 out 0.30 med 0.99 otsu False
+  warm/edge/mainbest   R→P    frag  -90.0  ląd  -87.1  błąd   None  prób 12 rund 3  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/main       P→R→P  frag   21.3  ląd   18.6  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  warm/edge/mean       R→P    frag   28.4  ląd   22.1  błąd   None  prób  8 rund 2  in 0.50 out 0.30 med 0.99 otsu True
+  cold/ncc/mainbest    R→P    frag   28.4  ląd   18.6  błąd   None  prób  8 rund 2  in 0.38 out 0.23 med 0.76 otsu True
+  cold/ncc/main        R→P    frag   28.4  ląd   18.6  błąd   None  prób  8 rund 2  in 0.38 out 0.23 med 0.76 otsu True
+  cold/ncc/mean        R→P    frag   54.1  ląd   45.1  błąd   None  prób  8 rund 2  in 0.37 out 0.22 med 0.75 otsu True
+  cold/ori/mainbest    R→P    frag -135.0  ląd -152.8  błąd   None  prób 18 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+  cold/ori/main        R→P    frag -135.0  ląd -152.8  błąd   None  prób 18 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+  cold/ori/mean        R→P    frag   21.3  ląd   15.4  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu True
+  cold/edge/mainbest   R→P    frag   21.3  ląd   17.8  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu True
+  cold/edge/main       R→P    frag   21.3  ląd   17.8  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu True
+  cold/edge/mean       R→P    frag   28.4  ląd   20.9  błąd   None  prób  8 rund 2  in 0.49 out 0.30 med 0.99 otsu True
+  list8/ncc/mainbest   R→P    frag   21.3  ląd   18.6  błąd   None  prób  9 rund 3  in 0.41 out 0.24 med 0.81 otsu False
+  list8/ncc/main       R→P    frag   21.3  ląd   18.6  błąd   None  prób  9 rund 3  in 0.40 out 0.24 med 0.81 otsu False
+  list8/ncc/mean       R→P    frag   54.1  ląd   43.8  błąd   None  prób  8 rund 2  in 0.38 out 0.23 med 0.76 otsu True
+  list8/ori/mainbest   R→P    frag -147.3  ląd -152.8  błąd   None  prób 18 rund 5  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/main       R→P    frag -141.3  ląd -152.8  błąd   None  prób 18 rund 5  in 0.49 out 0.30 med 0.99 otsu False
+  list8/ori/mean       R→P    frag  -10.4  ląd  -11.9  błąd   None  prób  8 rund 3  in 0.49 out 0.29 med 0.98 otsu False
+  list8/edge/mainbest  R→P    frag  -16.9  ląd  -18.4  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  list8/edge/main      R→P    frag   21.3  ląd   17.8  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu False
+  list8/edge/mean      R→P    frag   28.4  ląd   22.1  błąd   None  prób  8 rund 2  in 0.49 out 0.29 med 0.98 otsu False
+══ PL: TVP Info  EPG 2026-12-04 17:30  prawda: None
+  maska ciepła: 4409 px, składowe 19, główna 3, stabilne [18, 0]; zimna: 8157 px; koszt {'new_probes': 142, 'wall_s': 49.0, 'avg_kb': 684, 'avg_ttfb_s': 0.628, 'avg_time_s': 1.205, 'avg_decode_s': 0.15, 'failures': 0}
+  warm/ncc/mainbest    R→P    frag -160.2  ląd -157.4  błąd   None  prób 16 rund 4  in 0.50 out 0.30 med 0.99 otsu False
+  warm/ncc/main        R→P    frag -160.2  ląd -175.1  błąd   None  prób 16 rund 4  in 0.41 out 0.24 med 0.81 otsu False
+  warm/ncc/mean        R→P    frag -160.2  ląd -175.1  błąd   None  prób 16 rund 4  in 0.38 out 0.23 med 0.76 otsu False
+  warm/ori/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/ori/main        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.30 med 0.99 otsu False
+  warm/ori/mean        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  warm/edge/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/edge/main       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  warm/edge/mean       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  cold/ncc/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ncc/main        R→P    frag  300.2  ląd  281.5  błąd   None  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu False
+  cold/ncc/mean        R→P    frag  208.8  ląd  190.7  błąd   None  prób 17 rund 5  in 0.45 out 0.27 med 0.90 otsu False
+  cold/ori/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/main        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/mean        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  cold/edge/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  cold/edge/main       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  cold/edge/mean       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.97 otsu False
+  list8/ncc/mainbest   R→P    frag -160.2  ląd -157.4  błąd   None  prób 16 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  list8/ncc/main       R→P    frag -160.2  ląd -157.4  błąd   None  prób 16 rund 4  in 0.38 out 0.23 med 0.77 otsu False
+  list8/ncc/mean       R→P    frag  -16.3  ląd  -17.8  błąd   None  prób 10 rund 3  in 0.35 out 0.21 med 0.70 otsu False
+  list8/ori/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/main       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/mean       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  list8/edge/mainbest  samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  list8/edge/main      samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.29 med 0.98 otsu False
+  list8/edge/mean      samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.48 out 0.29 med 0.97 otsu False
+  fast:warm/ncc/mainbest R→P    frag -160.2  ląd   None  błąd   None  prób 16 rund 4  in 0.50 out 0.30 med 0.99 otsu False
+══ PL: TV4 HD  EPG 2026-12-04 17:00  prawda: None
+  maska ciepła: 281 px, składowe 2, główna 1, stabilne [0]; zimna: 239 px; koszt {'new_probes': 143, 'wall_s': 48.5, 'avg_kb': 684, 'avg_ttfb_s': 0.616, 'avg_time_s': 1.195, 'avg_decode_s': 0.15, 'failures': 0}
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+  warm/ncc/main        P→R→P  frag   27.6  ląd   18.1  błąd   None  prób  8 rund 2  in 0.48 out 0.29 med 0.97 otsu True
+  warm/ncc/mean        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.48 out 0.29 med 0.97 otsu True
+  warm/ori/mainbest    samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu True
+  warm/ori/main        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  warm/ori/mean        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/main       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu True
+  warm/edge/mean       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ncc/mainbest    R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu False
+  cold/ncc/main        R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.49 out 0.30 med 0.99 otsu False
+  cold/ncc/mean        samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.41 out 0.24 med 0.82 otsu False
+  cold/ori/mainbest    R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/main        R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  cold/ori/mean        R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.49 out 0.29 med 0.98 otsu False
+  cold/edge/mainbest   R→P    frag  -19.4  ląd  -16.3  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  cold/edge/main       R→P    frag  -19.4  ląd  -16.3  błąd   None  prób  9 rund 3  in 0.50 out 0.30 med 1.00 otsu False
+  cold/edge/mean       R→P    frag  -19.4  ląd  -20.9  błąd   None  prób  9 rund 3  in 0.43 out 0.26 med 0.85 otsu False
+  list8/ncc/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.44 out 0.26 med 0.88 otsu False
+  list8/ncc/main       R→P    frag   53.9  ląd   52.4  błąd   None  prób  8 rund 2  in 0.14 out 0.09 med 0.28 otsu True
+  list8/ncc/mean       samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.20 out 0.12 med 0.39 otsu False
+  list8/ori/mainbest   samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  list8/ori/main       R→P    frag   53.9  ląd   52.4  błąd   None  prób  8 rund 2  in 0.48 out 0.29 med 0.97 otsu False
+  list8/ori/mean       R→P    frag   34.3  ląd   32.8  błąd   None  prób 10 rund 3  in 0.46 out 0.27 med 0.91 otsu False
+  list8/edge/mainbest  samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.50 out 0.30 med 1.00 otsu False
+  list8/edge/main      brak   frag   None  ląd    0.0  błąd   None  prób 21 rund 6  in 0.48 out 0.29 med 0.96 otsu True
+  list8/edge/mean      R→P    frag  -12.6  ląd  -10.7  błąd   None  prób  8 rund 3  in 0.42 out 0.25 med 0.84 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd   None  prób 14 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+done

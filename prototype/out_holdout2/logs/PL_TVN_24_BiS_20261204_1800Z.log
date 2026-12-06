@@ -1,0 +1,6 @@
+══ PL: TVN 24 BiS  EPG 2026-12-04 18:00  prawda: None
+  maska ciepła: 6552 px, składowe 2, główna 0, stabilne []; zimna: 5611 px; koszt {'new_probes': 148, 'wall_s': 24.6, 'avg_kb': 118, 'avg_ttfb_s': 0.559, 'avg_time_s': 0.872, 'avg_decode_s': 0.112, 'failures': 0}
+  warm/ncc/mainbest          brak   frag   None  ląd    0.0  błąd   None  prób 30 rund 5  pełne 0 (na zapas 0)  czas≈  5.6 s  in 0.38 out 0.23 med 0.75
+  par4:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 20 rund 5  pełne 0 (na zapas 0)  czas≈  5.6 s  in 0.38 out 0.23 med 0.75
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 32 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.38 out 0.23 med 0.75
+  list16/ncc/mainbest        P→R→P  frag   30.7  ląd   10.2  błąd   None  prób  9 rund 2  pełne 5 (na zapas 3)  czas≈  3.8 s  in 0.40 out 0.24 med 0.80

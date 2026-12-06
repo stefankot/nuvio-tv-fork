@@ -1,0 +1,3205 @@
+{
+ "generated": "2026-12-05T17:08:55",
+ "channels": [
+  {
+   "name": "PL: TVN",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch949/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch949",
+    "match": "tvg-id",
+    "title": "Detektywi (169)",
+    "start": "2026-12-04T16:55",
+    "minutes": 65
+   },
+   "catchup_url": "http://8.hls.gd/ch949/mono.m3u8?token=<UKRYTE>&utc=1796403120&lutc=1796490542",
+   "requested_s": 4080,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 320617,
+     "ttfb_s": 0.605,
+     "time_s": 1.069
+    },
+    "redirected": true,
+    "segments": 1696,
+    "listed_s": 10797.3,
+    "segment_s": 6.37,
+    "target": 7.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 5.1,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.79,
+    "throughput_mbps": 20.29,
+    "stream_mbps": 4.24,
+    "median_ttfb_s": 0.514,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "25/1"
+     },
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     }
+    ],
+    "duration_s": 6.397,
+    "keyframes": 8,
+    "keyframe_interval_s": 0.77,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 8.58,
+     "throughput_mbps": 42.19,
+     "slowest_s": 1.56,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 16.03,
+     "throughput_mbps": 96.76,
+     "slowest_s": 1.8,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     4
+    ],
+    "A_with_C": [
+     0,
+     5
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 5.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 8.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.1,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.7,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 15.0,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 15.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.5,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 21.0,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.4,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.8,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 28.9,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.3,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 34.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 40.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 41.5,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 54,
+    "ok": 54,
+    "avg_mb": 4.4,
+    "avg_download_s": 1.4,
+    "avg_decode_s": 0.134
+   },
+   "logo": {
+    "mask_px": 173,
+    "grid_pct": [
+     [
+      0,
+      0,
+      0,
+      39
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      61,
+      0,
+      0,
+      0
+     ]
+    ],
+    "threshold": 0.687,
+    "learn_scores": [
+     0.422,
+     0.393,
+     0.988,
+     1.0,
+     0.994,
+     0.994,
+     0.971,
+     1.0,
+     0.584,
+     0.387,
+     0.422,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "timeline": [
+     [
+      -174,
+      0.387,
+      "R"
+     ],
+     [
+      -162,
+      0.387,
+      "R"
+     ],
+     [
+      -142,
+      0.387,
+      "R"
+     ],
+     [
+      -117,
+      0.428,
+      "R"
+     ],
+     [
+      -98,
+      0.393,
+      "R"
+     ],
+     [
+      -79,
+      0.497,
+      "R"
+     ],
+     [
+      -59,
+      0.451,
+      "R"
+     ],
+     [
+      -40,
+      0.301,
+      "R"
+     ],
+     [
+      -21,
+      0.757,
+      "P"
+     ],
+     [
+      0,
+      0.798,
+      "P"
+     ],
+     [
+      19,
+      0.387,
+      "R"
+     ],
+     [
+      37,
+      0.387,
+      "R"
+     ],
+     [
+      62,
+      0.035,
+      "R"
+     ],
+     [
+      81,
+      0.012,
+      "R"
+     ],
+     [
+      100,
+      0.376,
+      "R"
+     ],
+     [
+      120,
+      0.676,
+      "R"
+     ],
+     [
+      139,
+      0.965,
+      "P"
+     ],
+     [
+      158,
+      0.618,
+      "R"
+     ],
+     [
+      177,
+      0.41,
+      "R"
+     ],
+     [
+      202,
+      0.994,
+      "P"
+     ],
+     [
+      221,
+      0.613,
+      "R"
+     ],
+     [
+      240,
+      0.994,
+      "P"
+     ],
+     [
+      259,
+      0.861,
+      "P"
+     ],
+     [
+      279,
+      0.988,
+      "P"
+     ],
+     [
+      299,
+      1.0,
+      "P"
+     ],
+     [
+      318,
+      1.0,
+      "P"
+     ],
+     [
+      337,
+      0.659,
+      "R"
+     ],
+     [
+      357,
+      0.867,
+      "P"
+     ],
+     [
+      377,
+      0.358,
+      "R"
+     ],
+     [
+      396,
+      1.0,
+      "P"
+     ],
+     [
+      422,
+      0.977,
+      "P"
+     ],
+     [
+      441,
+      1.0,
+      "P"
+     ],
+     [
+      460,
+      0.977,
+      "P"
+     ],
+     [
+      480,
+      0.89,
+      "P"
+     ],
+     [
+      498,
+      0.902,
+      "P"
+     ],
+     [
+      518,
+      0.936,
+      "P"
+     ],
+     [
+      537,
+      1.0,
+      "P"
+     ],
+     [
+      562,
+      1.0,
+      "P"
+     ],
+     [
+      582,
+      0.942,
+      "P"
+     ],
+     [
+      602,
+      0.948,
+      "P"
+     ]
+    ],
+    "programme_start_between_s": [
+     221.7539999485016,
+     240.79399991035461
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.8× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 0.8 s, fragment ~6.4 s."
+    ]
+   }
+  },
+  {
+   "name": "PL: Polsat HD",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch926/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch926",
+    "match": "tvg-id",
+    "title": "Pierwsza miłość (4301)",
+    "start": "2026-12-04T17:00",
+    "minutes": 50
+   },
+   "catchup_url": "http://8.hls.gd/ch926/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490637",
+   "requested_s": 3180,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 311971,
+     "ttfb_s": 0.443,
+     "time_s": 0.915
+    },
+    "redirected": true,
+    "segments": 1650,
+    "listed_s": 10803.9,
+    "segment_s": 6.55,
+    "target": 9.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 2.0,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.74,
+    "throughput_mbps": 27.14,
+    "stream_mbps": 5.73,
+    "median_ttfb_s": 0.495,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "profile": "Main",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "50/1"
+     },
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     }
+    ],
+    "duration_s": 6.315878,
+    "keyframes": 6,
+    "keyframe_interval_s": 1.04,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 8.24,
+     "throughput_mbps": 53.51,
+     "slowest_s": 1.64,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 12.57,
+     "throughput_mbps": 73.07,
+     "slowest_s": 2.56,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     4
+    ],
+    "A_with_C": [
+     0,
+     5
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 5.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 9.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.4,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.6,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.9,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.2,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 17.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 25.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.2,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.4,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.8,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.2,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 31.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 38.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 39.1,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 44.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 54,
+    "ok": 54,
+    "avg_mb": 3.66,
+    "avg_download_s": 1.33,
+    "avg_decode_s": 0.31
+   },
+   "logo": {
+    "mask_px": 396,
+    "grid_pct": [
+     [
+      8,
+      0,
+      0,
+      92
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "threshold": 0.585,
+    "learn_scores": [
+     0.997,
+     1.0,
+     0.992,
+     0.997,
+     0.899,
+     1.0,
+     0.992,
+     1.0,
+     0.997,
+     0.149,
+     0.013,
+     0.606,
+     0.917,
+     1.0
+    ],
+    "timeline": [
+     [
+      -177,
+      0.475,
+      "R"
+     ],
+     [
+      -158,
+      0.528,
+      "R"
+     ],
+     [
+      -137,
+      0.091,
+      "R"
+     ],
+     [
+      -118,
+      0.202,
+      "R"
+     ],
+     [
+      -97,
+      0.104,
+      "R"
+     ],
+     [
+      -78,
+      0.601,
+      "P"
+     ],
+     [
+      -57,
+      0.424,
+      "R"
+     ],
+     [
+      -38,
+      0.77,
+      "P"
+     ],
+     [
+      -19,
+      0.503,
+      "R"
+     ],
+     [
+      0,
+      0.705,
+      "P"
+     ],
+     [
+      19,
+      0.462,
+      "R"
+     ],
+     [
+      39,
+      0.0,
+      "R"
+     ],
+     [
+      57,
+      0.003,
+      "R"
+     ],
+     [
+      83,
+      1.0,
+      "P"
+     ],
+     [
+      102,
+      0.162,
+      "R"
+     ],
+     [
+      121,
+      0.096,
+      "R"
+     ],
+     [
+      141,
+      0.712,
+      "P"
+     ],
+     [
+      161,
+      0.571,
+      "R"
+     ],
+     [
+      180,
+      0.028,
+      "R"
+     ],
+     [
+      201,
+      1.0,
+      "P"
+     ],
+     [
+      220,
+      1.0,
+      "P"
+     ],
+     [
+      239,
+      1.0,
+      "P"
+     ],
+     [
+      258,
+      1.0,
+      "P"
+     ],
+     [
+      277,
+      1.0,
+      "P"
+     ],
+     [
+      297,
+      0.073,
+      "R"
+     ],
+     [
+      317,
+      0.538,
+      "R"
+     ],
+     [
+      338,
+      0.917,
+      "P"
+     ],
+     [
+      358,
+      0.477,
+      "R"
+     ],
+     [
+      378,
+      0.528,
+      "R"
+     ],
+     [
+      398,
+      0.47,
+      "R"
+     ],
+     [
+      418,
+      0.477,
+      "R"
+     ],
+     [
+      437,
+      0.116,
+      "R"
+     ],
+     [
+      457,
+      0.101,
+      "R"
+     ],
+     [
+      477,
+      0.104,
+      "R"
+     ],
+     [
+      498,
+      0.028,
+      "R"
+     ],
+     [
+      518,
+      0.005,
+      "R"
+     ],
+     [
+      537,
+      0.0,
+      "R"
+     ],
+     [
+      556,
+      0.389,
+      "R"
+     ],
+     [
+      577,
+      0.27,
+      "R"
+     ],
+     [
+      597,
+      0.424,
+      "R"
+     ]
+    ],
+    "programme_start_between_s": [
+     180.78099989891052,
+     201.02099990844727
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.7× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 1.0 s, fragment ~6.5 s."
+    ]
+   }
+  },
+  {
+   "name": "PL: TVN 24",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch950/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch950",
+    "match": "tvg-id",
+    "title": "Tak jest",
+    "start": "2026-12-04T17:00",
+    "minutes": 75
+   },
+   "catchup_url": "http://8.hls.gd/ch950/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490735",
+   "requested_s": 4680,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 330622,
+     "ttfb_s": 0.42,
+     "time_s": 0.896
+    },
+    "redirected": true,
+    "segments": 1749,
+    "listed_s": 10803.7,
+    "segment_s": 6.18,
+    "target": 7.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 1.3,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.67,
+    "throughput_mbps": 25.1,
+    "stream_mbps": 5.37,
+    "median_ttfb_s": 0.48,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "profile": "Main",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "50/1"
+     },
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     }
+    ],
+    "duration_s": 6.237,
+    "keyframes": 7,
+    "keyframe_interval_s": 0.93,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 8.23,
+     "throughput_mbps": 43.74,
+     "slowest_s": 1.56,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 16.74,
+     "throughput_mbps": 84.78,
+     "slowest_s": 1.51,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     5
+    ],
+    "A_with_C": [
+     0,
+     4
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 5.0,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 9.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.5,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.7,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 15.1,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 15.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.5,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 21.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 22.6,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.5,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.9,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 28.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.3,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 35.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 36.1,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 42.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 54,
+    "ok": 54,
+    "avg_mb": 4.8,
+    "avg_download_s": 1.42,
+    "avg_decode_s": 0.123
+   },
+   "logo": {
+    "mask_px": 94,
+    "grid_pct": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      14,
+      51,
+      34,
+      1
+     ]
+    ],
+    "threshold": 0.629,
+    "learn_scores": [
+     0.149,
+     0.574,
+     1.0,
+     0.979,
+     1.0,
+     1.0,
+     0.553,
+     0.691,
+     1.0,
+     0.989,
+     0.989,
+     0.904,
+     0.883,
+     0.351
+    ],
+    "timeline": [
+     [
+      -178,
+      0.245,
+      "R"
+     ],
+     [
+      -159,
+      0.223,
+      "R"
+     ],
+     [
+      -140,
+      0.479,
+      "R"
+     ],
+     [
+      -121,
+      0.298,
+      "R"
+     ],
+     [
+      -101,
+      0.011,
+      "R"
+     ],
+     [
+      -81,
+      0.181,
+      "R"
+     ],
+     [
+      -62,
+      0.181,
+      "R"
+     ],
+     [
+      -37,
+      0.489,
+      "R"
+     ],
+     [
+      -17,
+      0.106,
+      "R"
+     ],
+     [
+      1,
+      0.021,
+      "R"
+     ],
+     [
+      20,
+      0.191,
+      "R"
+     ],
+     [
+      40,
+      0.351,
+      "R"
+     ],
+     [
+      58,
+      0.979,
+      "P"
+     ],
+     [
+      77,
+      0.468,
+      "R"
+     ],
+     [
+      101,
+      0.394,
+      "R"
+     ],
+     [
+      120,
+      0.351,
+      "R"
+     ],
+     [
+      138,
+      0.34,
+      "R"
+     ],
+     [
+      162,
+      0.351,
+      "R"
+     ],
+     [
+      180,
+      1.0,
+      "P"
+     ],
+     [
+      198,
+      0.979,
+      "P"
+     ],
+     [
+      222,
+      1.0,
+      "P"
+     ],
+     [
+      240,
+      1.0,
+      "P"
+     ],
+     [
+      258,
+      1.0,
+      "P"
+     ],
+     [
+      282,
+      0.968,
+      "P"
+     ],
+     [
+      300,
+      0.947,
+      "P"
+     ],
+     [
+      320,
+      0.979,
+      "P"
+     ],
+     [
+      339,
+      0.979,
+      "P"
+     ],
+     [
+      358,
+      1.0,
+      "P"
+     ],
+     [
+      382,
+      0.989,
+      "P"
+     ],
+     [
+      400,
+      1.0,
+      "P"
+     ],
+     [
+      418,
+      1.0,
+      "P"
+     ],
+     [
+      442,
+      0.84,
+      "P"
+     ],
+     [
+      460,
+      0.957,
+      "P"
+     ],
+     [
+      478,
+      0.979,
+      "P"
+     ],
+     [
+      496,
+      0.957,
+      "P"
+     ],
+     [
+      521,
+      0.915,
+      "P"
+     ],
+     [
+      539,
+      0.947,
+      "P"
+     ],
+     [
+      558,
+      0.979,
+      "P"
+     ],
+     [
+      577,
+      0.894,
+      "P"
+     ],
+     [
+      601,
+      0.904,
+      "P"
+     ]
+    ],
+    "programme_start_between_s": [
+     162.5590000152588,
+     180.5590000152588
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.7× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 0.9 s, fragment ~6.2 s."
+    ]
+   }
+  },
+  {
+   "name": "PL: Polsat News HD",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch929/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch929",
+    "match": "tvg-id",
+    "title": "Punkt widzenia Szubartowicza",
+    "start": "2026-12-04T17:00",
+    "minutes": 75
+   },
+   "catchup_url": "http://8.hls.gd/ch929/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796490829",
+   "requested_s": 4680,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 316129,
+     "ttfb_s": 0.443,
+     "time_s": 0.914
+    },
+    "redirected": true,
+    "segments": 1672,
+    "listed_s": 10804.3,
+    "segment_s": 6.46,
+    "target": 8.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 0.0,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.78,
+    "throughput_mbps": 22.44,
+    "stream_mbps": 4.69,
+    "median_ttfb_s": 0.505,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "profile": "Main",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "25/1"
+     },
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     }
+    ],
+    "duration_s": 6.755755,
+    "keyframes": 6,
+    "keyframe_interval_s": 1.07,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 9.51,
+     "throughput_mbps": 37.48,
+     "slowest_s": 1.55,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 18.3,
+     "throughput_mbps": 73.22,
+     "slowest_s": 1.62,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     5
+    ],
+    "A_with_C": [
+     0,
+     4
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 5.0,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 8.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.0,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.6,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.9,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.2,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 22.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 23.5,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.4,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.7,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.1,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 35.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 36.6,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 41.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 54,
+    "ok": 54,
+    "avg_mb": 3.69,
+    "avg_download_s": 1.38,
+    "avg_decode_s": 0.35
+   },
+   "logo": {
+    "mask_px": 1546,
+    "grid_pct": [
+     [
+      0,
+      0,
+      0,
+      5
+     ],
+     [
+      0,
+      0,
+      0,
+      5
+     ],
+     [
+      25,
+      39,
+      13,
+      14
+     ]
+    ],
+    "threshold": 0.571,
+    "learn_scores": [
+     0.981,
+     0.99,
+     0.578,
+     0.12,
+     0.988,
+     0.959,
+     0.999,
+     0.998,
+     0.997,
+     0.995,
+     0.437,
+     0.125,
+     0.994,
+     0.986
+    ],
+    "timeline": [
+     [
+      -179,
+      0.004,
+      "R"
+     ],
+     [
+      -159,
+      0.083,
+      "R"
+     ],
+     [
+      -141,
+      0.103,
+      "R"
+     ],
+     [
+      -122,
+      0.281,
+      "R"
+     ],
+     [
+      -102,
+      0.028,
+      "R"
+     ],
+     [
+      -83,
+      0.231,
+      "R"
+     ],
+     [
+      -57,
+      0.054,
+      "R"
+     ],
+     [
+      -36,
+      0.154,
+      "R"
+     ],
+     [
+      -16,
+      0.254,
+      "R"
+     ],
+     [
+      2,
+      0.039,
+      "R"
+     ],
+     [
+      21,
+      0.342,
+      "R"
+     ],
+     [
+      41,
+      0.505,
+      "R"
+     ],
+     [
+      60,
+      0.528,
+      "R"
+     ],
+     [
+      79,
+      0.612,
+      "P"
+     ],
+     [
+      98,
+      0.623,
+      "P"
+     ],
+     [
+      117,
+      0.646,
+      "P"
+     ],
+     [
+      137,
+      0.719,
+      "P"
+     ],
+     [
+      156,
+      0.472,
+      "R"
+     ],
+     [
+      181,
+      0.458,
+      "R"
+     ],
+     [
+      200,
+      0.491,
+      "R"
+     ],
+     [
+      219,
+      0.466,
+      "R"
+     ],
+     [
+      238,
+      0.666,
+      "P"
+     ],
+     [
+      258,
+      0.537,
+      "R"
+     ],
+     [
+      277,
+      0.502,
+      "R"
+     ],
+     [
+      303,
+      0.463,
+      "R"
+     ],
+     [
+      322,
+      0.73,
+      "P"
+     ],
+     [
+      341,
+      0.842,
+      "P"
+     ],
+     [
+      360,
+      0.843,
+      "P"
+     ],
+     [
+      380,
+      0.853,
+      "P"
+     ],
+     [
+      399,
+      0.857,
+      "P"
+     ],
+     [
+      418,
+      0.836,
+      "P"
+     ],
+     [
+      437,
+      0.86,
+      "P"
+     ],
+     [
+      457,
+      0.77,
+      "P"
+     ],
+     [
+      478,
+      0.856,
+      "P"
+     ],
+     [
+      497,
+      0.882,
+      "P"
+     ],
+     [
+      522,
+      0.849,
+      "P"
+     ],
+     [
+      542,
+      0.865,
+      "P"
+     ],
+     [
+      561,
+      0.881,
+      "P"
+     ],
+     [
+      581,
+      0.881,
+      "P"
+     ],
+     [
+      600,
+      0.859,
+      "P"
+     ]
+    ],
+    "programme_start_between_s": [
+     60.36199998855591,
+     79.40200018882751
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.8× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 1.1 s, fragment ~6.5 s."
+    ]
+   }
+  },
+  {
+   "name": "PL: TVP Info",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch964/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch964",
+    "match": "tvg-id",
+    "title": "Forum",
+    "start": "2026-12-04T17:30",
+    "minutes": 40
+   },
+   "catchup_url": "http://8.hls.gd/ch964/mono.m3u8?token=<UKRYTE>&utc=1796405220&lutc=1796490926",
+   "requested_s": 2580,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 307813,
+     "ttfb_s": 0.412,
+     "time_s": 0.868
+    },
+    "redirected": true,
+    "segments": 1628,
+    "listed_s": 10793.8,
+    "segment_s": 6.63,
+    "target": 8.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 6.4,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.9,
+    "throughput_mbps": 22.65,
+    "stream_mbps": 4.62,
+    "median_ttfb_s": 0.479,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     },
+     {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "50/1"
+     }
+    ],
+    "duration_s": 6.76,
+    "keyframes": 6,
+    "keyframe_interval_s": 1.14,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 9.05,
+     "throughput_mbps": 39.61,
+     "slowest_s": 1.66,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 17.52,
+     "throughput_mbps": 92.68,
+     "slowest_s": 1.71,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     5
+    ],
+    "A_with_C": [
+     0,
+     4
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 5.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 9.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.4,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.6,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 15.0,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.2,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 18.0,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 23.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 24.8,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.4,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.7,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.2,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 30.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 37.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 38.7,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 44.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 53,
+    "ok": 53,
+    "avg_mb": 3.98,
+    "avg_download_s": 1.38,
+    "avg_decode_s": 0.207
+   },
+   "logo": {
+    "mask_px": 1273,
+    "grid_pct": [
+     [
+      10,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      22,
+      27,
+      17,
+      24
+     ]
+    ],
+    "threshold": 0.632,
+    "learn_scores": [
+     0.819,
+     0.806,
+     0.855,
+     0.899,
+     0.852,
+     0.853,
+     0.958,
+     0.866,
+     0.954,
+     0.978,
+     0.93,
+     0.918,
+     0.869
+    ],
+    "timeline": [
+     [
+      -173,
+      0.419,
+      "R"
+     ],
+     [
+      -160,
+      0.43,
+      "R"
+     ],
+     [
+      -141,
+      0.461,
+      "R"
+     ],
+     [
+      -120,
+      0.364,
+      "R"
+     ],
+     [
+      -101,
+      0.501,
+      "R"
+     ],
+     [
+      -81,
+      0.505,
+      "R"
+     ],
+     [
+      -61,
+      0.388,
+      "R"
+     ],
+     [
+      -42,
+      0.401,
+      "R"
+     ],
+     [
+      -23,
+      0.447,
+      "R"
+     ],
+     [
+      -2,
+      0.492,
+      "R"
+     ],
+     [
+      17,
+      0.363,
+      "R"
+     ],
+     [
+      37,
+      0.336,
+      "R"
+     ],
+     [
+      57,
+      0.61,
+      "R"
+     ],
+     [
+      82,
+      0.682,
+      "P"
+     ],
+     [
+      103,
+      0.728,
+      "P"
+     ],
+     [
+      122,
+      0.662,
+      "P"
+     ],
+     [
+      141,
+      0.761,
+      "P"
+     ],
+     [
+      161,
+      0.729,
+      "P"
+     ],
+     [
+      181,
+      0.76,
+      "P"
+     ],
+     [
+      201,
+      0.808,
+      "P"
+     ],
+     [
+      222,
+      0.87,
+      "P"
+     ],
+     [
+      241,
+      0.8,
+      "P"
+     ],
+     [
+      260,
+      0.797,
+      "P"
+     ],
+     [
+      280,
+      0.83,
+      "P"
+     ],
+     [
+      300,
+      0.842,
+      "P"
+     ],
+     [
+      319,
+      0.744,
+      "P"
+     ],
+     [
+      340,
+      0.777,
+      "P"
+     ],
+     [
+      360,
+      0.879,
+      "P"
+     ],
+     [
+      380,
+      0.815,
+      "P"
+     ],
+     [
+      400,
+      0.871,
+      "P"
+     ],
+     [
+      420,
+      0.815,
+      "P"
+     ],
+     [
+      440,
+      0.852,
+      "P"
+     ],
+     [
+      459,
+      0.838,
+      "P"
+     ],
+     [
+      479,
+      0.82,
+      "P"
+     ],
+     [
+      499,
+      0.797,
+      "P"
+     ],
+     [
+      519,
+      0.761,
+      "P"
+     ],
+     [
+      538,
+      0.805,
+      "P"
+     ],
+     [
+      558,
+      0.812,
+      "P"
+     ],
+     [
+      577,
+      0.799,
+      "P"
+     ],
+     [
+      603,
+      0.792,
+      "P"
+     ]
+    ],
+    "programme_start_between_s": [
+     57.004000186920166,
+     82.52400016784668
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.9× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 1.1 s, fragment ~6.6 s."
+    ]
+   }
+  },
+  {
+   "name": "PL: TV4 HD",
+   "catchup": {
+    "kind": "shift",
+    "days": 7,
+    "attr": null,
+    "template": null
+   },
+   "live_url": "http://8.hls.gd/ch948/mono.m3u8?token=<UKRYTE>",
+   "epg": {
+    "id": "ch948",
+    "match": "tvg-id",
+    "title": "Policjantki i Policjanci (1378)",
+    "start": "2026-12-04T17:00",
+    "minutes": 60
+   },
+   "catchup_url": "http://8.hls.gd/ch948/mono.m3u8?token=<UKRYTE>&utc=1796403420&lutc=1796491021",
+   "requested_s": 3780,
+   "media": {
+    "format": "hls",
+    "request": {
+     "status": 200,
+     "error": null,
+     "bytes": 310648,
+     "ttfb_s": 0.448,
+     "time_s": 0.915
+    },
+    "redirected": true,
+    "segments": 1643,
+    "listed_s": 10804.6,
+    "segment_s": 6.58,
+    "target": 9.0,
+    "endlist": true,
+    "playlist_type": "EVENT",
+    "program_date_time": true,
+    "encrypted": false,
+    "init_map_fmp4": false,
+    "byterange": false,
+    "discontinuities": 0,
+    "ad_markers": {
+     "cue_out": 0,
+     "cue_in": 0,
+     "daterange": 0,
+     "scte35": 0
+    },
+    "bandwidth": null,
+    "resolution": null
+   },
+   "probe_variant": "ta sama",
+   "pdt_offset_s": 1.3,
+   "sequential": {
+    "requests": 6,
+    "ok": 6,
+    "speed_x_realtime": 4.9,
+    "throughput_mbps": 19.33,
+    "stream_mbps": 3.95,
+    "median_ttfb_s": 0.483,
+    "errors": []
+   },
+   "range": {
+    "status": 200,
+    "bytes": 262144,
+    "accept_ranges": null
+   },
+   "segment_probe": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "profile": "Main",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "field_order": "tt",
+      "r_frame_rate": "50/1"
+     },
+     {
+      "codec_name": "mp2",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "r_frame_rate": "0/0"
+     }
+    ],
+    "duration_s": 6.087756,
+    "keyframes": 5,
+    "keyframe_interval_s": 1.18,
+    "segment_starts_with_keyframe": true
+   },
+   "parallel": [
+    {
+     "workers": 2,
+     "requests": 4,
+     "ok": 4,
+     "speed_x_realtime": 8.21,
+     "throughput_mbps": 45.71,
+     "slowest_s": 1.59,
+     "errors": []
+    },
+    {
+     "workers": 4,
+     "requests": 8,
+     "ok": 8,
+     "speed_x_realtime": 16.71,
+     "throughput_mbps": 99.83,
+     "slowest_s": 1.64,
+     "errors": []
+    }
+   ],
+   "sessions": {
+    "A_before_B": [
+     0,
+     9
+    ],
+    "A_with_B": [
+     0,
+     5
+    ],
+    "A_with_C": [
+     0,
+     4
+    ],
+    "B_errors": [
+     0,
+     3
+    ],
+    "C_errors": [
+     0,
+     3
+    ],
+    "log": [
+     {
+      "t": 1.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 2.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 3.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 4.8,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 6.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 7.4,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 8.7,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 10.1,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 11.0,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 12.3,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 13.6,
+      "who": "B",
+      "what": "nowy catch-up (+20 min)",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 14.8,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.2,
+      "who": "B",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 16.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 23.2,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 24.2,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 26.4,
+      "who": "C",
+      "what": "na żywo: lista/strumień",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 27.7,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.0,
+      "who": "C",
+      "what": "na żywo: fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 29.5,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 35.9,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 36.7,
+      "who": "A",
+      "what": "lista",
+      "status": 200,
+      "error": null
+     },
+     {
+      "t": 42.6,
+      "who": "A",
+      "what": "fragment",
+      "status": 200,
+      "error": null
+     }
+    ]
+   },
+   "probe_cost": {
+    "probes": 54,
+    "ok": 54,
+    "avg_mb": 4.23,
+    "avg_download_s": 1.41,
+    "avg_decode_s": 0.303
+   },
+   "logo": {
+    "mask_px": 0,
+    "grid_pct": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "recommendation": {
+    "mode": "A",
+    "why": [
+     "Cała lista od razu, szybkie pobieranie i kilka zapytań naraz bez wyrzucania sesji.",
+     "Buforowanie: 4.9× szybciej niż odtwarzanie.",
+     "Range nie działa: każda próbka to cały fragment.",
+     "Klatka kluczowa co 1.2 s, fragment ~6.6 s."
+    ]
+   }
+  }
+ ],
+ "playlist": {
+  "channels": 349,
+  "with_catchup": 225,
+  "catchup_kinds": {
+   "shift": 225
+  },
+  "header": {
+   "url-tvg": "https://epg.team/3.1.xml.gz"
+  },
+  "stream_hosts": [
+   "8.hls.gd"
+  ],
+  "examples": [
+   {
+    "name": "RT HD",
+    "url": "http://8.hls.gd/ch127/mono.m3u8?token=<UKRYTE>",
+    "attrs": {
+     "tvg-id": "ch127",
+     "tvg-name": "RT HD",
+     "tvg-logo": "http://hls.gd/images/chIcons/127.png",
+     "timeshift": "3"
+    }
+   },
+   {
+    "name": "CNBC",
+    "url": "http://8.hls.gd/ch2117/mono.m3u8?token=<UKRYTE>",
+    "attrs": {
+     "tvg-id": "ch2117",
+     "tvg-name": "CNBC",
+     "tvg-logo": "http://hls.gd/images/chIcons/2117.png",
+     "timeshift": "3"
+    }
+   },
+   {
+    "name": "EuroNews",
+    "url": "http://8.hls.gd/ch498/mono.m3u8?token=<UKRYTE>",
+    "attrs": {
+     "tvg-id": "ch498",
+     "tvg-name": "EuroNews",
+     "tvg-logo": "http://hls.gd/images/chIcons/498.png",
+     "timeshift": "3"
+    }
+   }
+  ]
+ },
+ "downloaded_mb": 2286.9
+}

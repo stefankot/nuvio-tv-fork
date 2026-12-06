@@ -1,0 +1,119 @@
+00_START_TUTAJ – pomijanie reklam przed programem w catch-upie IPTV (polskie kanały). Stan na 6.12.2026.
+=====================================================================================================
+
+PO CO TA PACZKA
+Prośba o niezależną analizę (Deep Research) algorytmu, który przy włączeniu programu z catch-upu (nagrania
+z ostatnich dni) ma przeskoczyć reklamy, zapowiedzi i plansze przed właściwym początkiem programu i nie uciąć
+jego początku. Algorytm działa, ale na niezależnym zbiorze 95 programów trafia w 62% (nie w ≥ 90%, które było
+celem). Potrzebna jest analiza przyczyn i propozycje poprawek popartych źródłami (literatura, praktyka
+nadawców, przepisy, istniejące narzędzia), możliwe do zrobienia na Android TV.
+
+OGRANICZENIA (stałe)
+- Odtwarzacz: aplikacja IPTV na Android TV (ExoPlayer, Kotlin). Playlista ~55 000 kanałów.
+- Dostawca (HLS): lista fragmentów catch-upu od razu cała (~3 h, z czasem ściennym PDT), fragmenty TS
+  6,2–6,6 s (~4,1 MB), brak znaczników reklam (SCTE-35, CUE), brak zapytań Range. Program zaczyna się zwykle
+  0,5–4 min po godzinie z EPG (czasem kilka minut wcześniej albo ponad 8 min później).
+- Detektor nie widzi całego nagrania: pobiera pierwsze klatki kluczowe wybranych fragmentów (próbki,
+  ~150 KB każda, 4–8 naraz), a potem 1–2 pełne fragmenty przy znalezionej granicy (cisza, czerń, wejście logo).
+- Cel czasu: wynik ≤ 5 s od kliknięcia. Teraz 5,0 s średnio przy 8 naraz, z serwera w chmurze.
+- Zasada asymetrii: lepiej nie przewinąć albo zostawić kilka sekund reklamy niż uciąć program.
+  Ocena ścisła: błąd lądowania −5…+2 s; gdy nie ma reklam, poprawnie znaczy „nie przewijaj”.
+- Klatka: 384×216 w skali szarości. Model kanału to maska statycznej oprawy (logo), uczona z 16–30 klatek
+  z całej listy catch-upu. Wynik klatki to korelacja (NCC) w obszarach logo.
+
+GŁÓWNA REGUŁA DETEKTORA I JEJ SŁABOŚĆ
+„Logo kanału widoczne = program, brak logo = reklama.” Planer (maszyna stanów) szuka przejścia R→P w oknie
+EPG −120…+480 s, krok 3 fragmenty (~20 s), potem zawęża i ląduje przy wejściu logo (albo na ciszy lub czerni
+tuż przed nim).
+
+PRZYCZYNY 36 BŁĘDÓW NA 95 PROGRAMACH (6 naraz)
+  A  16  logo kanału widoczne w przerwie przed programem: na zapowiedziach (autopromocji) między reklamami
+         a programem, a na części kanałów (np. AXN, WP, Zoom TV, Polsat Play) także na reklamach. Detektor
+         nie widzi bloku albo uznaje zapowiedzi za program: nie przewija albo ląduje za wcześnie. Bez szkody,
+         ale zostają reklamy. W 07 przy każdym programie jest linia PRZED STARTEM: ile klatek okna przed
+         startem ma logo.
+  B   8  czołówka programu bez logo (głównie kanały informacyjne): lądowanie przy logo ucina 2–59 s (szkodliwe).
+  C   6  start poza oknem szukania (−509 s … +1925 s).
+  D   3  brak modelu logo (pusta maska) albo inne logo w transmisji (mecz).
+  E   2  krótki blok reklam (< 15 s albo 2 fragmenty).
+  F   1  niejednoznaczna prawda.
+Podział według typu kanału:
+- ogólne: 76%;
+- płatne rozrywkowe: 66%;
+- naziemne tematyczne: 61%;
+- sportowe: 50%;
+- informacyjne: 47%.
+
+Programy bez reklam: 10/10 poprawnie.
+
+PYTANIA DO ANALIZY
+1. Przyczyna A (największa): jak niezawodnie wykryć KONIEC bloku reklamowego, gdy po reklamach są
+   zapowiedzi z logo kanału, a na części kanałów logo jest też na reklamach? Kandydaci:
+   - plansza „Reklama” / „ogłoszenie nadawcy” / „Ostrzeżenie” przed i po bloku (szablon per kanał, OCR);
+   - dźwięk (głośność reklam vs programu, jingle kanału, odcisk audio);
+   - zmiana tła logo;
+   - piktogram kategorii wiekowej, który w Polsce pojawia się na starcie programu;
+   - napisy z tytułem.
+   Co wymagają polskie przepisy (ustawa o radiofonii i telewizji, rozporządzenia KRRiT) o oddzielaniu
+   reklam i oznaczaniu audycji (np. plansza „reklama”, oznaczenie wiekowe na początku audycji) i czy
+   da się na tym oprzeć detektor?
+2. Przyczyna B: jak znaleźć początek czołówki bez logo, nie ucinając programu? Kandydaci:
+   - cięcia scen;
+   - zmiana charakterystyki dźwięku;
+   - plansza końca reklam;
+   - polityka lądowania z zapasem.
+3. Przyczyna C: jak szerokie okno i jak szukać poza nim tanio (koszt: rundy po ~1,1 s)? Czy EPG z innych
+   źródeł albo dane nadawcy dają dokładniejsze godziny?
+4. Jak robią to inni? Przykłady:
+   - Comskip;
+   - MythTV commercial flagging;
+   - Plex / Channels DVR;
+   - SponsorBlock-podobne bazy;
+   - publikacje o wykrywaniu reklam w TV (logo, czerń, cisza, audio fingerprinting, uczenie maszynowe na
+     klatkach).
+
+   Co z tego da się zrobić, gdy mamy tylko próbki klatek kluczowych i 1–2 pełne fragmenty, ≤ 5 s,
+   na Android TV?
+5. Metodologia: czy ocena (zbiór roboczy holdout 2, potem nowy zamrożony holdout 3) jest poprawna? Ile
+   programów trzeba, żeby wykazać ≥ 90% z sensowną pewnością?
+6. Czego nie mierzyliśmy (sieć domowa, Android TV obok grającego odtwarzacza) i jak to zaplanować.
+
+Odpowiedź: konkretne zmiany algorytmu z oczekiwanym zyskiem na przyczynach A–F, kosztem czasu i ryzykiem
+ucięcia programu; źródła do każdej tezy.
+
+MAPA PLIKÓW
+  00_START_TUTAJ.txt                 ten plik
+  01_RAPORT_SPRAWDZENIE.txt          raport z 6.12: holdout 2 (95 programów), przyczyny błędów, czasy, eksperymenty
+  02_ZADANIE_I_ARCHITEKTURA.txt      pełne zadanie i historia wyników (PROMPT.md): dostawca, algorytm (sekcja 4),
+                                     wcześniejsze testy (3a, 3b), optymalizacja (3c), sprawdzenie (3d)
+  03_HANDOFF_OPTYMALIZACJA.txt       streszczenie stanu, decyzje, optymalizacja z 6.12 (z korektą), opis skryptów
+  04_KOD_DETEKTOR.txt                adskip_detect.py (maska, wynik klatki, StartPlanner, land()) + ts_cut.py
+  05_KOD_PROTOTYP_I_OCENA.txt        prototyp (adprobe.py), odtwarzanie bez sieci (replay.py), ocena, testy, pomiary
+  06_WYNIKI_POMIAROW.txt             tabele: ocena holdout 2 (każdy program), łącze 100/50 Mb/s, pomiary dostawcy
+  07_DANE_PROGRAMOW_I_PRAWDA.txt     dla każdego z 95 programów:
+                                     - prawdziwy start z opisem tego, co widać;
+                                     - wynik i przyczyna błędu;
+                                     - model logo;
+                                     - wynik klatki co fragment w oknie;
+                                     - cisza, czerń i klatki przy granicy.
+                                     Do tego wybór programów i dane 21 starszych programów.
+  08_KLATKI_BLEDOW.pdf               arkusze klatek dla 36 programów z błędem (co widać przed startem programu)
+
+UWAGI
+- Czasy „+39,3 s” to sekundy względem godziny startu z EPG. Godziny EPG w kluczach są w UTC
+  (czas polski = UTC + 1).
+- „R→P” = reklamy, potem program. „P→R→P” = koniec poprzedniego programu, reklamy, program.
+  „samo P” = brak przerwy (nie przewijaj).
+- Holdout 2 wybrany i oceniony z kodem zamrożonym przed przebiegiem; prawda oznaczona na ślepo. Po tej
+  analizie holdout 2 staje się zbiorem roboczym, a wynik po poprawkach trzeba sprawdzić na nowym zbiorze.
+- Paczka nie zawiera adresów strumieni ani tokenów.
+
+PROPONOWANY PROMPT DO DEEP RESEARCH
+Przeanalizuj załączony projekt (zacznij od 00_START_TUTAJ.txt i 01_RAPORT_SPRAWDZENIE.txt). To detektor
+reklam przed początkiem programu w catch-upie IPTV na polskich kanałach, działający na próbkach klatek
+kluczowych HLS na Android TV. Na niezależnym zbiorze 95 programów trafia w 62%. Odpowiedz na pytania 1–6
+z pliku 00. Najważniejsze: jak wykrywać koniec bloku reklamowego, gdy po reklamach są zapowiedzi z logo
+kanału (przyczyna A), oraz początek czołówek bez logo (przyczyna B). Sprawdź polskie przepisy o oddzielaniu
+reklam i oznaczaniu audycji, istniejące narzędzia (Comskip, MythTV i inne) oraz publikacje. Dla każdej
+propozycji podaj oczekiwany zysk na przyczynach A–F (liczby programów z pliku 07), koszt czasu (budżet ≤ 5 s,
+runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła.

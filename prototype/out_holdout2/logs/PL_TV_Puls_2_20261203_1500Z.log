@@ -1,0 +1,6 @@
+══ PL: TV Puls 2  EPG 2026-12-03 15:00  prawda: None
+  maska ciepła: 277 px, składowe 2, główna 0, stabilne []; zimna: 124 px; koszt {'new_probes': 142, 'wall_s': 26.4, 'avg_kb': 132, 'avg_ttfb_s': 0.57, 'avg_time_s': 0.902, 'avg_decode_s': 0.188, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag   41.5  ląd   37.4  błąd   None  prób 11 rund 3  pełne 4 (na zapas 6)  czas≈  3.6 s  in 0.45 out 0.27 med 0.89
+  par4:warm/ncc/mainbest     P→R→P  frag   41.5  ląd   37.4  błąd   None  prób 12 rund 4  pełne 4 (na zapas 4)  czas≈  6.1 s  in 0.45 out 0.27 med 0.89
+  par8:warm/ncc/mainbest     P→R→P  frag   41.5  ląd   37.4  błąd   None  prób 12 rund 3  pełne 4 (na zapas 6)  czas≈  3.6 s  in 0.45 out 0.27 med 0.89
+  list16/ncc/mainbest        P→R→P  frag   41.5  ląd   37.4  błąd   None  prób 11 rund 3  pełne 4 (na zapas 6)  czas≈  3.6 s  in 0.42 out 0.25 med 0.84

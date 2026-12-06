@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/user/catchup-test/prototype/frozen_holdout2/adprobe.py", line 359, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/catchup-test/prototype/frozen_holdout2/adprobe.py", line 327, in main
+    sheet(rows, fr.cache, os.path.join(out, "arkusz.jpg"), thr)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/catchup-test/prototype/frozen_holdout2/adprobe.py", line 212, in sheet
+    sh.save(out, quality=78)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/Image.py", line 2712, in save
+    save_handler(self, fp, filename)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/JpegImagePlugin.py", line 871, in _save
+    ImageFile._save(
+    ~~~~~~~~~~~~~~~^
+        im, fp, [ImageFile._Tile("jpeg", (0, 0, *im.size), 0, rawmode)], bufsize
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/PIL/ImageFile.py", line 671, in _save
+    _encode_tile(im, fp, tile, bufsize, fh)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/ImageFile.py", line 691, in _encode_tile
+    encoder.setimage(im.im, extents)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+ValueError: cannot write empty image

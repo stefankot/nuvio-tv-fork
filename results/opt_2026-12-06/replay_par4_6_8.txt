@@ -1,0 +1,74 @@
+kanał            zbiór    par      ląd  prawda   błąd   ok  pr  rd pełne  czas≈  zgodne z zapisem (par=4)
+Polsat HD        strojący 4       56.9    56.6    0.3  tak  16   4  5/0     8.4  tak
+Polsat HD        strojący 6       56.9    56.6    0.3  tak  14   3  5/4     5.7  
+Polsat HD        strojący 8       56.9    56.6    0.3  tak  14   3  5/6     5.7  
+Polsat News HD   strojący 4       17.0    16.6    0.4  tak  10   3  4/2     5.7  tak
+Polsat News HD   strojący 6       17.0    16.6    0.4  tak  11   3  4/6     4.4  
+Polsat News HD   strojący 8       17.0    16.6    0.4  tak  12   3  4/6     4.4  
+TV4 HD           strojący 4       18.1    17.7    0.4  tak  10   4  4/4     5.7  lądowanie tak; próbki 11→10, rundy 4→4
+TV4 HD           strojący 6       18.1    17.7    0.4  tak  12   4  4/6     5.7  
+TV4 HD           strojący 8       18.1    17.7    0.4  tak  14   4  4/8     5.7  
+TVN              strojący 4       98.5    99.4   -0.9  tak  16   4  4/0     7.0  tak
+TVN              strojący 6       98.5    99.4   -0.9  tak  15   3  4/3     5.7  
+TVN              strojący 8       98.5    99.4   -0.9  tak  12   2  4/4     4.3  
+TVN 24           strojący 4        6.0     6.5   -0.5  tak  10   3  4/2     5.6  tak
+TVN 24           strojący 6        6.0     6.5   -0.5  tak  11   3  4/6     4.4  
+TVN 24           strojący 8        6.0     6.5   -0.5  tak  12   3  4/6     4.4  
+TVP Info         strojący 4        0.0    28.0   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+TVP Info         strojący 6        0.0    28.0   None  tak  16   3  0/0     4.1  
+TVP Info         strojący 8        0.0    28.0   None  tak  16   2  0/0     2.7  
+Nowa TV HD       odłożony 4       44.4    45.4   -1.0  tak  13   4  5/3     7.1  tak
+Nowa TV HD       odłożony 6       44.4    45.4   -1.0  tak  12   3  5/6     5.7  
+Nowa TV HD       odłożony 8       44.4    45.4   -1.0  tak  12   2  5/4     4.4  
+Polsat 2 HD      odłożony 4        0.0    84.3  -84.3  NIE  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+Polsat 2 HD      odłożony 6        0.0    84.3  -84.3  NIE  16   3  0/0     4.1  
+Polsat 2 HD      odłożony 8        0.0    84.3  -84.3  NIE  16   2  0/0     2.7  
+Polsat Cafe HD   odłożony 4      115.3   114.8    0.5  tak  19   5  5/1     8.4  tak
+Polsat Cafe HD   odłożony 6      115.3   114.8    0.5  tak  16   3  5/2     5.7  
+Polsat Cafe HD   odłożony 8      115.3   114.8    0.5  tak  18   3  5/6     4.4  
+Stopklatka TV    odłożony 4        0.0    None   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+Stopklatka TV    odłożony 6        0.0    None   None  tak  16   3  0/0     4.1  
+Stopklatka TV    odłożony 8        0.0    None   None  tak  16   2  0/0     2.7  
+TTV              odłożony 4      236.3   236.7   -0.4  tak  24   7  4/4     9.8  lądowanie tak; próbki 25→24, rundy 7→7
+TTV              odłożony 6      236.3   236.7   -0.4  tak  28   6  4/6     8.4  
+TTV              odłożony 8      236.3   236.7   -0.4  tak  31   4  4/1     7.0  
+TV 6             odłożony 4       66.7    65.5    1.2  tak  12   3  4/0     5.7  tak
+TV 6             odłożony 6       66.7    65.5    1.2  tak  10   2  4/2     4.4  
+TV 6             odłożony 8       66.7    65.5    1.2  tak  12   2  4/4     4.4  
+TV Puls          odłożony 4       34.4    34.2    0.2  tak  12   4  5/4     7.1  tak
+TV Puls          odłożony 6       34.4    34.2    0.2  tak  11   3  5/6     5.7  
+TV Puls          odłożony 8       34.4    34.2    0.2  tak  11   2  5/5     4.4  
+TV Republika     odłożony 4        0.0    None   None  tak  16   4  0/0     5.4  lądowanie tak; próbki 17→16, rundy 5→4
+TV Republika     odłożony 6        0.0    None   None  tak  16   3  0/0     4.1  
+TV Republika     odłożony 8        0.0    None   None  tak  16   2  0/0     2.7  
+TVN 24 BiS       odłożony 4      133.4   134.0   -0.6  tak  16   4  5/0     8.3  tak
+TVN 24 BiS       odłożony 6      133.4   134.0   -0.6  tak  13   3  5/4     5.6  
+TVN 24 BiS       odłożony 8      133.4   134.0   -0.6  tak  18   3  5/6     4.4  
+TVN 7            odłożony 4       63.6    64.6   -1.0  tak  12   3  4/0     5.7  tak
+TVN 7            odłożony 6       63.6    64.6   -1.0  tak  10   2  4/2     4.3  
+TVN 7            odłożony 8       63.6    64.6   -1.0  tak  12   2  4/4     3.0  
+TVN Style        odłożony 4       57.0    56.5    0.5  tak  14   4  5/2     7.0  tak
+TVN Style        odłożony 6       57.0    56.5    0.5  tak  12   3  5/6     5.7  
+TVN Style        odłożony 8       57.0    56.5    0.5  tak  13   3  5/6     5.7  
+TVN Turbo        odłożony 4      -14.1   -14.6    0.5  tak   9   3  5/3     5.7  tak
+TVN Turbo        odłożony 6      -14.1   -14.6    0.5  tak  10   3  5/5     5.7  
+TVN Turbo        odłożony 8      -14.1   -14.6    0.5  tak  12   3  5/5     5.7  
+TVP 1 HD         odłożony 4       23.8    43.8  -20.0  NIE  12   4  5/4     7.1  tak
+TVP 1 HD         odłożony 6       23.8    43.8  -20.0  NIE  11   3  5/6     5.8  
+TVP 1 HD         odłożony 8       23.8    43.8  -20.0  NIE  11   2  5/5     4.4  
+TVP 2 HD         odłożony 4      218.2   217.2    1.0  tak  17   5  4/3     8.5  tak
+TVP 2 HD         odłożony 6      218.2   217.2    1.0  tak  18   4  4/4     5.7  
+TVP 2 HD         odłożony 8      218.2   217.2    1.0  tak  24   3  4/0     5.8  
+wPolsce.pl HD    odłożony 4      -13.0   -22.9    9.9  NIE   8   2  5/0     5.8  tak
+wPolsce.pl HD    odłożony 6      -13.0   -22.9    9.9  NIE   9   2  5/3     4.4  
+wPolsce.pl HD    odłożony 8      -13.0   -22.9    9.9  NIE  11   2  5/5     3.0  
+
+par=4 strojący  6/ 6 = 100%   średnio 13.0 próbki, 3.7 rundy, czas≈ 5.4–8.4 s (średnio 6.3)
+par=4 odłożony 12/15 =  80%   średnio 14.4 próbki, 4.0 rundy, czas≈ 5.4–9.8 s (średnio 6.8)
+par=4 razem    18/21 =  86%   czas≈ 5.4–9.8 s (średnio 6.7), ≤ 5,0 s: 0/21
+par=6 strojący  6/ 6 = 100%   średnio 13.2 próbki, 3.2 rundy, czas≈ 4.1–5.7 s (średnio 5.0)
+par=6 odłożony 12/15 =  80%   średnio 13.9 próbki, 3.1 rundy, czas≈ 4.1–8.4 s (średnio 5.3)
+par=6 razem    18/21 =  86%   czas≈ 4.1–8.4 s (średnio 5.2), ≤ 5,0 s: 9/21
+par=8 strojący  6/ 6 = 100%   średnio 13.3 próbki, 2.8 rundy, czas≈ 2.7–5.7 s (średnio 4.5)
+par=8 odłożony 12/15 =  80%   średnio 15.5 próbki, 2.5 rundy, czas≈ 2.7–7.0 s (średnio 4.3)
+par=8 razem    18/21 =  86%   czas≈ 2.7–7.0 s (średnio 4.4), ≤ 5,0 s: 15/21

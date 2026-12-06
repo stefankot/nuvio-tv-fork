@@ -1,0 +1,7 @@
+50b224e2872fd15596336dddd7b8e0f85ec225cf0001ad9b5ca9ec18846f7f10  adskip_detect.py
+a58411b984c44786321d50bbfbf27c9bf8004bd9a026708fa836334cdc6e732d  adprobe.py
+33aa8e87697817f0f95633fffea10d982ffa2e8259bd5353d74ddbd0caaa3594  ts_cut.py
+a4d3433c8d3f2936f9c096a1ce055dca2328d6ca9f95ce8131cbf65512d46d6c  holdout2_selection.json
+b2be2e7fa373ec795a23efdafced81276704b0e893548fdcc330387d5607974d  holdout2_select.py
+zamrożone 2026-12-06 01:49 UTC
+379fb9f59145c54b0f0196bb655528138fdf5873b234d3ff44aa4c79d528eb55  ground_truth_holdout2.json  (95 etykiet, oznaczone na ślepo; zamrożone 2026-12-06 09:05 UTC, przed odczytem wyników)

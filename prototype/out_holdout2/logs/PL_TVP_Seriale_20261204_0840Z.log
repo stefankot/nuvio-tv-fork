@@ -1,0 +1,6 @@
+══ PL: TVP Seriale  EPG 2026-12-04 08:40  prawda: None
+  maska ciepła: 434 px, składowe 2, główna 1, stabilne [0]; zimna: 113 px; koszt {'new_probes': 145, 'wall_s': 23.7, 'avg_kb': 72, 'avg_ttfb_s': 0.561, 'avg_time_s': 0.813, 'avg_decode_s': 0.145, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag  133.0  ląd  130.3  błąd   None  prób 17 rund 3  pełne 4 (na zapas 0)  czas≈  5.0 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     R→P    frag  133.0  ląd  130.3  błąd   None  prób 16 rund 4  pełne 4 (na zapas 0)  czas≈  6.1 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     R→P    frag  133.0  ląd  130.3  błąd   None  prób 18 rund 3  pełne 4 (na zapas 6)  czas≈  3.6 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        R→P    frag  133.0  ląd  130.3  błąd   None  prób 17 rund 3  pełne 4 (na zapas 0)  czas≈  5.0 s  in 0.47 out 0.28 med 0.93

@@ -1,0 +1,6 @@
+══ PL: TVN  EPG 2026-12-04 13:40  prawda: None
+  maska ciepła: 581 px, składowe 5, główna 2, stabilne [0, 1]; zimna: 348 px; koszt {'new_probes': 145, 'wall_s': 25.9, 'avg_kb': 141, 'avg_ttfb_s': 0.602, 'avg_time_s': 0.938, 'avg_decode_s': 0.107, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   -7.8  ląd  -10.9  błąd   None  prób 10 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.48 out 0.29 med 0.96
+  par4:warm/ncc/mainbest     R→P    frag   -7.8  ląd  -10.9  błąd   None  prób  9 rund 3  pełne 4 (na zapas 3)  czas≈  4.9 s  in 0.48 out 0.29 med 0.96
+  par8:warm/ncc/mainbest     R→P    frag   -7.8  ląd  -10.9  błąd   None  prób 12 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.48 out 0.29 med 0.96
+  list16/ncc/mainbest        R→P    frag   -7.8  ląd  -10.9  błąd   None  prób 10 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.48 out 0.29 med 0.97

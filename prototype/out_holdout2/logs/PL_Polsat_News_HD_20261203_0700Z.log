@@ -1,0 +1,6 @@
+══ PL: Polsat News HD  EPG 2026-12-03 07:00  prawda: None
+  maska ciepła: 6417 px, składowe 5, główna 0, stabilne [2, 4, 1]; zimna: 3889 px; koszt {'new_probes': 143, 'wall_s': 27.6, 'avg_kb': 260, 'avg_ttfb_s': 0.553, 'avg_time_s': 0.976, 'avg_decode_s': 0.156, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   13.4  ląd    7.9  błąd   None  prób  9 rund 2  pełne 5 (na zapas 3)  czas≈  3.9 s  in 0.47 out 0.28 med 0.94
+  par4:warm/ncc/mainbest     R→P    frag   13.4  ląd    7.9  błąd   None  prób  8 rund 2  pełne 5 (na zapas 0)  czas≈  5.2 s  in 0.47 out 0.28 med 0.94
+  par8:warm/ncc/mainbest     R→P    frag   13.4  ląd    7.9  błąd   None  prób 11 rund 2  pełne 5 (na zapas 5)  czas≈  2.5 s  in 0.47 out 0.28 med 0.94
+  list16/ncc/mainbest        R→P    frag   13.4  ląd    9.2  błąd   None  prób  9 rund 2  pełne 5 (na zapas 3)  czas≈  3.9 s  in 0.45 out 0.27 med 0.90

@@ -1,0 +1,6 @@
+══ PL: TVN Turbo  EPG 2026-12-04 13:30  prawda: None
+  maska ciepła: 516 px, składowe 2, główna 1, stabilne []; zimna: 122 px; koszt {'new_probes': 145, 'wall_s': 22.5, 'avg_kb': 72, 'avg_ttfb_s': 0.554, 'avg_time_s': 0.805, 'avg_decode_s': 0.116, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   16.9  ląd   12.7  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.43 out 0.26 med 0.87
+  par4:warm/ncc/mainbest     R→P    frag   16.9  ląd   12.7  błąd   None  prób  8 rund 2  pełne 4 (na zapas 0)  czas≈  3.8 s  in 0.43 out 0.26 med 0.87
+  par8:warm/ncc/mainbest     R→P    frag   16.9  ląd   12.7  błąd   None  prób 11 rund 2  pełne 4 (na zapas 5)  czas≈  2.5 s  in 0.43 out 0.26 med 0.87
+  list16/ncc/mainbest        R→P    frag   16.9  ląd   12.7  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.47 out 0.28 med 0.94

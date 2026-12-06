@@ -1,0 +1,64 @@
+### PL: TVP 1 HD 2026-12-04 18:30
+  warm/ncc/mainbest    R→P    frag   47.0  ląd   23.8  błąd  -20.0  prób 12 rund 4  in 0.49 out 0.29 med 0.98 otsu True
+  fast:warm/ncc/mainbest R→P    frag   60.4  ląd   23.8  błąd  -20.0  prób  9 rund 3  in 0.49 out 0.29 med 0.98 otsu True
+### PL: TVP 2 HD 2026-12-05 12:05
+  warm/ncc/mainbest    R→P    frag  218.8  ląd  218.2  błąd    1.0  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+  fast:warm/ncc/mainbest R→P    frag  231.9  ląd  218.2  błąd    1.0  prób 14 rund 4  in 0.47 out 0.28 med 0.94 otsu True
+### PL: TVN 7 2026-12-04 18:00
+  warm/ncc/mainbest    R→P    frag   68.7  ląd   63.6  błąd   -1.0  prób 12 rund 3  in 0.48 out 0.29 med 0.97 otsu True
+  fast:warm/ncc/mainbest R→P    frag   68.7  ląd   63.6  błąd   -1.0  prób 10 rund 3  in 0.48 out 0.29 med 0.97 otsu True
+### PL: Polsat 2 HD 2026-12-05 12:00
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd  -84.3  prób 17 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd  -84.3  prób 17 rund 5  in 0.50 out 0.30 med 1.00 otsu True
+### PL: TV Puls 2026-12-04 19:00
+  warm/ncc/mainbest    R→P    frag   40.4  ląd   34.4  błąd    0.2  prób 12 rund 4  in 0.50 out 0.30 med 0.99 otsu True
+  fast:warm/ncc/mainbest R→P    frag   53.9  ląd   34.4  błąd    0.2  prób  9 rund 3  in 0.50 out 0.30 med 0.99 otsu True
+### PL: TV 6 2026-12-05 12:10
+  warm/ncc/mainbest    R→P    frag   69.6  ląd   66.7  błąd    1.2  prób 12 rund 3  in 0.50 out 0.30 med 1.00 otsu True
+  fast:warm/ncc/mainbest R→P    frag   76.2  ląd   66.7  błąd    1.2  prób 10 rund 3  in 0.50 out 0.30 med 1.00 otsu True
+### PL: TTV 2026-12-04 19:35
+  warm/ncc/mainbest    R→P    frag  237.8  ląd  236.3  błąd   -0.4  prób 25 rund 7  in 0.45 out 0.27 med 0.89 otsu True
+  fast:warm/ncc/mainbest R→P    frag  244.3  ląd  236.3  błąd   -0.4  prób 21 rund 7  in 0.45 out 0.27 med 0.89 otsu True
+### PL: Polsat Cafe HD 2026-12-05 12:00
+  warm/ncc/mainbest    P→R→P  frag  127.4  ląd  115.3  błąd    0.5  prób 19 rund 5  in 0.45 out 0.27 med 0.91 otsu True
+  fast:warm/ncc/mainbest P→R→P  frag  127.4  ląd  115.3  błąd    0.5  prób 17 rund 5  in 0.45 out 0.27 med 0.91 otsu True
+### PL: TVN Style 2026-12-04 19:50
+  warm/ncc/mainbest    R→P    frag   62.2  ląd   57.0  błąd    0.5  prób 14 rund 4  in 0.42 out 0.25 med 0.83 otsu True
+  fast:warm/ncc/mainbest R→P    frag   75.1  ląd   57.0  błąd    0.5  prób 10 rund 3  in 0.42 out 0.25 med 0.83 otsu True
+### PL: TVN Turbo 2026-12-05 12:45
+  warm/ncc/mainbest    R→P    frag   -6.9  ląd  -14.1  błąd    0.5  prób  9 rund 3  in 0.46 out 0.27 med 0.91 otsu True
+  fast:warm/ncc/mainbest R→P    frag   -0.6  ląd  -14.1  błąd    0.5  prób  6 rund 2  in 0.46 out 0.27 med 0.91 otsu True
+### PL: Stopklatka TV 2026-12-04 18:40
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd    0.0  prób 17 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd    0.0  prób 17 rund 5  in 0.49 out 0.29 med 0.98 otsu True
+### PL: Nowa TV HD 2026-12-05 13:00
+  warm/ncc/mainbest    P→R→P  frag   62.5  ląd   44.4  błąd   -1.0  prób 13 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+  fast:warm/ncc/mainbest P→R→P  frag   75.8  ląd   44.4  błąd   -1.0  prób 10 rund 3  in 0.49 out 0.30 med 0.99 otsu True
+### PL: TV Republika 2026-12-04 19:45
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd    0.0  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd    0.0  prób 17 rund 5  in 0.47 out 0.28 med 0.94 otsu True
+### PL: wPolsce.pl HD 2026-12-05 12:55
+  warm/ncc/mainbest    R→P    frag   -5.4  ląd  -13.0  błąd    9.9  prób  8 rund 2  in 0.43 out 0.26 med 0.86 otsu True
+  fast:warm/ncc/mainbest R→P    frag   -5.4  ląd  -13.0  błąd    9.9  prób  6 rund 2  in 0.43 out 0.26 med 0.86 otsu True
+### PL: TVN 24 BiS 2026-12-04 20:00
+  warm/ncc/mainbest    R→P    frag  145.4  ląd  133.4  błąd   -0.6  prób 16 rund 4  in 0.39 out 0.23 med 0.77 otsu True
+  fast:warm/ncc/mainbest R→P    frag  145.4  ląd  133.4  błąd   -0.6  prób 16 rund 4  in 0.39 out 0.23 med 0.77 otsu True
+### PL: TVN 2026-12-04 16:55
+  warm/ncc/mainbest    P→R→P  frag  101.0  ląd   98.5  błąd   -0.9  prób 16 rund 4  in 0.48 out 0.29 med 0.96 otsu True
+  fast:warm/ncc/mainbest P→R→P  frag  107.2  ląd   98.5  błąd   -0.9  prób 14 rund 4  in 0.48 out 0.29 med 0.96 otsu True
+### PL: Polsat HD 2026-12-04 17:00
+  warm/ncc/mainbest    R→P    frag   63.9  ląd   56.9  błąd    0.3  prób 16 rund 4  in 0.45 out 0.27 med 0.90 otsu True
+  fast:warm/ncc/mainbest R→P    frag   76.3  ląd   56.9  błąd    0.3  prób 12 rund 4  in 0.45 out 0.27 med 0.90 otsu True
+### PL: TVN 24 2026-12-04 17:00
+  warm/ncc/mainbest    R→P    frag   20.5  ląd    6.0  błąd   -0.5  prób 10 rund 3  in 0.37 out 0.22 med 0.74 otsu True
+  fast:warm/ncc/mainbest R→P    frag   33.2  ląd    6.0  błąd   -0.5  prób  6 rund 2  in 0.37 out 0.22 med 0.74 otsu True
+### PL: Polsat News HD 2026-12-04 17:00
+  warm/ncc/mainbest    R→P    frag   21.3  ląd   17.0  błąd    0.4  prób 10 rund 3  in 0.40 out 0.24 med 0.81 otsu True
+  fast:warm/ncc/mainbest R→P    frag   35.2  ląd   17.0  błąd    0.4  prób  6 rund 2  in 0.40 out 0.24 med 0.81 otsu True
+### PL: TVP Info 2026-12-04 17:30
+  warm/ncc/mainbest    samo P frag   None  ląd    0.0  błąd  -28.0  prób 17 rund 5  in 0.50 out 0.30 med 0.99 otsu False
+  fast:warm/ncc/mainbest samo P frag   None  ląd    0.0  błąd  -28.0  prób 17 rund 5  in 0.50 out 0.30 med 0.99 otsu False
+### PL: TV4 HD 2026-12-04 17:00
+  warm/ncc/mainbest    R→P    frag   20.7  ląd   18.1  błąd    0.4  prób 11 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+  fast:warm/ncc/mainbest R→P    frag   20.7  ląd   18.1  błąd    0.4  prób  9 rund 4  in 0.49 out 0.30 med 0.99 otsu True
+done

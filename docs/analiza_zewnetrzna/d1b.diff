@@ -1,0 +1,106 @@
+--- a/adskip_detect.py
++++ b/adskip_detect.py
+@@ -156,12 +156,0 @@
+-def otsu_split(values):
+-    """→ (próg, średnia dolnej klasy, średnia górnej klasy, liczność dolnej klasy)."""
+-    v = np.sort(np.asarray(values, float))
+-    best = (-1.0, float(np.median(v)) if len(v) else 0.0, 0.0, 0.0, 0)
+-    for i in range(1, len(v)):
+-        a, b = v[:i], v[i:]
+-        s = len(a) * len(b) * (a.mean() - b.mean()) ** 2
+-        if s > best[0]:
+-            best = (s, float((v[i - 1] + v[i]) / 2), float(a.mean()), float(b.mean()), i)
+-    return best[1:]
+-
+-
+@@ -176,3 +164,3 @@
+     def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+-        feats = [gradients(g) for g in lumas]
+-        E = np.stack([f[2] > LEARN_EDGE for f in feats])
++        G_all = np.stack([gradients(g)[2] for g in lumas])
++        E = G_all > LEARN_EDGE
+@@ -205,15 +193,16 @@
+-            mags = np.mean([feats[j][2][y0:y1, x0:x1] for j in keep], axis=0)
+-            c2 = np.sum([feats[j][2] * np.cos(2 * np.arctan2(feats[j][1], feats[j][0])) for j in keep], axis=0)
+-            s2 = np.sum([feats[j][2] * np.sin(2 * np.arctan2(feats[j][1], feats[j][0])) for j in keep], axis=0)
++            mags = G_all[keep, y0:y1, x0:x1].mean(axis=0)
+             # korelacja tylko na pikselach maski z marginesem 1 px: zmieniający się tekst belki
+             # informacyjnej (TVN 24) nie wchodzi do porównania
+-            near = dilate(c)[y0:y1, x0:x1]
+-            self.comps.append({"mask": c, "box": box, "tmpl": mags, "px": int(c.sum()), "near": near,
+-                               "persist": float(p[c].mean()), "ori2": np.arctan2(s2, c2)})
++            near = dilate(c[y0:y1, x0:x1])
++            t = mags[near]
++            t_zm = t - t.mean()
++            t_norm = float(np.linalg.norm(t_zm))
++            self.comps.append({"mask": c, "box": box, "px": int(c.sum()), "near": near,
++                               "persist": float(p[c].mean()), "t_zm": t_zm, "t_norm": t_norm})
+         self.mask = np.zeros((H, W), bool)
+         for c in self.comps:
+             self.mask |= c["mask"]
+         order = sorted(range(len(self.comps)), key=lambda i: -self.comps[i]["persist"] * self.comps[i]["px"])
+         self.main = order[0] if order else None
+         stable = [i for i in order if self.comps[i]["persist"] >= 0.9 and i != self.main]
+         self.stable = stable[:3]
++        self.active = ([self.comps[self.main]] + [self.comps[i] for i in self.stable]) if self.main is not None else []
+@@ -237,27 +226,23 @@
+-    def per_comp(self, g):
+-        """Cechy każdej składowej: edge (odsetek krawędzi, tolerancja 1 px), ncc (korelacja kształtu),
+-        ori (zgodność orientacji gradientu mod 180°, tolerancja 1 px)."""
+-        gx, gy, G = gradients(g)
+-        De = dilate(G > EDGE)
+-        cosd = np.cos(2 * np.arctan2(gy, gx))
+-        sind = np.sin(2 * np.arctan2(gy, gx))
+-        out = []
+-        for c in self.comps:
+-            m = c["mask"]
++    def score(self, g):
++        """Wynik klatki (ncc/mainbest): liczy gradient i pre-normalizowaną korelację NCC wyłącznie
++        na wycinkach ROI maksymalnie 4 aktywnych składowych."""
++        if not self.active:
++            return 0.0
++        best = 0.0
++        for c in self.active:
+             y0, y1, x0, x1 = c["box"]
+-            mb = c["near"]
+-            a = G[y0:y1, x0:x1][mb]
+-            ncc = 0.0 if a.std() < 1e-3 else max(0.0, float(np.corrcoef(a, c["tmpl"][mb])[0, 1]))
+-            match = (G > WEAK) & ((cosd * np.cos(c["ori2"]) + sind * np.sin(c["ori2"])) > 0.707)
+-            out.append({"edge": float(De[m].mean()), "ncc": ncc, "ori": float(dilate(match)[m].mean())})
+-        return out
+-
+-    def score(self, g, feature="ncc", combo="mainbest", pc=None):
+-        pc = pc if pc is not None else self.per_comp(g)
+-        if not pc:
+-            return 0.0
+-        v = np.array([x[feature] for x in pc])
+-        if combo == "mean":
+-            px = np.array([c["px"] for c in self.comps], float)
+-            return float((v * px).sum() / px.sum())
+-        if combo == "main":
+-            return float(v[self.main])
+-        return float(max([v[self.main]] + [v[i] for i in self.stable]))
++            sh, sw = y1 - y0, x1 - x0
++            gx = np.zeros((sh, sw), np.float32)
++            gy = np.zeros((sh, sw), np.float32)
++            cs, ce = max(1, x0) - x0, min(W - 1, x1) - x0
++            rs, re_ = max(1, y0) - y0, min(H - 1, y1) - y0
++            gx[:, cs:ce] = g[y0:y1, (x0 + cs + 1):(x0 + ce + 1)] - g[y0:y1, (x0 + cs - 1):(x0 + ce - 1)]
++            gy[rs:re_, :] = g[(y0 + rs + 1):(y0 + re_ + 1), x0:x1] - g[(y0 + rs - 1):(y0 + re_ - 1), x0:x1]
++            a = (np.abs(gx) + np.abs(gy))[c["near"]]
++            a_zm = a - a.mean()
++            a_norm = float(np.linalg.norm(a_zm))
++            if a_norm > 1e-3 * math.sqrt(len(a)) and c["t_norm"] > 0.0:
++                ncc = float(np.dot(a_zm, c["t_zm"]) / (a_norm * c["t_norm"]))
++                if ncc > best:
++                    best = ncc
++        return best
+@@ -273,7 +258,4 @@
+ def thresholds(learn_scores, programme_scores):
+     """Progi z wyników klatek uczących. programme_scores = wyniki klatek uznanych za program."""
+     med = float(np.median(programme_scores)) if len(programme_scores) else 0.0
+-    thr, ma, mb, na = otsu_split(learn_scores) if len(learn_scores) >= 2 else (0.45 * med, 0, 0, 0)
+-    otsu_ok = na >= 3 and ma < 0.25 and ma < 0.35 * mb
+-    return {"median": med, "single": thr if otsu_ok else 0.45 * med, "otsu_ok": bool(otsu_ok),
+-            "enter": 0.50 * med, "exit": 0.30 * med}
++    return {"median": med, "enter": 0.50 * med, "exit": 0.30 * med}

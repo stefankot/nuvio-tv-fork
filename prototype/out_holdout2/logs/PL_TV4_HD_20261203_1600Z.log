@@ -1,0 +1,6 @@
+══ PL: TV4 HD  EPG 2026-12-03 16:00  prawda: None
+  maska ciepła: 242 px, składowe 2, główna 1, stabilne [0]; zimna: 158 px; koszt {'new_probes': 142, 'wall_s': 26.3, 'avg_kb': 219, 'avg_ttfb_s': 0.565, 'avg_time_s': 0.963, 'avg_decode_s': 0.142, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag   22.2  ląd   17.7  błąd   None  prób 11 rund 3  pełne 5 (na zapas 6)  czas≈  5.0 s  in 0.50 out 0.30 med 0.99
+  par4:warm/ncc/mainbest     P→R→P  frag   22.2  ląd   17.7  błąd   None  prób 10 rund 3  pełne 5 (na zapas 2)  czas≈  5.0 s  in 0.50 out 0.30 med 0.99
+  par8:warm/ncc/mainbest     P→R→P  frag   22.2  ląd   17.7  błąd   None  prób 12 rund 3  pełne 5 (na zapas 6)  czas≈  5.0 s  in 0.50 out 0.30 med 0.99
+  list16/ncc/mainbest        P→R→P  frag   22.2  ląd   17.7  błąd   None  prób 11 rund 3  pełne 4 (na zapas 6)  czas≈  3.6 s  in 0.46 out 0.28 med 0.92

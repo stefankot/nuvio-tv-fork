@@ -1,0 +1,1015 @@
+00_START_TUTAJ (pełna wersja) – pomijanie reklam przed programem w catch-upie IPTV (polskie kanały). Stan na 6.12.2026.
+=====================================================================================================
+
+PO CO TA PACZKA
+Prośba o niezależną analizę (Deep Research) algorytmu, który przy włączeniu programu z catch-upu (nagrania
+z ostatnich dni) ma przeskoczyć reklamy, zapowiedzi i plansze przed właściwym początkiem programu i nie uciąć
+jego początku. Algorytm działa, ale na niezależnym zbiorze 95 programów trafia w 62% (nie w ≥ 90%, które było
+celem). Potrzebna jest analiza przyczyn i propozycje poprawek popartych źródłami (literatura, praktyka
+nadawców, przepisy, istniejące narzędzia), możliwe do zrobienia na Android TV.
+
+OGRANICZENIA (stałe)
+- Odtwarzacz: aplikacja IPTV na Android TV (ExoPlayer, Kotlin). Playlista ~55 000 kanałów.
+- Dostawca (HLS): lista fragmentów catch-upu od razu cała (~3 h, z czasem ściennym PDT), fragmenty TS
+  6,2–6,6 s (~4,1 MB), brak znaczników reklam (SCTE-35, CUE), brak zapytań Range. Program zaczyna się zwykle
+  0,5–4 min po godzinie z EPG (czasem kilka minut wcześniej albo ponad 8 min później).
+- Detektor nie widzi całego nagrania: pobiera pierwsze klatki kluczowe wybranych fragmentów (próbki,
+  ~150 KB każda, 4–8 naraz), a potem 1–2 pełne fragmenty przy znalezionej granicy (cisza, czerń, wejście logo).
+- Cel czasu: wynik ≤ 5 s od kliknięcia. Teraz 5,0 s średnio przy 8 naraz, z serwera w chmurze.
+- Zasada asymetrii: lepiej nie przewinąć albo zostawić kilka sekund reklamy niż uciąć program.
+  Ocena ścisła: błąd lądowania −5…+2 s; gdy nie ma reklam, poprawnie znaczy „nie przewijaj”.
+- Klatka: 384×216 w skali szarości. Model kanału to maska statycznej oprawy (logo), uczona z 16–30 klatek
+  z całej listy catch-upu. Wynik klatki to korelacja (NCC) w obszarach logo.
+
+GŁÓWNA REGUŁA DETEKTORA I JEJ SŁABOŚĆ
+„Logo kanału widoczne = program, brak logo = reklama.” Planer (maszyna stanów) szuka przejścia R→P w oknie
+EPG −120…+480 s, krok 3 fragmenty (~20 s), potem zawęża i ląduje przy wejściu logo (albo na ciszy lub czerni
+tuż przed nim).
+
+PRZYCZYNY 36 BŁĘDÓW NA 95 PROGRAMACH (6 naraz)
+  A  16  logo kanału widoczne w przerwie przed programem: na zapowiedziach (autopromocji) między reklamami
+         a programem, a na części kanałów (np. AXN, WP, Zoom TV, Polsat Play) także na reklamach. Detektor
+         nie widzi bloku albo uznaje zapowiedzi za program: nie przewija albo ląduje za wcześnie. Bez szkody,
+         ale zostają reklamy. W 07 przy każdym programie jest linia PRZED STARTEM: ile klatek okna przed
+         startem ma logo.
+  B   8  czołówka programu bez logo (głównie kanały informacyjne): lądowanie przy logo ucina 2–59 s (szkodliwe).
+  C   6  start poza oknem szukania (−509 s … +1925 s).
+  D   3  brak modelu logo (pusta maska) albo inne logo w transmisji (mecz).
+  E   2  krótki blok reklam (< 15 s albo 2 fragmenty).
+  F   1  niejednoznaczna prawda.
+Podział według typu kanału:
+- ogólne: 76%;
+- płatne rozrywkowe: 66%;
+- naziemne tematyczne: 61%;
+- sportowe: 50%;
+- informacyjne: 47%.
+
+Programy bez reklam: 10/10 poprawnie.
+
+PYTANIA DO ANALIZY
+1. Przyczyna A (największa): jak niezawodnie wykryć KONIEC bloku reklamowego, gdy po reklamach są
+   zapowiedzi z logo kanału, a na części kanałów logo jest też na reklamach? Kandydaci:
+   - plansza „Reklama” / „ogłoszenie nadawcy” / „Ostrzeżenie” przed i po bloku (szablon per kanał, OCR);
+   - dźwięk (głośność reklam vs programu, jingle kanału, odcisk audio);
+   - zmiana tła logo;
+   - piktogram kategorii wiekowej, który w Polsce pojawia się na starcie programu;
+   - napisy z tytułem.
+   Co wymagają polskie przepisy (ustawa o radiofonii i telewizji, rozporządzenia KRRiT) o oddzielaniu
+   reklam i oznaczaniu audycji (np. plansza „reklama”, oznaczenie wiekowe na początku audycji) i czy
+   da się na tym oprzeć detektor?
+2. Przyczyna B: jak znaleźć początek czołówki bez logo, nie ucinając programu? Kandydaci:
+   - cięcia scen;
+   - zmiana charakterystyki dźwięku;
+   - plansza końca reklam;
+   - polityka lądowania z zapasem.
+3. Przyczyna C: jak szerokie okno i jak szukać poza nim tanio (koszt: rundy po ~1,1 s)? Czy EPG z innych
+   źródeł albo dane nadawcy dają dokładniejsze godziny?
+4. Jak robią to inni? Przykłady:
+   - Comskip;
+   - MythTV commercial flagging;
+   - Plex / Channels DVR;
+   - SponsorBlock-podobne bazy;
+   - publikacje o wykrywaniu reklam w TV (logo, czerń, cisza, audio fingerprinting, uczenie maszynowe na
+     klatkach).
+
+   Co z tego da się zrobić, gdy mamy tylko próbki klatek kluczowych i 1–2 pełne fragmenty, ≤ 5 s,
+   na Android TV?
+5. Metodologia: czy ocena (zbiór roboczy holdout 2, potem nowy zamrożony holdout 3) jest poprawna? Ile
+   programów trzeba, żeby wykazać ≥ 90% z sensowną pewnością?
+6. Czego nie mierzyliśmy (sieć domowa, Android TV obok grającego odtwarzacza) i jak to zaplanować.
+
+Odpowiedź: konkretne zmiany algorytmu z oczekiwanym zyskiem na przyczynach A–F, kosztem czasu i ryzykiem
+ucięcia programu; źródła do każdej tezy.
+
+MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach)
+  00_START_TUTAJ.txt                 ten plik; na końcu spis wszystkich plików projektu i miejsce każdego z nich
+  01_DOKUMENTY.txt                   raport ze sprawdzenia 6.12, pełne zadanie i historia wyników, stan, optymalizacja
+  02_KOD.txt                         cały kod; kopie zamrożone i eksperymentalne jako diff
+  03_WYNIKI_POMIARY_PRAWDA.txt       tabele ocen, pomiary dostawcy, prawdziwe starty, wybory programów, logi
+  04_DANE_PROGRAMOW.txt              czytelny opis 95 programów holdout 2 + surowe wyniki.json wszystkich przebiegów
+  05_KLATKI_HOLDOUT2_BLEDY.pdf       141 stron: klatki 36 programów z błędem (arkusze prawdy, granica, maska)
+  06_KLATKI_HOLDOUT2_POPRAWNE.pdf    224 stron: klatki 59 poprawnych programów
+  07_KLATKI_STARSZE_PRZEBIEGI.pdf    155 stron: klatki 21 starszych programów (2 przebiegi) i 24 bez yadif
+
+Najpierw przeczytaj 00, potem raport (początek 01), potem 05 i część 1 pliku 04.
+
+UWAGI
+- Czasy „+39,3 s” to sekundy względem godziny startu z EPG. Godziny EPG w kluczach są w UTC
+  (czas polski = UTC + 1).
+- „R→P” = reklamy, potem program. „P→R→P” = koniec poprzedniego programu, reklamy, program.
+  „samo P” = brak przerwy (nie przewijaj).
+- Holdout 2 wybrany i oceniony z kodem zamrożonym przed przebiegiem; prawda oznaczona na ślepo. Po tej
+  analizie holdout 2 staje się zbiorem roboczym, a wynik po poprawkach trzeba sprawdzić na nowym zbiorze.
+- Paczka nie zawiera adresów strumieni ani tokenów.
+
+PROPONOWANY PROMPT DO DEEP RESEARCH
+Przeanalizuj załączony projekt (zacznij od 00_START_TUTAJ.txt i 01_RAPORT_SPRAWDZENIE.txt). To detektor
+reklam przed początkiem programu w catch-upie IPTV na polskich kanałach, działający na próbkach klatek
+kluczowych HLS na Android TV. Na niezależnym zbiorze 95 programów trafia w 62%. Odpowiedz na pytania 1–6
+z pliku 00. Najważniejsze: jak wykrywać koniec bloku reklamowego, gdy po reklamach są zapowiedzi z logo
+kanału (przyczyna A), oraz początek czołówek bez logo (przyczyna B). Sprawdź polskie przepisy o oddzielaniu
+reklam i oznaczaniu audycji, istniejące narzędzia (Comskip, MythTV i inne) oraz publikacje. Dla każdej
+propozycji podaj oczekiwany zysk na przyczynach A–F (liczby programów z pliku 07), koszt czasu (budżet ≤ 5 s,
+runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła.
+
+SPIS WSZYSTKICH 900 PLIKÓW PROJEKTU → plik w tej paczce
+  .env.example → 02_KOD.txt
+  .gitignore → 02_KOD.txt
+  HANDOFF.md → 01_DOKUMENTY.txt
+  OPTYMALIZACJA_2026-12-06.md → 01_DOKUMENTY.txt
+  PROMPT.md → 01_DOKUMENTY.txt
+  README.md → 01_DOKUMENTY.txt
+  SPRAWDZENIE_2026-12-06.md → 01_DOKUMENTY.txt
+  adskip_detect.py → 02_KOD.txt
+  catchup_probe.py → 02_KOD.txt
+  data/adskip_data_21.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/adprobe.py → 02_KOD.txt
+  prototype/before_opt/adskip_detect.py → 02_KOD.txt
+  prototype/before_opt/adskip_detect_P1_analiza.py → 02_KOD.txt
+  prototype/before_opt/replay.py → 02_KOD.txt
+  prototype/cold_test.py → 02_KOD.txt
+  prototype/compare_opt.py → 02_KOD.txt
+  prototype/eval_holdout2.py → 02_KOD.txt
+  prototype/evaluate.py → 02_KOD.txt
+  prototype/exp_noyadif/adprobe.py → 02_KOD.txt
+  prototype/exp_noyadif/adskip_detect.py → 02_KOD.txt
+  prototype/exp_noyadif/ts_cut.py → 02_KOD.txt
+  prototype/exp_noyadif_compare.py → 02_KOD.txt
+  prototype/exp_noyadif_decode_bench.py → 02_KOD.txt
+  prototype/exp_noyadif_selection.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/fail_sim.py → 02_KOD.txt
+  prototype/frozen_holdout/adprobe.py → 02_KOD.txt
+  prototype/frozen_holdout/adskip_detect.py → 02_KOD.txt
+  prototype/frozen_holdout2/adprobe.py → 02_KOD.txt
+  prototype/frozen_holdout2/adskip_detect.py → 02_KOD.txt
+  prototype/frozen_holdout2/ts_cut.py → 02_KOD.txt
+  prototype/full_bench.py → 02_KOD.txt
+  prototype/ground_truth.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/ground_truth_all.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/ground_truth_holdout.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/ground_truth_holdout2.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/gt_label.py → 02_KOD.txt
+  prototype/gt_sheet.py → 02_KOD.txt
+  prototype/holdout2_frozen.sha256 → 02_KOD.txt
+  prototype/holdout2_select.py → 02_KOD.txt
+  prototype/holdout2_selection.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/holdout_frozen.sha256 → 02_KOD.txt
+  prototype/holdout_selection.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/idr_size.py → 02_KOD.txt
+  prototype/m_channel_loo.py → 02_KOD.txt
+  prototype/ncc_check.py → 02_KOD.txt
+  prototype/out/PL_Polsat_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out/PL_Polsat_News_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out/PL_TV4_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out/PL_TVN_20261204_1655Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out/PL_TVN_24_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out/PL_TVP_Info_20261204_1730Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Nowa_TV_HD_20261205_1300Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Nowa_TV_HD_20261205_1300Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Nowa_TV_HD_20261205_1300Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Nowa_TV_HD_20261205_1300Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Polsat_2_HD_20261205_1200Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_2_HD_20261205_1200Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_2_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Polsat_Cafe_HD_20261205_1200Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_Cafe_HD_20261205_1200Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_Cafe_HD_20261205_1200Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_Cafe_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Polsat_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Polsat_News_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_News_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_News_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Polsat_News_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_Stopklatka_TV_20261204_1840Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Stopklatka_TV_20261204_1840Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_Stopklatka_TV_20261204_1840Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TTV_20261204_1935Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TTV_20261204_1935Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TTV_20261204_1935Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TTV_20261204_1935Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TV4_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV4_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV4_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV4_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_20261204_1655Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_20261204_1655Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_20261204_1655Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_20261204_1655Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_24_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_24_BiS_20261204_2000Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_BiS_20261204_2000Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_BiS_20261204_2000Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_24_BiS_20261204_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_7_20261204_1800Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_7_20261204_1800Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_7_20261204_1800Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_7_20261204_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_Style_20261204_1950Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Style_20261204_1950Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Style_20261204_1950Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Style_20261204_1950Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVN_Turbo_20261205_1245Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Turbo_20261205_1245Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Turbo_20261205_1245Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVN_Turbo_20261205_1245Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVP_1_HD_20261204_1830Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_1_HD_20261204_1830Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_1_HD_20261204_1830Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_1_HD_20261204_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVP_2_HD_20261205_1205Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_2_HD_20261205_1205Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_2_HD_20261205_1205Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_2_HD_20261205_1205Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TVP_Info_20261204_1730Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_Info_20261204_1730Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TVP_Info_20261204_1730Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TV_6_20261205_1210Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_6_20261205_1210Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_6_20261205_1210Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_6_20261205_1210Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TV_Puls_20261204_1900Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_Puls_20261204_1900Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_Puls_20261204_1900Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_Puls_20261204_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_TV_Republika_20261204_1945Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_Republika_20261204_1945Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_TV_Republika_20261204_1945Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix/PL_wPolsce_pl_HD_20261205_1255Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_wPolsce_pl_HD_20261205_1255Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_wPolsce_pl_HD_20261205_1255Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_fix/PL_wPolsce_pl_HD_20261205_1255Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_fix_run.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout/PL_Nowa_TV_HD_20261205_1300Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_Polsat_2_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_Polsat_Cafe_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_Stopklatka_TV_20261204_1840Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TTV_20261204_1935Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVN_24_BiS_20261204_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVN_7_20261204_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVN_Style_20261204_1950Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVN_Turbo_20261205_1245Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVP_1_HD_20261204_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TVP_2_HD_20261205_1205Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TV_6_20261205_1210Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TV_Puls_20261204_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_TV_Republika_20261204_1945Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout/PL_wPolsce_pl_HD_20261205_1255Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_AXN_20261203_1135Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_AXN_20261203_1135Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_AXN_20261204_1905Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_AXN_20261204_1905Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_AXN_20261205_0745Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_AXN_20261205_0745Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Comedy_Сentral_HD_20261203_0700Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Comedy_Сentral_HD_20261203_0700Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Comedy_Сentral_HD_20261203_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Comedy_Сentral_HD_20261205_1900Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Comedy_Сentral_HD_20261205_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Discovery_HD_20261204_1000Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Discovery_HD_20261204_1000Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Discovery_HD_20261204_1000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Discovery_HD_20261205_1400Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Discovery_HD_20261205_1400Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Discovery_HD_20261205_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261203_1630Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261203_1630Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261203_1630Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261204_1830Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261204_1830Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261204_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261205_0825Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Eurosport_1_HD_20261205_0825Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261203_0700Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261203_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261204_1400Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261204_1400Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261204_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261205_2000Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261205_2000Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Fokus_TV_HD_20261205_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Metro_HD_20261204_1240Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Metro_HD_20261204_1240Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261203_1500Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261203_1500Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261204_1910Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261204_1910Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261205_0630Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Nowa_TV_HD_20261205_0630Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_2_HD_20261203_0930Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_2_HD_20261203_0930Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_2_HD_20261203_0930Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_2_HD_20261205_1900Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_2_HD_20261205_1900Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_2_HD_20261205_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261203_2100Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261203_2100Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261203_2100Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261204_0930Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261204_0930Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261204_0930Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261205_1305Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261205_1305Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Cafe_HD_20261205_1305Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_HD_20261203_1930Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_HD_20261203_1930Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_HD_20261203_1930Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_HD_20261204_1040Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_HD_20261204_1040Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_HD_20261205_1155Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_HD_20261205_1155Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_News_HD_20261203_0700Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261203_0700Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261203_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_News_HD_20261204_1400Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261204_1400Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261204_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_News_HD_20261205_1815Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261205_1815Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_News_HD_20261205_1815Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261203_1030Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261203_1030Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261204_1230Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261204_1230Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261205_1835Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261205_1835Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Play_HD_20261205_1835Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261203_1830Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261203_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261204_0900Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261204_0900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261205_1650Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261205_1650Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Polsat_Sport_1_HD_20261205_1650Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Stopklatka_TV_20261203_1735Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261203_1735Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261203_1735Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Stopklatka_TV_20261204_0955Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261204_0955Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261204_0955Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Stopklatka_TV_20261205_1100Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261205_1100Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Stopklatka_TV_20261205_1100Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261203_1725Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261203_1725Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261204_0930Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261204_0930Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261204_0930Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261205_1125Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261205_1125Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Super_Polsat_HD_20261205_1125Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TLC_HD_20261203_1400Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261203_1400Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261203_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TLC_HD_20261204_2000Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261204_2000Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261204_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TLC_HD_20261205_0800Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261205_0800Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TLC_HD_20261205_0800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TTV_20261204_1135Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TTV_20261204_1135Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TTV_20261205_2000Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TTV_20261205_2000Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TTV_20261205_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV4_HD_20261203_1600Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261203_1600Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261203_1600Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV4_HD_20261204_1800Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261204_1800Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261204_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV4_HD_20261205_0935Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261205_0935Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV4_HD_20261205_0935Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_20261203_1030Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261203_1030Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261203_1030Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_20261204_1340Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261204_1340Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261204_1340Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_20261205_1800Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261205_1800Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_20261205_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_24_20261203_1200Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TVN_24_20261203_1200Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TVN_24_20261203_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_24_20261204_1825Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_24_20261204_1825Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_24_BiS_20261204_1800Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_24_BiS_20261204_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_24_BiS_20261205_1035Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_24_BiS_20261205_1035Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_24_BiS_20261205_1035Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_7_20261203_1125Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_7_20261203_1125Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_7_20261203_1125Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_7_20261204_1700Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_7_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_7_20261205_0635Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_7_20261205_0635Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_7_20261205_0635Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Fabula_20261203_0955Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261203_0955Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261203_0955Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1505Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1505Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1505Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1900Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1900Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Fabula_20261204_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Style_20261203_1640Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Style_20261203_1640Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Style_20261203_1640Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Style_20261204_1745Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Style_20261204_1745Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Style_20261204_1745Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Turbo_20261203_1015Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261203_1015Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261203_1015Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Turbo_20261204_1330Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261204_1330Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261204_1330Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVN_Turbo_20261205_1900Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261205_1900Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVN_Turbo_20261205_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_1_HD_20261204_1625Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_1_HD_20261204_1625Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_1_HD_20261204_1625Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_1_HD_20261205_1800Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TVP_1_HD_20261205_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_2_HD_20261203_1750Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261203_1750Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261203_1750Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_2_HD_20261204_0630Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261204_0630Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261204_0630Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_2_HD_20261205_1420Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261205_1420Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_2_HD_20261205_1420Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Info_20261203_2045Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Info_20261203_2045Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Info_20261203_2045Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Info_20261204_0705Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Info_20261204_0705Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Info_20261205_1615Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Info_20261205_1615Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Seriale_20261203_1925Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261203_1925Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261203_1925Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Seriale_20261204_0840Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261204_0840Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261204_0840Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TVP_Seriale_20261205_1340Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261205_1340Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TVP_Seriale_20261205_1340Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_6_20261203_1425Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261203_1425Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261203_1425Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_6_20261204_1805Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261204_1805Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261204_1805Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_6_20261205_0630Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261205_0630Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_6_20261205_0630Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Puls_20261203_2110Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_20261203_2110Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_20261203_2110Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Puls_20261204_0700Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_20261204_0700Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_20261204_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Puls_20261205_1400Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_20261205_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Puls_2_20261203_1500Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TV_Puls_2_20261203_1500Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TV_Puls_2_20261203_1500Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Puls_2_20261204_2000Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_2_20261204_2000Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Puls_2_20261204_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Republika_20261203_0730Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_TV_Republika_20261203_0730Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_TV_Republika_20261204_1610Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_TV_Republika_20261204_1610Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_WP_20261203_1600Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_WP_20261203_1600Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_WP_20261203_1600Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_WP_20261204_2100Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_WP_20261204_2100Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_WP_20261204_2100Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_WP_20261205_0805Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_WP_20261205_0805Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Zoom_TV_20261204_0700Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Zoom_TV_20261204_0700Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_Zoom_TV_20261204_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_Zoom_TV_20261205_1405Z/granica.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Zoom_TV_20261205_1405Z/maska_kanalu.png → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/PL_Zoom_TV_20261205_1405Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261203_2045Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261203_2045Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261204_0900Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261204_0900Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261204_0900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261205_1100Z/granica.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261205_1100Z/maska_kanalu.png → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/PL_wPolsce_pl_HD_20261205_1100Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_holdout2/gt/PL_AXN_20261203_1135Z_dense_181_201.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_AXN_20261203_1135Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_AXN_20261204_1905Z_dense_219_234.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_AXN_20261204_1905Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_AXN_20261205_0745Z_dense_60_70.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_AXN_20261205_0745Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Comedy_Сentral_HD_20261203_0700Z_dense_8_16.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Comedy_Сentral_HD_20261203_0700Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Comedy_Сentral_HD_20261205_1900Z_dense_-39_-30.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Comedy_Сentral_HD_20261205_1900Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Discovery_HD_20261204_1000Z_dense_22_32.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Discovery_HD_20261204_1000Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Discovery_HD_20261205_1400Z_dense_30_46.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Discovery_HD_20261205_1400Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261203_1630Z_dense_15_27.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261203_1630Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261204_1830Z_dense_-509_-497.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261204_1830Z_dense_-526_-508.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261204_1830Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261204_1830Z_overview_b.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261205_0825Z_dense_17_30.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Eurosport_1_HD_20261205_0825Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261203_0700Z_dense_150_168.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261203_0700Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261204_1400Z_dense_65_78.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261204_1400Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261205_2000Z_dense_4_12.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Fokus_TV_HD_20261205_2000Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Metro_HD_20261204_1240Z_dense_484_491.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Metro_HD_20261204_1240Z_dense_490_516.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Metro_HD_20261204_1240Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Metro_HD_20261204_1240Z_overview_c.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261203_1500Z_dense_505_522.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261203_1500Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261203_1500Z_overview_b.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261203_1500Z_overview_c.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261204_1910Z_dense_180_192.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261204_1910Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261205_0630Z_dense_-222_-199.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261205_0630Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261205_0630Z_overview_b.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Nowa_TV_HD_20261205_0630Z_overview_c.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_2_HD_20261203_0930Z_dense_51.5_58.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_2_HD_20261203_0930Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_2_HD_20261205_1900Z_dense_160_169.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_2_HD_20261205_1900Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261203_2100Z_dense_43_50.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261203_2100Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261204_0930Z_dense_45_58.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261204_0930Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261205_1305Z_dense_137.5_144.5.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Cafe_HD_20261205_1305Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261203_1930Z_dense_184_199.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261203_1930Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261204_1040Z_dense_762_778.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261204_1040Z_overview_b.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261204_1040Z_overview_c.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261204_1040Z_overview_d.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261205_1155Z_dense_-62_-48.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_HD_20261205_1155Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261203_0700Z_dense_-6.5_1.5.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261203_0700Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261204_1400Z_dense_15.5_23.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261204_1400Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261205_1815Z_dense_252_262.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_News_HD_20261205_1815Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261203_1030Z_dense_93_106.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261203_1030Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261204_1230Z_dense_64_76.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261204_1230Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261205_1835Z_dense_88_98.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Play_HD_20261205_1835Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Sport_1_HD_20261203_1830Z_dense_110_128.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Sport_1_HD_20261203_1830Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Sport_1_HD_20261204_0900Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Sport_1_HD_20261205_1650Z_dense_12_26.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Polsat_Sport_1_HD_20261205_1650Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261203_1735Z_dense_244_250.5.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261203_1735Z_dense_250_262.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261203_1735Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261204_0955Z_dense_38_46.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261204_0955Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261205_1100Z_dense_12_27.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Stopklatka_TV_20261205_1100Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261203_1725Z_dense_164_169.5.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261203_1725Z_dense_169_177.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261203_1725Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261204_0930Z_dense_40_54.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261204_0930Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261205_1125Z_dense_158_167.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Super_Polsat_HD_20261205_1125Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261203_1400Z_dense_12_26.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261203_1400Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261204_2000Z_dense_24_34.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261204_2000Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261205_0800Z_dense_11_20.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TLC_HD_20261205_0800Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TTV_20261204_1135Z_dense_18_31.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TTV_20261204_1135Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TTV_20261205_2000Z_dense_211.5_218.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TTV_20261205_2000Z_dense_218_224.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TTV_20261205_2000Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261203_1600Z_dense_15_23.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261203_1600Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261204_1800Z_dense_39_46.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261204_1800Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261205_0935Z_dense_37_51.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV4_HD_20261205_0935Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261203_1030Z_dense_35.5_43.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261203_1030Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261204_1340Z_dense_-17_-1.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261204_1340Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261205_1800Z_dense_-2.5_10.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_20261205_1800Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_20261203_1200Z_dense_24_35.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_20261203_1200Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_20261204_1825Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_BiS_20261204_1800Z_dense_12_25.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_BiS_20261204_1800Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_BiS_20261205_1035Z_dense_-72_-60.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_24_BiS_20261205_1035Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_7_20261203_1125Z_dense_108.5_116.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_7_20261203_1125Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_7_20261204_1700Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_7_20261205_0635Z_dense_48.5_56.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_7_20261205_0635Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261203_0955Z_dense_91_99.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261203_0955Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261204_1505Z_dense_72_80.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261204_1505Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261204_1900Z_dense_15_21.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261204_1900Z_dense_20_30.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Fabula_20261204_1900Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Style_20261203_1640Z_dense_201.5_209.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Style_20261203_1640Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Style_20261204_1745Z_dense_105_112.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Style_20261204_1745Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261203_1015Z_dense_4_16.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261203_1015Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261204_1330Z_dense_11_18.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261204_1330Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261205_1900Z_dense_-4_9.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVN_Turbo_20261205_1900Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_1_HD_20261204_1625Z_dense_262_316.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_1_HD_20261204_1625Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_1_HD_20261205_1800Z_dense_50.5_58.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVP_1_HD_20261205_1800Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261203_1750Z_dense_97_104.5.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261203_1750Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261204_0630Z_dense_36_92.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261204_0630Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261205_1420Z_dense_211_234.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_2_HD_20261205_1420Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Info_20261203_2045Z_dense_10.5_20.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Info_20261203_2045Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Info_20261204_0705Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Info_20261205_1615Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261203_1925Z_dense_258_270.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261203_1925Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261204_0840Z_dense_127_141.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261204_0840Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261205_1340Z_dense_157_172.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TVP_Seriale_20261205_1340Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261203_1425Z_dense_158.5_166.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261203_1425Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261204_1805Z_dense_-0.5_6.7.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261204_1805Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261205_0630Z_dense_47_54.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_6_20261205_0630Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_20261203_2110Z_dense_64.5_72.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_20261203_2110Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_20261204_0700Z_dense_28_35.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_20261204_0700Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_20261205_1400Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_2_20261203_1500Z_dense_22_38.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_2_20261203_1500Z_dense_8_22.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_2_20261203_1500Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_2_20261204_2000Z_dense_33_46.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Puls_2_20261204_2000Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261203_0730Z_dense_1897_1935.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261203_0730Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261203_0730Z_overview_b.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261203_0730Z_overview_c.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261204_1610Z_dense_292_320.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_TV_Republika_20261204_1610Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_WP_20261203_1600Z_dense_90_104.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_WP_20261203_1600Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_WP_20261204_2100Z_dense_69_75.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_WP_20261204_2100Z_dense_74_86.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_WP_20261204_2100Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_WP_20261205_0805Z_dense_46_56.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_WP_20261205_0805Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Zoom_TV_20261204_0700Z_dense_118_131.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Zoom_TV_20261204_0700Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_Zoom_TV_20261205_1405Z_dense_58_76.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_Zoom_TV_20261205_1405Z_overview.jpg → 06_KLATKI_HOLDOUT2_POPRAWNE.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261203_2045Z_dense_143_158.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261203_2045Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261204_0900Z_dense_31_40.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261204_0900Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261205_1100Z_dense_54_70.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/gt/PL_wPolsce_pl_HD_20261205_1100Z_overview.jpg → 05_KLATKI_HOLDOUT2_BLEDY.pdf
+  prototype/out_holdout2/logs/PL_AXN_20261203_1135Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_AXN_20261204_1905Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_AXN_20261205_0745Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Comedy_Сentral_HD_20261203_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Comedy_Сentral_HD_20261205_1900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Discovery_HD_20261204_1000Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Discovery_HD_20261205_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Eurosport_1_HD_20261203_1630Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Eurosport_1_HD_20261204_1830Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Eurosport_1_HD_20261205_0825Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Fokus_TV_HD_20261203_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Fokus_TV_HD_20261204_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Fokus_TV_HD_20261205_2000Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Metro_HD_20261204_1240Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Metro_HD_20261205_2120Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Nowa_TV_HD_20261203_1500Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Nowa_TV_HD_20261204_1910Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Nowa_TV_HD_20261205_0630Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_2_HD_20261203_0930Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_2_HD_20261205_1900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Cafe_HD_20261203_2100Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Cafe_HD_20261204_0930Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Cafe_HD_20261205_1305Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_HD_20261203_1930Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_HD_20261204_1040Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_HD_20261205_1155Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_News_HD_20261203_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_News_HD_20261204_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_News_HD_20261205_1815Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Play_HD_20261203_1030Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Play_HD_20261204_1230Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Play_HD_20261205_1835Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Sport_1_HD_20261203_1830Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Sport_1_HD_20261204_0900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Polsat_Sport_1_HD_20261205_1650Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Stopklatka_TV_20261203_1735Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Stopklatka_TV_20261204_0955Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Stopklatka_TV_20261205_1100Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Super_Polsat_HD_20261203_1725Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Super_Polsat_HD_20261204_0930Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Super_Polsat_HD_20261205_1125Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TLC_HD_20261203_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TLC_HD_20261204_2000Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TLC_HD_20261205_0800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TTV_20261204_1135Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TTV_20261205_2000Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV4_HD_20261203_1600Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV4_HD_20261204_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV4_HD_20261205_0935Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_20261203_1030Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_20261204_1340Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_20261205_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_24_20261203_1200Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_24_20261204_1825Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_24_BiS_20261204_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_24_BiS_20261205_1035Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_7_20261203_1125Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_7_20261204_1700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_7_20261205_0635Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Fabula_20261203_0955Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Fabula_20261204_1505Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Fabula_20261204_1900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Style_20261203_1640Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Style_20261204_1745Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Turbo_20261203_1015Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Turbo_20261204_1330Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVN_Turbo_20261205_1900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_1_HD_20261204_1625Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_1_HD_20261205_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_2_HD_20261203_1750Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_2_HD_20261204_0630Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_2_HD_20261205_1420Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Info_20261203_2045Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Info_20261204_0705Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Info_20261205_1615Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Seriale_20261203_1925Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Seriale_20261204_0840Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TVP_Seriale_20261205_1340Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_6_20261203_1425Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_6_20261204_1805Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_6_20261205_0630Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Puls_20261203_2110Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Puls_20261204_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Puls_20261205_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Puls_2_20261203_1500Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Puls_2_20261204_2000Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Republika_20261203_0730Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_TV_Republika_20261204_1610Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_WP_20261203_1600Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_WP_20261204_2100Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_WP_20261205_0805Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Zoom_TV_20261204_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_Zoom_TV_20261205_1405Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_wPolsce_pl_HD_20261203_2045Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_wPolsce_pl_HD_20261204_0900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2/logs/PL_wPolsce_pl_HD_20261205_1100Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout2_run.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_holdout_run.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/PL_AXN_20261203_1135Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_AXN_20261203_1135Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_AXN_20261205_0745Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_AXN_20261205_0745Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Comedy_Сentral_HD_20261203_0700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Comedy_Сentral_HD_20261203_0700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Comedy_Сentral_HD_20261203_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Comedy_Сentral_HD_20261205_1900Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Comedy_Сentral_HD_20261205_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Polsat_Cafe_HD_20261204_0930Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Polsat_Cafe_HD_20261204_0930Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Polsat_Cafe_HD_20261204_0930Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Polsat_Play_HD_20261204_1230Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Polsat_Play_HD_20261204_1230Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Polsat_Sport_1_HD_20261203_1830Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Polsat_Sport_1_HD_20261203_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Polsat_Sport_1_HD_20261204_0900Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Polsat_Sport_1_HD_20261204_0900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TTV_20261204_1135Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TTV_20261204_1135Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TV4_HD_20261205_0935Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV4_HD_20261205_0935Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV4_HD_20261205_0935Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_20261203_1030Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261203_1030Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261203_1030Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_20261204_1340Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261204_1340Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261204_1340Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_20261205_1800Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261205_1800Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_20261205_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_24_20261204_1825Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_24_20261204_1825Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_24_BiS_20261205_1035Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_24_BiS_20261205_1035Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_24_BiS_20261205_1035Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_7_20261205_0635Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_7_20261205_0635Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_7_20261205_0635Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVN_Turbo_20261203_1015Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_Turbo_20261203_1015Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVN_Turbo_20261203_1015Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVP_1_HD_20261204_1625Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVP_1_HD_20261204_1625Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVP_1_HD_20261204_1625Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVP_1_HD_20261205_1800Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVP_1_HD_20261205_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TVP_Info_20261204_0705Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TVP_Info_20261204_0705Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TV_Puls_20261204_0700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV_Puls_20261204_0700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV_Puls_20261204_0700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TV_Puls_20261205_1400Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV_Puls_20261205_1400Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_TV_Republika_20261204_1610Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_TV_Republika_20261204_1610Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/PL_Zoom_TV_20261205_1405Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Zoom_TV_20261205_1405Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_noyadif/PL_Zoom_TV_20261205_1405Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_noyadif/logs/PL_AXN_20261203_1135Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_AXN_20261205_0745Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Comedy_Сentral_HD_20261203_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Comedy_Сentral_HD_20261205_1900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Polsat_Cafe_HD_20261204_0930Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Polsat_Play_HD_20261204_1230Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Polsat_Sport_1_HD_20261203_1830Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Polsat_Sport_1_HD_20261204_0900Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TTV_20261204_1135Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TV4_HD_20261205_0935Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_20261203_1030Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_20261204_1340Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_20261205_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_24_20261204_1825Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_24_BiS_20261205_1035Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_7_20261205_0635Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVN_Turbo_20261203_1015Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVP_1_HD_20261204_1625Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVP_1_HD_20261205_1800Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TVP_Info_20261204_0705Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TV_Puls_20261204_0700Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TV_Puls_20261205_1400Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_TV_Republika_20261204_1610Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif/logs/PL_Zoom_TV_20261205_1405Z.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_noyadif_run.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/out_opt/PL_Nowa_TV_HD_20261205_1300Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Nowa_TV_HD_20261205_1300Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Nowa_TV_HD_20261205_1300Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Nowa_TV_HD_20261205_1300Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_Polsat_2_HD_20261205_1200Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_2_HD_20261205_1200Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_2_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_Polsat_Cafe_HD_20261205_1200Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_Cafe_HD_20261205_1200Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_Cafe_HD_20261205_1200Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_Cafe_HD_20261205_1200Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_Polsat_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_Polsat_News_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_News_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_News_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Polsat_News_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_Stopklatka_TV_20261204_1840Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Stopklatka_TV_20261204_1840Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_Stopklatka_TV_20261204_1840Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TTV_20261204_1935Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TTV_20261204_1935Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TTV_20261204_1935Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TTV_20261204_1935Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TV4_HD_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV4_HD_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV4_HD_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV4_HD_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_20261204_1655Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_20261204_1655Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_20261204_1655Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_20261204_1655Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_24_20261204_1700Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_20261204_1700Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_20261204_1700Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_20261204_1700Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_24_BiS_20261204_2000Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_BiS_20261204_2000Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_BiS_20261204_2000Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_24_BiS_20261204_2000Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_7_20261204_1800Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_7_20261204_1800Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_7_20261204_1800Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_7_20261204_1800Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_Style_20261204_1950Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Style_20261204_1950Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Style_20261204_1950Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Style_20261204_1950Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVN_Turbo_20261205_1245Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Turbo_20261205_1245Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Turbo_20261205_1245Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVN_Turbo_20261205_1245Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVP_1_HD_20261204_1830Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_1_HD_20261204_1830Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_1_HD_20261204_1830Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_1_HD_20261204_1830Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVP_2_HD_20261205_1205Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_2_HD_20261205_1205Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_2_HD_20261205_1205Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_2_HD_20261205_1205Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TVP_Info_20261204_1730Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_Info_20261204_1730Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TVP_Info_20261204_1730Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TV_6_20261205_1210Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_6_20261205_1210Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_6_20261205_1210Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_6_20261205_1210Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TV_Puls_20261204_1900Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_Puls_20261204_1900Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_Puls_20261204_1900Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_Puls_20261204_1900Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_TV_Republika_20261204_1945Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_Republika_20261204_1945Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_TV_Republika_20261204_1945Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt/PL_wPolsce_pl_HD_20261205_1255Z/arkusz.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_wPolsce_pl_HD_20261205_1255Z/granica.jpg → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_wPolsce_pl_HD_20261205_1255Z/maska_kanalu.png → 07_KLATKI_STARSZE_PRZEBIEGI.pdf
+  prototype/out_opt/PL_wPolsce_pl_HD_20261205_1255Z/wyniki.json → 04_DANE_PROGRAMOW.txt
+  prototype/out_opt_run.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  prototype/par_bench.py → 02_KOD.txt
+  prototype/run_exp.py → 02_KOD.txt
+  prototype/run_holdout2.py → 02_KOD.txt
+  prototype/test_adskip.py → 02_KOD.txt
+  prototype/ts_cut.py → 02_KOD.txt
+  replay.py → 02_KOD.txt
+  results.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/catchup_report.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/full_bench_2026-12-06/compare_measured_full.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/full_bench_2026-12-06/compare_old_model.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/full_bench_2026-12-06/full_bench.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/full_bench_2026-12-06/full_bench.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/exp2_bez_yadif.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/exp2_dekodowanie.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/m_per_kanal.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/ocena_holdout2.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/ocena_holdout2.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/ocena_holdout2_100Mb.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/holdout2_2026-12-06/ocena_holdout2_50Mb.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/compare.md → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/evaluate_out_fix_przed.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/evaluate_out_opt.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/fail_sim.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/fail_sim_analiza_P1.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/idr_size.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/idr_size.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/ncc_check.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/par_bench.json → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/par_bench.log → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/replay_par4_6_8.txt → 03_WYNIKI_POMIARY_PRAWDA.txt
+  results/opt_2026-12-06/test_adskip.txt → 03_WYNIKI_POMIARY_PRAWDA.txt

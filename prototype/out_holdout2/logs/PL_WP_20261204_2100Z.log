@@ -1,0 +1,6 @@
+══ PL: WP  EPG 2026-12-04 21:00  prawda: None
+  maska ciepła: 624 px, składowe 2, główna 0, stabilne [1]; zimna: 599 px; koszt {'new_probes': 143, 'wall_s': 21.0, 'avg_kb': 52, 'avg_ttfb_s': 0.548, 'avg_time_s': 0.768, 'avg_decode_s': 0.105, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag   77.3  ląd   70.0  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.29 med 0.97
+  par4:warm/ncc/mainbest     P→R→P  frag   77.3  ląd   70.0  błąd   None  prób 12 rund 3  pełne 5 (na zapas 0)  czas≈  6.4 s  in 0.49 out 0.29 med 0.97
+  par8:warm/ncc/mainbest     P→R→P  frag   77.3  ląd   70.0  błąd   None  prób 12 rund 2  pełne 5 (na zapas 4)  czas≈  3.9 s  in 0.49 out 0.29 med 0.97
+  list16/ncc/mainbest        P→R→P  frag   77.3  ląd   70.0  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.50 out 0.30 med 0.99
