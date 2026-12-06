@@ -1,0 +1,6 @@
+══ PL: Eurosport 2 HD  EPG 2026-12-02 17:59  prawda: None
+  maska ciepła: 246 px, składowe 1, główna 0, stabilne []; zimna: 71 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   30.4  ląd   28.4  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.48 out 0.29 med 0.97
+  par4:warm/ncc/mainbest     R→P    frag   30.4  ląd   28.4  błąd   None  prób  8 rund 2  pełne 4 (na zapas 0)  czas≈  3.8 s  in 0.48 out 0.29 med 0.97
+  par8:warm/ncc/mainbest     R→P    frag   30.4  ląd   28.4  błąd   None  prób 10 rund 2  pełne 4 (na zapas 6)  czas≈  2.5 s  in 0.48 out 0.29 med 0.97
+  list16/ncc/mainbest        R→P    frag   30.4  ląd   28.4  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.46 out 0.28 med 0.92

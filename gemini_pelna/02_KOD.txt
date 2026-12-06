@@ -187,9 +187,12 @@ class ChannelModel:
     lumas: klatki uczące (luma H×W). Najlepiej z kilku różnych programów (pamięć kanału),
     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
 
-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
         G_all = np.stack([gradients(g)[2] for g in lumas])
         E = G_all > LEARN_EDGE
+        if region is not None:
+            E = E & region
         self.n_learn = len(lumas)
         # etap 1: maska wstępna i odrzucenie klatek z reklam
         m0 = self._clean(E.mean(0) >= pre_persist, lumas)
@@ -334,7 +337,15 @@ class StartPlanner:
     pomiędzy a i b przedział bywa szerszy niż 1 fragment."""
 
     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
-                 overrun=180.0, min_block=15.0, max_probes=None):
+                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+        zapowiedzi z logo, szukaj dalej;
+        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
         self.grid = list(grid)
         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
         self.seg = diffs[len(diffs) // 2] if diffs else 6.4
@@ -351,6 +362,22 @@ class StartPlanner:
         self.result = None
         self.boundary = None
         self.rejected = set()
+        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+        self.min_block_low = min_block_low
+        self.hi_ext, self.extended = hi_ext, False
+        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+        self.flicker, self.flicker_n = False, flicker_n
+        if flicker:
+            self._set_flicker()
+        self.confidence, self.conf_why = None, ""
+
+    def _set_flicker(self):
+        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+        self.flicker = True
+        self.confirm_at = (15.0, 30.0, 60.0)
+        self.min_block = max(self.min_block, 30.0)
+        self.min_block_low = None
 
     def seg_of(self, t):
         """Fragment zawierający czas t (None poza [lo, hi] i poza listą)."""
@@ -387,13 +414,57 @@ class StartPlanner:
                     out.append(j)
         return out
 
+    def _needs_ext(self):
+        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+        if not self.hi_ext or self.extended or not self.known:
+            return False
+        ix, L = self._labels()
+        if L[-1]:
+            return False
+        hi_i = self.seg_of(self.hi)
+        if hi_i is None or ix[-1] < hi_i - self.k:
+            return False
+        j = len(L) - 1
+        while j > 0 and not L[j - 1]:
+            j -= 1
+        return j == 0 or self.grid[ix[j]] <= self.overrun
+
+    def _extend(self):
+        self.extended = True
+        self.hi = self.hi_ext
+        self.max_probes += 2 * self.par
+
     def next_wave(self):
+        wave = self._next_wave()
+        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+            self._promo_fallback()
+        return wave
+
+    def _promo_fallback(self):
+        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+        granica z pewnością LOW (przycisk zamiast automatu)."""
+        b = self.promo_skipped[0]
+        a, state = self.promo_pairs[b]
+        prev = self.result
+        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+        self.boundary = (a, b)
+        self.confidence = "LOW"
+        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+
+    def _next_wave(self):
         if self.result:
             return []
         if len(self.asked) >= self.max_probes:
-            self.result = (None, "limit", "limit próbek – nie przewijam")
-            return []
+            if self._needs_ext():
+                self._extend()
+            else:
+                self.result = (None, "limit", "limit próbek – nie przewijam")
+                return []
         wave = self._new(self._plan())[: self.par]
+        if not wave and not self.result and self._needs_ext():
+            self._extend()
+            wave = self._new(self._plan())[: self.par]
         if not wave and not self.result:
             labs = self._labels()[1]
             self.result = (None, "samo R" if labs and not any(labs) else "brak",
@@ -442,6 +513,21 @@ class StartPlanner:
         ix = sorted(self.known)
         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
 
+    def _flicker_count(self, L):
+        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+        n, j = 0, 0
+        while j < len(L):
+            if L[j]:
+                j += 1
+                continue
+            k = j
+            while k < len(L) and not L[k]:
+                k += 1
+            if j > 0 and k < len(L):
+                n += 1
+            j = k
+        return n
+
     def _plan(self):
         g, k, so = self.grid, self.k, self.seg_of
         if not self.known:
@@ -450,28 +536,35 @@ class StartPlanner:
                 m = so(0.0) or 0
             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
         ix, L = self._labels()
+        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+            self._set_flicker()
+        lab = dict(zip(ix, L))
         for n in range(len(ix) - 1):
             a, b = ix[n], ix[n + 1]
             if L[n] or not L[n + 1] or b in self.rejected:
                 continue
-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+            cmax = max(self.confirm_at)
+            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
             # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
             if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
                    for j in range(len(win) - 1)):
                 self.rejected.add(b)
                 continue
             req = []
-            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
-                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+                tol = min(7.0, d / 3)
+                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
                     req.append(so(g[b] + d))
             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
             # fragmenty, nie sąsiednie próbki; przy rzadkich próbkach 3-fragmentowy blok wyglądał jak 1 R)
             rs = [i for i, l in win if not l]
             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+            clean = True
             if not req:
                 labs = [True] + [l for _, l in win]
+                clean = all(labs)
                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
-                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                short = not win or g[win[-1][0]] < g[b] + cmax - 7
                 if sum(labs) < 0.8 * len(labs) or two_r or short:
                     self.rejected.add(b)
                     continue
@@ -489,6 +582,7 @@ class StartPlanner:
                 j -= 1
             r_first = ix[j]
             p_prev = ix[j - 1] if j > 0 else None
+            low = []
             if g[b] - g[r_first] < self.min_block:
                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
                     chk = self._new([so(g[b] - self.min_block - 0.5)])   # który musiałby być jeszcze w bloku
@@ -503,15 +597,43 @@ class StartPlanner:
                     if pts:
                         return pts
                 # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
-                self.rejected.add(b)
-                continue
+                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+                        or r_first - p_prev > 1):
+                    self.rejected.add(b)
+                    continue
+                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
             starts_p = bool(L[0])
             if starts_p and g[r_first] > self.overrun:
                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
                 return []
+            if self.promo and b not in self.promo_ok:
+                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+                r0, r1 = self.promo_range
+                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+                req = self._new(rng[::k])
+                if req:
+                    return req
+                lab = dict(zip(*self._labels()))
+                rs = [i for i in rng if i in lab and not lab[i]]
+                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+                if req:
+                    return req
+                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+                    self.promo_skipped.append(b)
+                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+                    continue
+                self.promo_ok.add(b)
+                if rs:
+                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+            if not clean:
+                low.append("w oknie potwierdzenia pojedyncze R")
             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
             self.boundary = (a, b)
+            self.confidence = "LOW" if low else "HIGH"
+            self.conf_why = "; ".join(low)
             return []
         if not any(L):                                 # same R: skoki do przodu
             return self._jump(ix[-1])
@@ -615,6 +737,223 @@ def land(keyframes, enter, exit_, silence=(), black=(), before=15.0, after=0.5, 
         x = max(min(e, t_logo + after) for e in cands)
         return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
     return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+
+
+# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+
+
+def corner_region(fw=0.20, fh=0.20):
+    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+    r = np.zeros((H, W), bool)
+    cw, ch = int(round(W * fw)), int(round(H * fh))
+    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+    return r
+
+
+def corner_model(lumas):
+    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+    return ChannelModel(lumas, region=corner_region(), min_px=8)
+
+
+def model_thresholds(model, lumas):
+    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+    ls = [model.score(g) for g in lumas]
+    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+
+
+def mask_usable(model, thr, min_median=0.15):
+    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+    return bool(model.active) and thr["median"] >= min_median
+
+
+def main_width(model):
+    if model.main is None:
+        return 0
+    y0, y1, x0, x1 = model.comps[model.main]["box"]
+    return x1 - x0
+
+
+def is_news_bar(model):
+    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+
+
+def always_on_frac(learn_scores, thr):
+    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+    ls = list(learn_scores)
+    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+
+
+def is_always_on(learn_scores, thr, frac=0.92):
+    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+    return always_on_frac(learn_scores, thr) > frac
+
+
+def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+    if len(model.comps) <= n_comps:
+        return False
+    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+
+
+# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+def _box(g, rows, cols):
+    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+    hh, ww = g.shape
+    ys = np.linspace(0, hh, rows + 1).astype(int)
+    xs = np.linspace(0, ww, cols + 1).astype(int)
+    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+
+
+def dhash(g):
+    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+    s = _box(np.asarray(g, np.float32), 8, 9)
+    bits = (s[:, :-1] > s[:, 1:]).flatten()
+    return int(sum(1 << i for i, b in enumerate(bits) if b))
+
+
+def hamming(a, b):
+    return bin(a ^ b).count("1")
+
+
+def centre_vec(g):
+    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+    v = _box(c, 27, 48).flatten()
+    v = v - v.mean()
+    n = float(np.linalg.norm(v))
+    return v / n if n > 1e-6 else v
+
+
+BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+    (re.compile(r"rekla", re.I), "REKLAMA"),
+    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+    (re.compile(r"informator", re.I), "INFORMATOR"),
+    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+]
+
+
+def bumper_word(text):
+    for rx, w in BUMPER_WORDS:
+        if rx.search(text or ""):
+            return w
+    return None
+
+
+class BumperLibrary:
+    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+
+    def __init__(self, entries=()):
+        self.entries = list(entries)
+
+    def add(self, g, role, word, src=""):
+        h, v = dhash(g), centre_vec(g)
+        for e in self.entries:                           # bez duplikatów tej samej planszy
+            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+                e["n"] += 1
+                return e
+        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+        self.entries.append(e)
+        return e
+
+    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+        if not self.entries:
+            return None
+        h, v = dhash(g), centre_vec(g)
+        best = None
+        for e in self.entries:
+            if roles and e["role"] not in roles:
+                continue
+            d = hamming(e["hash"], h)
+            if d > max_ham:
+                continue
+            c = float(np.dot(e["vec"], v))
+            if c >= min_ncc and (best is None or c > best[1]):
+                best = (e, c)
+        return best[0] if best else None
+
+    def roles(self):
+        return sorted({e["role"] for e in self.entries})
+
+
+def bumper_role(word, logo_before, logo_after):
+    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+    if word in ("ZA_CHWILE", "PROMOCJA"):
+        return "PROMO_END"
+    if logo_after is True:
+        return "AD_END"
+    if logo_after is False:
+        return "AD_START"
+    return None
+
+
+# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+def hist32(g):
+    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+    return h / max(1.0, h.sum())
+
+
+def chi2(h1, h2):
+    s = h1 + h2
+    m = s > 0
+    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+
+
+def hard_cuts(frames, thr=0.25):
+    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+    out = []
+    hs = [(t, hist32(g)) for t, g in frames]
+    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+        c = chi2(h0, h1)
+        if c >= thr:
+            out.append((t1, c))
+    return out
+
+
+# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+    """→ (lądowanie, t_logo, powód, pewność).
+
+    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+      P3: t_rise − 8 s → LOW.
+    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+    if t_logo is None:
+        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+    if news:
+        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+        if p1:
+            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+        if p2:
+            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+    if p1:
+        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+    return landing, t_logo2, why, None
 ===== KONIEC: adskip_detect.py =====
 
 
@@ -4440,6 +4779,33 @@ for g in frames[:10] + [np.clip(rng.normal(90, 35, (H, W)), 0, 255).astype(np.fl
     worst = max(worst, abs(ref - m.score(g)))
 ok &= check("P7: ROI-NCC równe pełnoekranowej korelacji", ok_n and worst < 1e-4, "maks |Δ| %.1e" % worst)
 
+
+
+# v2 (6.12 wieczór): PROMO_WITH_LOGO. Drugi blok R w +60…+150 s za pierwszą granicą odrzuca ją jako zapowiedzi.
+def run_kw(score_at, par=6, **kw):
+    pl = ad.StartPlanner(GRID, ENTER, EXIT, par=par, **kw)
+    while True:
+        w = pl.next_wave()
+        if not w:
+            break
+        for i in w:
+            pl.feed(i, score_at(GRID[i]))
+    b = pl.result[0]
+    return (None if b is None else GRID[b]), pl
+
+
+b1 = min(g for g in GRID if g >= 20)
+# drugi blok R ma 2 fragmenty (13 s < min_block): jego własna granica odpada → powrót do pierwszej jako LOW
+promo_short = blocks((-60, 20), (90, 103))
+s, pl = run_kw(promo_short, promo=True, promo_range=(60.0, 150.0))
+ok &= check("v2 PROMO: brak dalszej granicy → pierwsza jako LOW", s == b1 and pl.confidence == "LOW"
+            and bool(pl.promo_skipped), (s, pl.confidence, pl.result[1]))
+s, pl = run_kw(promo_short)
+ok &= check("v2 PROMO: bez profilu PROMO ta sama granica, HIGH", s == b1 and pl.confidence == "HIGH", (s, pl.confidence))
+# drugi blok R długi (≥ 15 s): pierwsza granica = zapowiedzi, start programu po drugim bloku
+s, pl = run_kw(blocks((-60, 20), (90, 120)), promo=True, promo_range=(60.0, 150.0))
+ok &= check("v2 PROMO: długi drugi blok → granica za nim", s is not None and 120 <= s <= 120 + SEG, (s, pl.confidence))
+
 print("\nWSZYSTKO OK" if ok else "\nSĄ BŁĘDY")
 sys.exit(0 if ok else 1)
 ===== KONIEC: prototype/test_adskip.py =====
@@ -4580,16 +4946,21 @@ sys.exit(0 if ok else 1)
 +
  # ───────────────────────────────── maska kanału ─────────────────────────────────
  class ChannelModel:
-@@ -176,6 +176,6 @@
+@@ -175,10 +175,7 @@
+     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
  
-     def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+-        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
 -        G_all = np.stack([gradients(g)[2] for g in lumas])
 -        E = G_all > LEARN_EDGE
+-        if region is not None:
+-            E = E & region
++    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
 +        feats = [gradients(g) for g in lumas]
 +        E = np.stack([f[2] > LEARN_EDGE for f in feats])
          self.n_learn = len(lumas)
          # etap 1: maska wstępna i odrzucenie klatek z reklam
-@@ -204,12 +204,12 @@
+@@ -207,12 +204,12 @@
              box = (max(0, ys.min() - 2), min(H, ys.max() + 3), max(0, xs.min() - 2), min(W, xs.max() + 3))
              y0, y1, x0, x1 = box
 -            mags = G_all[keep, y0:y1, x0:x1].mean(axis=0)
@@ -4609,14 +4980,14 @@ sys.exit(0 if ok else 1)
 +                               "persist": float(p[c].mean()), "ori2": np.arctan2(s2, c2)})
          self.mask = np.zeros((H, W), bool)
          for c in self.comps:
-@@ -219,6 +219,4 @@
+@@ -222,6 +219,4 @@
          stable = [i for i in order if self.comps[i]["persist"] >= 0.9 and i != self.main]
          self.stable = stable[:3]
 -        # oceniane są tylko składowe „mainbest”: główna + do 3 stabilnych
 -        self.active = ([self.comps[self.main]] + [self.comps[i] for i in self.stable]) if self.main is not None else []
  
      @staticmethod
-@@ -238,24 +236,33 @@
+@@ -241,24 +236,33 @@
          return m
  
 -    def score(self, g):
@@ -4669,7 +5040,7 @@ sys.exit(0 if ok else 1)
 +        return float(max([v[self.main]] + [v[i] for i in self.stable]))
  
      def summary(self):
-@@ -270,21 +277,17 @@
+@@ -273,21 +277,17 @@
      """Progi z wyników klatek uczących. programme_scores = wyniki klatek uznanych za program."""
      med = float(np.median(programme_scores)) if len(programme_scores) else 0.0
 -    return {"median": med, "enter": 0.50 * med, "exit": 0.30 * med}
@@ -4700,7 +5071,7 @@ sys.exit(0 if ok else 1)
 +        elif state and s <= exit_:
              state = False
          elif not state and s >= enter:
-@@ -307,31 +310,23 @@
+@@ -310,39 +310,23 @@
      Fala 1 = m−k, m, m+k, m+2k (m = fragment z medianą przesunięcia kanału M; na zimno M = 0).
      Przejście R→P → zawężanie do sąsiednich fragmentów, potwierdzenie pełnych `confirm` s za przejściem
 -    (≥ 80% P, bez dwóch sąsiednich fragmentów R; każda próbka R w oknie dostaje sprawdzenie obu
@@ -4723,7 +5094,15 @@ sys.exit(0 if ok else 1)
 +    lo = −120 s: przejście 2,5 min przed EPG (TVP Info 5.12) to koniec poprzedniego programu."""
  
      def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
--                 overrun=180.0, min_block=15.0, max_probes=None):
+-                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+-                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+-        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+-        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+-        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+-        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+-        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+-        zapowiedzi z logo, szukaj dalej;
+-        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
 +                 overrun=180.0, min_block=15.0, max_probes=28, fine_gap=1):
          self.grid = list(grid)
          diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
@@ -4740,7 +5119,28 @@ sys.exit(0 if ok else 1)
 -        self.failed = set()           # fragmenty, których nie udało się pobrać/zdekodować (stan „nieznany”)
          self.asked = set()
          self.rounds = 0
-@@ -354,23 +349,14 @@
+@@ -350,20 +334,4 @@
+         self.boundary = None
+         self.rejected = set()
+-        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+-        self.min_block_low = min_block_low
+-        self.hi_ext, self.extended = hi_ext, False
+-        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+-        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+-        self.flicker, self.flicker_n = False, flicker_n
+-        if flicker:
+-            self._set_flicker()
+-        self.confidence, self.conf_why = None, ""
+-
+-    def _set_flicker(self):
+-        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+-        self.flicker = True
+-        self.confirm_at = (15.0, 30.0, 60.0)
+-        self.min_block = max(self.min_block, 30.0)
+-        self.min_block_low = None
+ 
+     def seg_of(self, t):
+@@ -381,76 +349,23 @@
  
      def _ok(self, i):
 -        return (i is not None and 0 <= i < len(self.grid) and i not in self.failed
@@ -4768,7 +5168,62 @@ sys.exit(0 if ok else 1)
 +                out.append(i)
          return out
  
-@@ -392,37 +378,14 @@
+-    def _needs_ext(self):
+-        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+-        if not self.hi_ext or self.extended or not self.known:
+-            return False
+-        ix, L = self._labels()
+-        if L[-1]:
+-            return False
+-        hi_i = self.seg_of(self.hi)
+-        if hi_i is None or ix[-1] < hi_i - self.k:
+-            return False
+-        j = len(L) - 1
+-        while j > 0 and not L[j - 1]:
+-            j -= 1
+-        return j == 0 or self.grid[ix[j]] <= self.overrun
+-
+-    def _extend(self):
+-        self.extended = True
+-        self.hi = self.hi_ext
+-        self.max_probes += 2 * self.par
+-
+     def next_wave(self):
+-        wave = self._next_wave()
+-        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+-            self._promo_fallback()
+-        return wave
+-
+-    def _promo_fallback(self):
+-        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+-        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+-        granica z pewnością LOW (przycisk zamiast automatu)."""
+-        b = self.promo_skipped[0]
+-        a, state = self.promo_pairs[b]
+-        prev = self.result
+-        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+-        self.boundary = (a, b)
+-        self.confidence = "LOW"
+-        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+-
+-    def _next_wave(self):
+         if self.result:
+             return []
+         if len(self.asked) >= self.max_probes:
+-            if self._needs_ext():
+-                self._extend()
+-            else:
+-                self.result = (None, "limit", "limit próbek – nie przewijam")
+-                return []
++            self.result = (None, "limit", "limit próbek – nie przewijam")
++            return []
+         wave = self._new(self._plan())[: self.par]
+-        if not wave and not self.result and self._needs_ext():
+-            self._extend()
+-            wave = self._new(self._plan())[: self.par]
+         if not wave and not self.result:
+             labs = self._labels()[1]
+@@ -463,56 +378,18 @@
          return wave
  
 -    def _jump(self, last_i):
@@ -4816,12 +5271,37 @@ sys.exit(0 if ok else 1)
 +        return [free[round(j * (len(free) - 1) / (self.par - 1))] for j in range(self.par)]
  
      def _labels(self):
-@@ -440,11 +403,5 @@
+         ix = sorted(self.known)
+         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
+-
+-    def _flicker_count(self, L):
+-        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+-        n, j = 0, 0
+-        while j < len(L):
+-            if L[j]:
+-                j += 1
+-                continue
+-            k = j
+-            while k < len(L) and not L[k]:
+-                k += 1
+-            if j > 0 and k < len(L):
+-                n += 1
+-            j = k
+-        return n
+ 
+     def _plan(self):
+@@ -524,43 +401,32 @@
+             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
+         ix, L = self._labels()
+-        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+-            self._set_flicker()
+-        lab = dict(zip(ix, L))
          for n in range(len(ix) - 1):
              a, b = ix[n], ix[n + 1]
 -            if L[n] or not L[n + 1] or b in self.rejected:
 -                continue
--            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+-            cmax = max(self.confirm_at)
+-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
 -            # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
 -            if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
 -                   for j in range(len(win) - 1)):
@@ -4829,18 +5309,25 @@ sys.exit(0 if ok else 1)
 +            if L[n] or not L[n + 1] or (a, b) in self.rejected:
                  continue
              req = []
-@@ -454,20 +411,22 @@
+-            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+-                tol = min(7.0, d / 3)
+-                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
++            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
++                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
              # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
              # fragmenty, nie sąsiednie próbki; przy rzadkich próbkach 3-fragmentowy blok wyglądał jak 1 R)
 -            rs = [i for i, l in win if not l]
 +            rs = [i for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7 and not l]
              req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+-            clean = True
              if not req:
 -                labs = [True] + [l for _, l in win]
+-                clean = all(labs)
 +                after = [(g[i], l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
 +                labs = [True] + [l for _, l in after]
                  two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
--                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+-                short = not win or g[win[-1][0]] < g[b] + cmax - 7
 +                short = not after or after[-1][0] < g[b] + self.confirm - 7
 +                if sum(labs) < 0.8 * len(labs) and not two_r and not short:
 +                    fill = self._new(self._fill(b, g[b] + self.confirm, ix))
@@ -4861,7 +5348,13 @@ sys.exit(0 if ok else 1)
 +                return req + [p for p in pts if a < p < b]
              if req:
                  return req
-@@ -482,15 +441,10 @@
+@@ -570,5 +436,4 @@
+             r_first = ix[j]
+             p_prev = ix[j - 1] if j > 0 else None
+-            low = []
+             if g[b] - g[r_first] < self.min_block:
+                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
+@@ -576,67 +441,23 @@
                      if chk:
                          return chk
 -                    self.rejected.add(b)               # krawędź okna – nie da się potwierdzić bloku
@@ -4874,13 +5367,46 @@ sys.exit(0 if ok else 1)
 -                    if pts:
 -                        return pts
 -                # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
--                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
--                self.rejected.add(b)
+-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+-                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+-                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+-                        or r_first - p_prev > 1):
+-                    self.rejected.add(b)
+-                    continue
+-                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
 +                    return sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1))) for u in range(q)})
 +                self.rejected.add((a, b))              # krótki spadek (ciemna/jasna scena), nie blok reklam
-                 continue
++                continue
              starts_p = bool(L[0])
-@@ -502,19 +456,8 @@
+             if starts_p and g[r_first] > self.overrun:
+                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
+                 return []
+-            if self.promo and b not in self.promo_ok:
+-                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+-                r0, r1 = self.promo_range
+-                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+-                req = self._new(rng[::k])
+-                if req:
+-                    return req
+-                lab = dict(zip(*self._labels()))
+-                rs = [i for i in rng if i in lab and not lab[i]]
+-                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+-                if req:
+-                    return req
+-                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+-                    self.promo_skipped.append(b)
+-                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+-                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+-                    continue
+-                self.promo_ok.add(b)
+-                if rs:
+-                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+-            if not clean:
+-                low.append("w oknie potwierdzenia pojedyncze R")
+             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
+             self.boundary = (a, b)
+-            self.confidence = "LOW" if low else "HIGH"
+-            self.conf_why = "; ".join(low)
              return []
          if not any(L):                                 # same R: skoki do przodu
 -            return self._jump(ix[-1])
@@ -4904,14 +5430,14 @@ sys.exit(0 if ok else 1)
 +            req = self._new([i0 - k, i0 - 2 * k] + ([i1 + k, i1 + 2 * k] if g[i1] < self.overrun else []))
              if not req:
                  self.result = (None, "samo P", "logo przez całe okno – program już trwa, nie przewijam")
-@@ -524,5 +467,5 @@
+@@ -646,5 +467,5 @@
              self.result = (None, "samo P", "logo znika dopiero po EPG+%d s – przerwa w programie" % self.overrun)
              return []
 -        return self._jump(ix[-1])
 +        return [ix[-1] + k * 2 ** q for q in range(self.par)]
  
  
-@@ -546,26 +489,13 @@
+@@ -668,26 +489,13 @@
  
  
 -def logo_rise(keyframes, t_logo, exit_, idx=None):
@@ -4942,7 +5468,7 @@ sys.exit(0 if ok else 1)
 -    return None, None
  
  
-@@ -589,8 +519,12 @@
+@@ -711,8 +519,12 @@
      before = 15 s, a nie 3 s: czołówka programu bywa bez oprawy kanału (TVN 24 „Tak jest”: plansza
      „reklama” i czerń do +6,0 s (4,3 s), czołówka 12 s bez belki, belka od +18,5 s)."""
 -    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
@@ -4957,6 +5483,226 @@ sys.exit(0 if ok else 1)
 +    t_rise = logo_rise(keyframes, t_logo, exit_)
      cands = []
      for s, e in list(silence) + list(black):
+@@ -725,219 +537,2 @@
+         return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
+     return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+-
+-
+-# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+-# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+-# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+-# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+-STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+-
+-
+-def corner_region(fw=0.20, fh=0.20):
+-    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+-    r = np.zeros((H, W), bool)
+-    cw, ch = int(round(W * fw)), int(round(H * fh))
+-    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+-    return r
+-
+-
+-def corner_model(lumas):
+-    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+-    return ChannelModel(lumas, region=corner_region(), min_px=8)
+-
+-
+-def model_thresholds(model, lumas):
+-    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+-    ls = [model.score(g) for g in lumas]
+-    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+-
+-
+-def mask_usable(model, thr, min_median=0.15):
+-    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+-    return bool(model.active) and thr["median"] >= min_median
+-
+-
+-def main_width(model):
+-    if model.main is None:
+-        return 0
+-    y0, y1, x0, x1 = model.comps[model.main]["box"]
+-    return x1 - x0
+-
+-
+-def is_news_bar(model):
+-    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+-    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+-
+-
+-def always_on_frac(learn_scores, thr):
+-    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+-    ls = list(learn_scores)
+-    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+-
+-
+-def is_always_on(learn_scores, thr, frac=0.92):
+-    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+-    return always_on_frac(learn_scores, thr) > frac
+-
+-
+-def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+-    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+-    if len(model.comps) <= n_comps:
+-        return False
+-    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+-    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+-
+-
+-# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+-def _box(g, rows, cols):
+-    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+-    hh, ww = g.shape
+-    ys = np.linspace(0, hh, rows + 1).astype(int)
+-    xs = np.linspace(0, ww, cols + 1).astype(int)
+-    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+-
+-
+-def dhash(g):
+-    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+-    s = _box(np.asarray(g, np.float32), 8, 9)
+-    bits = (s[:, :-1] > s[:, 1:]).flatten()
+-    return int(sum(1 << i for i, b in enumerate(bits) if b))
+-
+-
+-def hamming(a, b):
+-    return bin(a ^ b).count("1")
+-
+-
+-def centre_vec(g):
+-    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+-    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+-    v = _box(c, 27, 48).flatten()
+-    v = v - v.mean()
+-    n = float(np.linalg.norm(v))
+-    return v / n if n > 1e-6 else v
+-
+-
+-BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+-    (re.compile(r"rekla", re.I), "REKLAMA"),
+-    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+-    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+-    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+-    (re.compile(r"informator", re.I), "INFORMATOR"),
+-    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+-    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+-]
+-
+-
+-def bumper_word(text):
+-    for rx, w in BUMPER_WORDS:
+-        if rx.search(text or ""):
+-            return w
+-    return None
+-
+-
+-class BumperLibrary:
+-    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+-
+-    def __init__(self, entries=()):
+-        self.entries = list(entries)
+-
+-    def add(self, g, role, word, src=""):
+-        h, v = dhash(g), centre_vec(g)
+-        for e in self.entries:                           # bez duplikatów tej samej planszy
+-            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+-                e["n"] += 1
+-                return e
+-        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+-        self.entries.append(e)
+-        return e
+-
+-    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+-        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+-        if not self.entries:
+-            return None
+-        h, v = dhash(g), centre_vec(g)
+-        best = None
+-        for e in self.entries:
+-            if roles and e["role"] not in roles:
+-                continue
+-            d = hamming(e["hash"], h)
+-            if d > max_ham:
+-                continue
+-            c = float(np.dot(e["vec"], v))
+-            if c >= min_ncc and (best is None or c > best[1]):
+-                best = (e, c)
+-        return best[0] if best else None
+-
+-    def roles(self):
+-        return sorted({e["role"] for e in self.entries})
+-
+-
+-def bumper_role(word, logo_before, logo_after):
+-    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+-    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+-    if word in ("ZA_CHWILE", "PROMOCJA"):
+-        return "PROMO_END"
+-    if logo_after is True:
+-        return "AD_END"
+-    if logo_after is False:
+-        return "AD_START"
+-    return None
+-
+-
+-# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+-def hist32(g):
+-    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+-    return h / max(1.0, h.sum())
+-
+-
+-def chi2(h1, h2):
+-    s = h1 + h2
+-    m = s > 0
+-    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+-
+-
+-def hard_cuts(frames, thr=0.25):
+-    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+-    out = []
+-    hs = [(t, hist32(g)) for t, g in frames]
+-    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+-        c = chi2(h0, h1)
+-        if c >= thr:
+-            out.append((t1, c))
+-    return out
+-
+-
+-# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+-def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+-            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+-    """→ (lądowanie, t_logo, powód, pewność).
+-
+-    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+-    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+-      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+-      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+-          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+-      P3: t_rise − 8 s → LOW.
+-    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+-    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+-    if t_logo is None:
+-        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+-    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+-    if news:
+-        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+-        if p1:
+-            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+-        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+-        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+-        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+-        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+-              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+-        if p2:
+-            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+-        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+-    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+-    if p1:
+-        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+-    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+-                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+-    return landing, t_logo2, why, None
 ===== KONIEC: prototype/before_opt/adskip_detect.py =====
 
 
@@ -4984,7 +5730,55 @@ sys.exit(0 if ok else 1)
 +VF_KEY = "select='eq(pict_type,I)',yadif=mode=0:parity=-1:deint=1"
  
  
-@@ -366,11 +364,8 @@
+@@ -175,10 +173,7 @@
+     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
+ 
+-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+-        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
++    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+         G_all = np.stack([gradients(g)[2] for g in lumas])
+         E = G_all > LEARN_EDGE
+-        if region is not None:
+-            E = E & region
+         self.n_learn = len(lumas)
+         # etap 1: maska wstępna i odrzucenie klatek z reklam
+@@ -325,13 +320,5 @@
+ 
+     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
+-                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+-                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+-        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+-        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+-        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+-        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+-        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+-        zapowiedzi z logo, szukaj dalej;
+-        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
++                 overrun=180.0, min_block=15.0, max_probes=None):
+         self.grid = list(grid)
+         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
+@@ -350,20 +337,4 @@
+         self.boundary = None
+         self.rejected = set()
+-        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+-        self.min_block_low = min_block_low
+-        self.hi_ext, self.extended = hi_ext, False
+-        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+-        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+-        self.flicker, self.flicker_n = False, flicker_n
+-        if flicker:
+-            self._set_flicker()
+-        self.confidence, self.conf_why = None, ""
+-
+-    def _set_flicker(self):
+-        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+-        self.flicker = True
+-        self.confirm_at = (15.0, 30.0, 60.0)
+-        self.min_block = max(self.min_block, 30.0)
+-        self.min_block_low = None
+ 
+     def seg_of(self, t):
+@@ -393,64 +364,17 @@
  
      def _new(self, idx):
 -        """Fragmenty jeszcze nie pytane. Zamiast nieudanego fragmentu – obaj sąsiedzi: przy kroku k = 3
@@ -4998,7 +5792,62 @@ sys.exit(0 if ok else 1)
 +                out.append(i)
          return out
  
-@@ -412,6 +407,5 @@
+-    def _needs_ext(self):
+-        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+-        if not self.hi_ext or self.extended or not self.known:
+-            return False
+-        ix, L = self._labels()
+-        if L[-1]:
+-            return False
+-        hi_i = self.seg_of(self.hi)
+-        if hi_i is None or ix[-1] < hi_i - self.k:
+-            return False
+-        j = len(L) - 1
+-        while j > 0 and not L[j - 1]:
+-            j -= 1
+-        return j == 0 or self.grid[ix[j]] <= self.overrun
+-
+-    def _extend(self):
+-        self.extended = True
+-        self.hi = self.hi_ext
+-        self.max_probes += 2 * self.par
+-
+     def next_wave(self):
+-        wave = self._next_wave()
+-        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+-            self._promo_fallback()
+-        return wave
+-
+-    def _promo_fallback(self):
+-        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+-        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+-        granica z pewnością LOW (przycisk zamiast automatu)."""
+-        b = self.promo_skipped[0]
+-        a, state = self.promo_pairs[b]
+-        prev = self.result
+-        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+-        self.boundary = (a, b)
+-        self.confidence = "LOW"
+-        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+-
+-    def _next_wave(self):
+         if self.result:
+             return []
+         if len(self.asked) >= self.max_probes:
+-            if self._needs_ext():
+-                self._extend()
+-            else:
+-                self.result = (None, "limit", "limit próbek – nie przewijam")
+-                return []
++            self.result = (None, "limit", "limit próbek – nie przewijam")
++            return []
+         wave = self._new(self._plan())[: self.par]
+-        if not wave and not self.result and self._needs_ext():
+-            self._extend()
+-            wave = self._new(self._plan())[: self.par]
+         if not wave and not self.result:
+             labs = self._labels()[1]
+@@ -483,6 +407,5 @@
          """Pełne fragmenty granicy do pobrania „na zapas” w wolnych slotach bieżącej fali
          (gdy len(wave) < par i jest już wąski kandydat R→P, przedział ≤ max_gap fragmentów):
 -        b, b−1, … do a−2. Jeśli kandydat zostanie odrzucony, kosztuje to transfer (~4 MB na fragment), nie czas:
@@ -5006,7 +5855,64 @@ sys.exit(0 if ok else 1)
 +        b, b−1, … do a−2. Jeśli kandydat zostanie odrzucony, kosztuje to tylko niewykorzystane sloty."""
          if free_slots <= 0 or not self.known or self.result:
              return []
-@@ -465,9 +459,8 @@
+@@ -501,19 +424,4 @@
+         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
+ 
+-    def _flicker_count(self, L):
+-        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+-        n, j = 0, 0
+-        while j < len(L):
+-            if L[j]:
+-                j += 1
+-                continue
+-            k = j
+-            while k < len(L) and not L[k]:
+-                k += 1
+-            if j > 0 and k < len(L):
+-                n += 1
+-            j = k
+-        return n
+-
+     def _plan(self):
+         g, k, so = self.grid, self.k, self.seg_of
+@@ -524,13 +432,9 @@
+             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
+         ix, L = self._labels()
+-        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+-            self._set_flicker()
+-        lab = dict(zip(ix, L))
+         for n in range(len(ix) - 1):
+             a, b = ix[n], ix[n + 1]
+             if L[n] or not L[n + 1] or b in self.rejected:
+                 continue
+-            cmax = max(self.confirm_at)
+-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
++            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+             # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
+             if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
+@@ -539,7 +443,6 @@
+                 continue
+             req = []
+-            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+-                tol = min(7.0, d / 3)
+-                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
++            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
++                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
+             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
+@@ -547,10 +450,8 @@
+             rs = [i for i, l in win if not l]
+             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+-            clean = True
+             if not req:
+                 labs = [True] + [l for _, l in win]
+-                clean = all(labs)
+                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
+-                short = not win or g[win[-1][0]] < g[b] + cmax - 7
++                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                 if sum(labs) < 0.8 * len(labs) or two_r or short:
+                     self.rejected.add(b)
+@@ -558,9 +459,8 @@
              # zawężanie do sąsiednich fragmentów; gdy wszystkie fragmenty pomiędzy są nieudane, przedział
              # (a, b) zostaje: granicę rozstrzygają pełne fragmenty a…b (pobierane z ponawianiem)
 -            inner = [i for i in range(a + 1, b) if i not in self.failed]
@@ -5018,7 +5924,13 @@ sys.exit(0 if ok else 1)
 +                return req + [p for p in pts if a < p < b]
              if req:
                  return req
-@@ -486,11 +479,6 @@
+@@ -570,5 +470,4 @@
+             r_first = ix[j]
+             p_prev = ix[j - 1] if j > 0 else None
+-            low = []
+             if g[b] - g[r_first] < self.min_block:
+                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
+@@ -580,46 +479,13 @@
                  if r_first - p_prev > 1:
                      q = self.par
 -                    pts = self._new(sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1)))
@@ -5026,12 +5938,268 @@ sys.exit(0 if ok else 1)
 -                    if pts:
 -                        return pts
 -                # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
--                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
--                self.rejected.add(b)
+-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+-                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+-                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+-                        or r_first - p_prev > 1):
+-                    self.rejected.add(b)
+-                    continue
+-                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
 +                    return sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1))) for u in range(q)})
 +                self.rejected.add(b)                   # krótki spadek (ciemna/jasna scena), nie blok reklam
-                 continue
++                continue
              starts_p = bool(L[0])
+             if starts_p and g[r_first] > self.overrun:
+                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
+                 return []
+-            if self.promo and b not in self.promo_ok:
+-                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+-                r0, r1 = self.promo_range
+-                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+-                req = self._new(rng[::k])
+-                if req:
+-                    return req
+-                lab = dict(zip(*self._labels()))
+-                rs = [i for i in rng if i in lab and not lab[i]]
+-                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+-                if req:
+-                    return req
+-                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+-                    self.promo_skipped.append(b)
+-                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+-                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+-                    continue
+-                self.promo_ok.add(b)
+-                if rs:
+-                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+-            if not clean:
+-                low.append("w oknie potwierdzenia pojedyncze R")
+             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
+             self.boundary = (a, b)
+-            self.confidence = "LOW" if low else "HIGH"
+-            self.conf_why = "; ".join(low)
+             return []
+         if not any(L):                                 # same R: skoki do przodu
+@@ -725,219 +591,2 @@
+         return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
+     return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+-
+-
+-# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+-# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+-# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+-# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+-STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+-
+-
+-def corner_region(fw=0.20, fh=0.20):
+-    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+-    r = np.zeros((H, W), bool)
+-    cw, ch = int(round(W * fw)), int(round(H * fh))
+-    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+-    return r
+-
+-
+-def corner_model(lumas):
+-    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+-    return ChannelModel(lumas, region=corner_region(), min_px=8)
+-
+-
+-def model_thresholds(model, lumas):
+-    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+-    ls = [model.score(g) for g in lumas]
+-    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+-
+-
+-def mask_usable(model, thr, min_median=0.15):
+-    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+-    return bool(model.active) and thr["median"] >= min_median
+-
+-
+-def main_width(model):
+-    if model.main is None:
+-        return 0
+-    y0, y1, x0, x1 = model.comps[model.main]["box"]
+-    return x1 - x0
+-
+-
+-def is_news_bar(model):
+-    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+-    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+-
+-
+-def always_on_frac(learn_scores, thr):
+-    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+-    ls = list(learn_scores)
+-    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+-
+-
+-def is_always_on(learn_scores, thr, frac=0.92):
+-    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+-    return always_on_frac(learn_scores, thr) > frac
+-
+-
+-def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+-    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+-    if len(model.comps) <= n_comps:
+-        return False
+-    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+-    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+-
+-
+-# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+-def _box(g, rows, cols):
+-    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+-    hh, ww = g.shape
+-    ys = np.linspace(0, hh, rows + 1).astype(int)
+-    xs = np.linspace(0, ww, cols + 1).astype(int)
+-    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+-
+-
+-def dhash(g):
+-    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+-    s = _box(np.asarray(g, np.float32), 8, 9)
+-    bits = (s[:, :-1] > s[:, 1:]).flatten()
+-    return int(sum(1 << i for i, b in enumerate(bits) if b))
+-
+-
+-def hamming(a, b):
+-    return bin(a ^ b).count("1")
+-
+-
+-def centre_vec(g):
+-    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+-    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+-    v = _box(c, 27, 48).flatten()
+-    v = v - v.mean()
+-    n = float(np.linalg.norm(v))
+-    return v / n if n > 1e-6 else v
+-
+-
+-BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+-    (re.compile(r"rekla", re.I), "REKLAMA"),
+-    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+-    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+-    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+-    (re.compile(r"informator", re.I), "INFORMATOR"),
+-    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+-    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+-]
+-
+-
+-def bumper_word(text):
+-    for rx, w in BUMPER_WORDS:
+-        if rx.search(text or ""):
+-            return w
+-    return None
+-
+-
+-class BumperLibrary:
+-    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+-
+-    def __init__(self, entries=()):
+-        self.entries = list(entries)
+-
+-    def add(self, g, role, word, src=""):
+-        h, v = dhash(g), centre_vec(g)
+-        for e in self.entries:                           # bez duplikatów tej samej planszy
+-            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+-                e["n"] += 1
+-                return e
+-        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+-        self.entries.append(e)
+-        return e
+-
+-    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+-        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+-        if not self.entries:
+-            return None
+-        h, v = dhash(g), centre_vec(g)
+-        best = None
+-        for e in self.entries:
+-            if roles and e["role"] not in roles:
+-                continue
+-            d = hamming(e["hash"], h)
+-            if d > max_ham:
+-                continue
+-            c = float(np.dot(e["vec"], v))
+-            if c >= min_ncc and (best is None or c > best[1]):
+-                best = (e, c)
+-        return best[0] if best else None
+-
+-    def roles(self):
+-        return sorted({e["role"] for e in self.entries})
+-
+-
+-def bumper_role(word, logo_before, logo_after):
+-    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+-    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+-    if word in ("ZA_CHWILE", "PROMOCJA"):
+-        return "PROMO_END"
+-    if logo_after is True:
+-        return "AD_END"
+-    if logo_after is False:
+-        return "AD_START"
+-    return None
+-
+-
+-# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+-def hist32(g):
+-    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+-    return h / max(1.0, h.sum())
+-
+-
+-def chi2(h1, h2):
+-    s = h1 + h2
+-    m = s > 0
+-    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+-
+-
+-def hard_cuts(frames, thr=0.25):
+-    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+-    out = []
+-    hs = [(t, hist32(g)) for t, g in frames]
+-    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+-        c = chi2(h0, h1)
+-        if c >= thr:
+-            out.append((t1, c))
+-    return out
+-
+-
+-# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+-def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+-            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+-    """→ (lądowanie, t_logo, powód, pewność).
+-
+-    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+-    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+-      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+-      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+-          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+-      P3: t_rise − 8 s → LOW.
+-    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+-    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+-    if t_logo is None:
+-        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+-    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+-    if news:
+-        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+-        if p1:
+-            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+-        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+-        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+-        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+-        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+-              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+-        if p2:
+-            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+-        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+-    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+-    if p1:
+-        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+-    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+-                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+-    return landing, t_logo2, why, None
 ===== KONIEC: prototype/before_opt/adskip_detect_P1_analiza.py =====
 
 
@@ -5394,6 +6562,442 @@ sys.exit(0 if ok else 1)
 -# i stanem, dekodowanie klatki 181 → 122 ms (mediana). Dawniej: ...,yadif=mode=0:parity=-1:deint=1
 -VF_KEY = "select='eq(pict_type,I)'"
 +VF_KEY = "select='eq(pict_type,I)'"   # DOŚWIADCZENIE 2: bez yadif
+ 
+ 
+@@ -175,10 +172,7 @@
+     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
+ 
+-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+-        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
++    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+         G_all = np.stack([gradients(g)[2] for g in lumas])
+         E = G_all > LEARN_EDGE
+-        if region is not None:
+-            E = E & region
+         self.n_learn = len(lumas)
+         # etap 1: maska wstępna i odrzucenie klatek z reklam
+@@ -325,13 +319,5 @@
+ 
+     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
+-                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+-                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+-        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+-        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+-        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+-        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+-        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+-        zapowiedzi z logo, szukaj dalej;
+-        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
++                 overrun=180.0, min_block=15.0, max_probes=None):
+         self.grid = list(grid)
+         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
+@@ -350,20 +336,4 @@
+         self.boundary = None
+         self.rejected = set()
+-        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+-        self.min_block_low = min_block_low
+-        self.hi_ext, self.extended = hi_ext, False
+-        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+-        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+-        self.flicker, self.flicker_n = False, flicker_n
+-        if flicker:
+-            self._set_flicker()
+-        self.confidence, self.conf_why = None, ""
+-
+-    def _set_flicker(self):
+-        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+-        self.flicker = True
+-        self.confirm_at = (15.0, 30.0, 60.0)
+-        self.min_block = max(self.min_block, 30.0)
+-        self.min_block_low = None
+ 
+     def seg_of(self, t):
+@@ -402,55 +372,11 @@
+         return out
+ 
+-    def _needs_ext(self):
+-        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+-        if not self.hi_ext or self.extended or not self.known:
+-            return False
+-        ix, L = self._labels()
+-        if L[-1]:
+-            return False
+-        hi_i = self.seg_of(self.hi)
+-        if hi_i is None or ix[-1] < hi_i - self.k:
+-            return False
+-        j = len(L) - 1
+-        while j > 0 and not L[j - 1]:
+-            j -= 1
+-        return j == 0 or self.grid[ix[j]] <= self.overrun
+-
+-    def _extend(self):
+-        self.extended = True
+-        self.hi = self.hi_ext
+-        self.max_probes += 2 * self.par
+-
+     def next_wave(self):
+-        wave = self._next_wave()
+-        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+-            self._promo_fallback()
+-        return wave
+-
+-    def _promo_fallback(self):
+-        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+-        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+-        granica z pewnością LOW (przycisk zamiast automatu)."""
+-        b = self.promo_skipped[0]
+-        a, state = self.promo_pairs[b]
+-        prev = self.result
+-        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+-        self.boundary = (a, b)
+-        self.confidence = "LOW"
+-        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+-
+-    def _next_wave(self):
+         if self.result:
+             return []
+         if len(self.asked) >= self.max_probes:
+-            if self._needs_ext():
+-                self._extend()
+-            else:
+-                self.result = (None, "limit", "limit próbek – nie przewijam")
+-                return []
++            self.result = (None, "limit", "limit próbek – nie przewijam")
++            return []
+         wave = self._new(self._plan())[: self.par]
+-        if not wave and not self.result and self._needs_ext():
+-            self._extend()
+-            wave = self._new(self._plan())[: self.par]
+         if not wave and not self.result:
+             labs = self._labels()[1]
+@@ -501,19 +427,4 @@
+         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
+ 
+-    def _flicker_count(self, L):
+-        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+-        n, j = 0, 0
+-        while j < len(L):
+-            if L[j]:
+-                j += 1
+-                continue
+-            k = j
+-            while k < len(L) and not L[k]:
+-                k += 1
+-            if j > 0 and k < len(L):
+-                n += 1
+-            j = k
+-        return n
+-
+     def _plan(self):
+         g, k, so = self.grid, self.k, self.seg_of
+@@ -524,13 +435,9 @@
+             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
+         ix, L = self._labels()
+-        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+-            self._set_flicker()
+-        lab = dict(zip(ix, L))
+         for n in range(len(ix) - 1):
+             a, b = ix[n], ix[n + 1]
+             if L[n] or not L[n + 1] or b in self.rejected:
+                 continue
+-            cmax = max(self.confirm_at)
+-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
++            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+             # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
+             if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
+@@ -539,7 +446,6 @@
+                 continue
+             req = []
+-            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+-                tol = min(7.0, d / 3)
+-                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
++            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
++                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
+             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
+@@ -547,10 +453,8 @@
+             rs = [i for i, l in win if not l]
+             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+-            clean = True
+             if not req:
+                 labs = [True] + [l for _, l in win]
+-                clean = all(labs)
+                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
+-                short = not win or g[win[-1][0]] < g[b] + cmax - 7
++                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                 if sum(labs) < 0.8 * len(labs) or two_r or short:
+                     self.rejected.add(b)
+@@ -570,5 +474,4 @@
+             r_first = ix[j]
+             p_prev = ix[j - 1] if j > 0 else None
+-            low = []
+             if g[b] - g[r_first] < self.min_block:
+                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
+@@ -585,41 +488,13 @@
+                         return pts
+                 # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
+-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+-                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+-                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+-                        or r_first - p_prev > 1):
+-                    self.rejected.add(b)
+-                    continue
+-                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
++                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
++                self.rejected.add(b)
++                continue
+             starts_p = bool(L[0])
+             if starts_p and g[r_first] > self.overrun:
+                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
+                 return []
+-            if self.promo and b not in self.promo_ok:
+-                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+-                r0, r1 = self.promo_range
+-                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+-                req = self._new(rng[::k])
+-                if req:
+-                    return req
+-                lab = dict(zip(*self._labels()))
+-                rs = [i for i in rng if i in lab and not lab[i]]
+-                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+-                if req:
+-                    return req
+-                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+-                    self.promo_skipped.append(b)
+-                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+-                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+-                    continue
+-                self.promo_ok.add(b)
+-                if rs:
+-                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+-            if not clean:
+-                low.append("w oknie potwierdzenia pojedyncze R")
+             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
+             self.boundary = (a, b)
+-            self.confidence = "LOW" if low else "HIGH"
+-            self.conf_why = "; ".join(low)
+             return []
+         if not any(L):                                 # same R: skoki do przodu
+@@ -725,219 +600,2 @@
+         return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
+     return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+-
+-
+-# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+-# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+-# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+-# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+-STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+-
+-
+-def corner_region(fw=0.20, fh=0.20):
+-    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+-    r = np.zeros((H, W), bool)
+-    cw, ch = int(round(W * fw)), int(round(H * fh))
+-    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+-    return r
+-
+-
+-def corner_model(lumas):
+-    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+-    return ChannelModel(lumas, region=corner_region(), min_px=8)
+-
+-
+-def model_thresholds(model, lumas):
+-    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+-    ls = [model.score(g) for g in lumas]
+-    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+-
+-
+-def mask_usable(model, thr, min_median=0.15):
+-    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+-    return bool(model.active) and thr["median"] >= min_median
+-
+-
+-def main_width(model):
+-    if model.main is None:
+-        return 0
+-    y0, y1, x0, x1 = model.comps[model.main]["box"]
+-    return x1 - x0
+-
+-
+-def is_news_bar(model):
+-    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+-    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+-
+-
+-def always_on_frac(learn_scores, thr):
+-    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+-    ls = list(learn_scores)
+-    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+-
+-
+-def is_always_on(learn_scores, thr, frac=0.92):
+-    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+-    return always_on_frac(learn_scores, thr) > frac
+-
+-
+-def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+-    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+-    if len(model.comps) <= n_comps:
+-        return False
+-    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+-    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+-
+-
+-# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+-def _box(g, rows, cols):
+-    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+-    hh, ww = g.shape
+-    ys = np.linspace(0, hh, rows + 1).astype(int)
+-    xs = np.linspace(0, ww, cols + 1).astype(int)
+-    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+-
+-
+-def dhash(g):
+-    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+-    s = _box(np.asarray(g, np.float32), 8, 9)
+-    bits = (s[:, :-1] > s[:, 1:]).flatten()
+-    return int(sum(1 << i for i, b in enumerate(bits) if b))
+-
+-
+-def hamming(a, b):
+-    return bin(a ^ b).count("1")
+-
+-
+-def centre_vec(g):
+-    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+-    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+-    v = _box(c, 27, 48).flatten()
+-    v = v - v.mean()
+-    n = float(np.linalg.norm(v))
+-    return v / n if n > 1e-6 else v
+-
+-
+-BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+-    (re.compile(r"rekla", re.I), "REKLAMA"),
+-    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+-    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+-    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+-    (re.compile(r"informator", re.I), "INFORMATOR"),
+-    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+-    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+-]
+-
+-
+-def bumper_word(text):
+-    for rx, w in BUMPER_WORDS:
+-        if rx.search(text or ""):
+-            return w
+-    return None
+-
+-
+-class BumperLibrary:
+-    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+-
+-    def __init__(self, entries=()):
+-        self.entries = list(entries)
+-
+-    def add(self, g, role, word, src=""):
+-        h, v = dhash(g), centre_vec(g)
+-        for e in self.entries:                           # bez duplikatów tej samej planszy
+-            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+-                e["n"] += 1
+-                return e
+-        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+-        self.entries.append(e)
+-        return e
+-
+-    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+-        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+-        if not self.entries:
+-            return None
+-        h, v = dhash(g), centre_vec(g)
+-        best = None
+-        for e in self.entries:
+-            if roles and e["role"] not in roles:
+-                continue
+-            d = hamming(e["hash"], h)
+-            if d > max_ham:
+-                continue
+-            c = float(np.dot(e["vec"], v))
+-            if c >= min_ncc and (best is None or c > best[1]):
+-                best = (e, c)
+-        return best[0] if best else None
+-
+-    def roles(self):
+-        return sorted({e["role"] for e in self.entries})
+-
+-
+-def bumper_role(word, logo_before, logo_after):
+-    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+-    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+-    if word in ("ZA_CHWILE", "PROMOCJA"):
+-        return "PROMO_END"
+-    if logo_after is True:
+-        return "AD_END"
+-    if logo_after is False:
+-        return "AD_START"
+-    return None
+-
+-
+-# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+-def hist32(g):
+-    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+-    return h / max(1.0, h.sum())
+-
+-
+-def chi2(h1, h2):
+-    s = h1 + h2
+-    m = s > 0
+-    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+-
+-
+-def hard_cuts(frames, thr=0.25):
+-    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+-    out = []
+-    hs = [(t, hist32(g)) for t, g in frames]
+-    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+-        c = chi2(h0, h1)
+-        if c >= thr:
+-            out.append((t1, c))
+-    return out
+-
+-
+-# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+-def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+-            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+-    """→ (lądowanie, t_logo, powód, pewność).
+-
+-    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+-    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+-      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+-      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+-          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+-      P3: t_rise − 8 s → LOW.
+-    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+-    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+-    if t_logo is None:
+-        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+-    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+-    if news:
+-        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+-        if p1:
+-            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+-        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+-        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+-        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+-        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+-              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+-        if p2:
+-            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+-        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+-    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+-    if p1:
+-        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+-    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+-                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+-    return landing, t_logo2, why, None
 ===== KONIEC: prototype/exp_noyadif/adskip_detect.py =====
 
 
@@ -5848,16 +7452,21 @@ sys.exit(0 if ok else 1)
 +
  # ───────────────────────────────── maska kanału ─────────────────────────────────
  class ChannelModel:
-@@ -176,6 +176,6 @@
+@@ -175,10 +175,7 @@
+     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
  
-     def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+-        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
 -        G_all = np.stack([gradients(g)[2] for g in lumas])
 -        E = G_all > LEARN_EDGE
+-        if region is not None:
+-            E = E & region
++    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
 +        feats = [gradients(g) for g in lumas]
 +        E = np.stack([f[2] > LEARN_EDGE for f in feats])
          self.n_learn = len(lumas)
          # etap 1: maska wstępna i odrzucenie klatek z reklam
-@@ -204,12 +204,12 @@
+@@ -207,12 +204,12 @@
              box = (max(0, ys.min() - 2), min(H, ys.max() + 3), max(0, xs.min() - 2), min(W, xs.max() + 3))
              y0, y1, x0, x1 = box
 -            mags = G_all[keep, y0:y1, x0:x1].mean(axis=0)
@@ -5877,14 +7486,14 @@ sys.exit(0 if ok else 1)
 +                               "persist": float(p[c].mean()), "ori2": np.arctan2(s2, c2)})
          self.mask = np.zeros((H, W), bool)
          for c in self.comps:
-@@ -219,6 +219,4 @@
+@@ -222,6 +219,4 @@
          stable = [i for i in order if self.comps[i]["persist"] >= 0.9 and i != self.main]
          self.stable = stable[:3]
 -        # oceniane są tylko składowe „mainbest”: główna + do 3 stabilnych
 -        self.active = ([self.comps[self.main]] + [self.comps[i] for i in self.stable]) if self.main is not None else []
  
      @staticmethod
-@@ -238,24 +236,33 @@
+@@ -241,24 +236,33 @@
          return m
  
 -    def score(self, g):
@@ -5937,7 +7546,7 @@ sys.exit(0 if ok else 1)
 +        return float(max([v[self.main]] + [v[i] for i in self.stable]))
  
      def summary(self):
-@@ -270,21 +277,17 @@
+@@ -273,21 +277,17 @@
      """Progi z wyników klatek uczących. programme_scores = wyniki klatek uznanych za program."""
      med = float(np.median(programme_scores)) if len(programme_scores) else 0.0
 -    return {"median": med, "enter": 0.50 * med, "exit": 0.30 * med}
@@ -5968,7 +7577,7 @@ sys.exit(0 if ok else 1)
 +        elif state and s <= exit_:
              state = False
          elif not state and s >= enter:
-@@ -307,31 +310,23 @@
+@@ -310,39 +310,23 @@
      Fala 1 = m−k, m, m+k, m+2k (m = fragment z medianą przesunięcia kanału M; na zimno M = 0).
      Przejście R→P → zawężanie do sąsiednich fragmentów, potwierdzenie pełnych `confirm` s za przejściem
 -    (≥ 80% P, bez dwóch sąsiednich fragmentów R; każda próbka R w oknie dostaje sprawdzenie obu
@@ -5991,7 +7600,15 @@ sys.exit(0 if ok else 1)
 +    lo = −120 s: przejście 2,5 min przed EPG (TVP Info 5.12) to koniec poprzedniego programu."""
  
      def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
--                 overrun=180.0, min_block=15.0, max_probes=None):
+-                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+-                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+-        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+-        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+-        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+-        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+-        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+-        zapowiedzi z logo, szukaj dalej;
+-        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
 +                 overrun=180.0, min_block=15.0, max_probes=28, fine_gap=1):
          self.grid = list(grid)
          diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
@@ -6008,7 +7625,28 @@ sys.exit(0 if ok else 1)
 -        self.failed = set()           # fragmenty, których nie udało się pobrać/zdekodować (stan „nieznany”)
          self.asked = set()
          self.rounds = 0
-@@ -354,23 +349,14 @@
+@@ -350,20 +334,4 @@
+         self.boundary = None
+         self.rejected = set()
+-        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+-        self.min_block_low = min_block_low
+-        self.hi_ext, self.extended = hi_ext, False
+-        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+-        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+-        self.flicker, self.flicker_n = False, flicker_n
+-        if flicker:
+-            self._set_flicker()
+-        self.confidence, self.conf_why = None, ""
+-
+-    def _set_flicker(self):
+-        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+-        self.flicker = True
+-        self.confirm_at = (15.0, 30.0, 60.0)
+-        self.min_block = max(self.min_block, 30.0)
+-        self.min_block_low = None
+ 
+     def seg_of(self, t):
+@@ -381,76 +349,23 @@
  
      def _ok(self, i):
 -        return (i is not None and 0 <= i < len(self.grid) and i not in self.failed
@@ -6036,7 +7674,62 @@ sys.exit(0 if ok else 1)
 +                out.append(i)
          return out
  
-@@ -392,37 +378,14 @@
+-    def _needs_ext(self):
+-        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+-        if not self.hi_ext or self.extended or not self.known:
+-            return False
+-        ix, L = self._labels()
+-        if L[-1]:
+-            return False
+-        hi_i = self.seg_of(self.hi)
+-        if hi_i is None or ix[-1] < hi_i - self.k:
+-            return False
+-        j = len(L) - 1
+-        while j > 0 and not L[j - 1]:
+-            j -= 1
+-        return j == 0 or self.grid[ix[j]] <= self.overrun
+-
+-    def _extend(self):
+-        self.extended = True
+-        self.hi = self.hi_ext
+-        self.max_probes += 2 * self.par
+-
+     def next_wave(self):
+-        wave = self._next_wave()
+-        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+-            self._promo_fallback()
+-        return wave
+-
+-    def _promo_fallback(self):
+-        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+-        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+-        granica z pewnością LOW (przycisk zamiast automatu)."""
+-        b = self.promo_skipped[0]
+-        a, state = self.promo_pairs[b]
+-        prev = self.result
+-        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+-        self.boundary = (a, b)
+-        self.confidence = "LOW"
+-        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+-
+-    def _next_wave(self):
+         if self.result:
+             return []
+         if len(self.asked) >= self.max_probes:
+-            if self._needs_ext():
+-                self._extend()
+-            else:
+-                self.result = (None, "limit", "limit próbek – nie przewijam")
+-                return []
++            self.result = (None, "limit", "limit próbek – nie przewijam")
++            return []
+         wave = self._new(self._plan())[: self.par]
+-        if not wave and not self.result and self._needs_ext():
+-            self._extend()
+-            wave = self._new(self._plan())[: self.par]
+         if not wave and not self.result:
+             labs = self._labels()[1]
+@@ -463,56 +378,18 @@
          return wave
  
 -    def _jump(self, last_i):
@@ -6084,12 +7777,37 @@ sys.exit(0 if ok else 1)
 +        return [free[round(j * (len(free) - 1) / (self.par - 1))] for j in range(self.par)]
  
      def _labels(self):
-@@ -440,11 +403,5 @@
+         ix = sorted(self.known)
+         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
+-
+-    def _flicker_count(self, L):
+-        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+-        n, j = 0, 0
+-        while j < len(L):
+-            if L[j]:
+-                j += 1
+-                continue
+-            k = j
+-            while k < len(L) and not L[k]:
+-                k += 1
+-            if j > 0 and k < len(L):
+-                n += 1
+-            j = k
+-        return n
+ 
+     def _plan(self):
+@@ -524,43 +401,32 @@
+             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
+         ix, L = self._labels()
+-        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+-            self._set_flicker()
+-        lab = dict(zip(ix, L))
          for n in range(len(ix) - 1):
              a, b = ix[n], ix[n + 1]
 -            if L[n] or not L[n + 1] or b in self.rejected:
 -                continue
--            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+-            cmax = max(self.confirm_at)
+-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
 -            # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
 -            if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
 -                   for j in range(len(win) - 1)):
@@ -6097,18 +7815,25 @@ sys.exit(0 if ok else 1)
 +            if L[n] or not L[n + 1] or (a, b) in self.rejected:
                  continue
              req = []
-@@ -454,20 +411,22 @@
+-            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+-                tol = min(7.0, d / 3)
+-                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
++            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
++                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
              # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
              # fragmenty, nie sąsiednie próbki; przy rzadkich próbkach 3-fragmentowy blok wyglądał jak 1 R)
 -            rs = [i for i, l in win if not l]
 +            rs = [i for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7 and not l]
              req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+-            clean = True
              if not req:
 -                labs = [True] + [l for _, l in win]
+-                clean = all(labs)
 +                after = [(g[i], l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
 +                labs = [True] + [l for _, l in after]
                  two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
--                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+-                short = not win or g[win[-1][0]] < g[b] + cmax - 7
 +                short = not after or after[-1][0] < g[b] + self.confirm - 7
 +                if sum(labs) < 0.8 * len(labs) and not two_r and not short:
 +                    fill = self._new(self._fill(b, g[b] + self.confirm, ix))
@@ -6129,7 +7854,13 @@ sys.exit(0 if ok else 1)
 +                return req + [p for p in pts if a < p < b]
              if req:
                  return req
-@@ -482,15 +441,10 @@
+@@ -570,5 +436,4 @@
+             r_first = ix[j]
+             p_prev = ix[j - 1] if j > 0 else None
+-            low = []
+             if g[b] - g[r_first] < self.min_block:
+                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
+@@ -576,67 +441,23 @@
                      if chk:
                          return chk
 -                    self.rejected.add(b)               # krawędź okna – nie da się potwierdzić bloku
@@ -6142,13 +7873,46 @@ sys.exit(0 if ok else 1)
 -                    if pts:
 -                        return pts
 -                # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
--                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
--                self.rejected.add(b)
+-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+-                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+-                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+-                        or r_first - p_prev > 1):
+-                    self.rejected.add(b)
+-                    continue
+-                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
 +                    return sorted({p_prev + max(1, round((r_first - p_prev) * (u + 1) / (q + 1))) for u in range(q)})
 +                self.rejected.add((a, b))              # krótki spadek (ciemna/jasna scena), nie blok reklam
-                 continue
++                continue
              starts_p = bool(L[0])
-@@ -502,19 +456,8 @@
+             if starts_p and g[r_first] > self.overrun:
+                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
+                 return []
+-            if self.promo and b not in self.promo_ok:
+-                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+-                r0, r1 = self.promo_range
+-                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+-                req = self._new(rng[::k])
+-                if req:
+-                    return req
+-                lab = dict(zip(*self._labels()))
+-                rs = [i for i in rng if i in lab and not lab[i]]
+-                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+-                if req:
+-                    return req
+-                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+-                    self.promo_skipped.append(b)
+-                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+-                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+-                    continue
+-                self.promo_ok.add(b)
+-                if rs:
+-                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+-            if not clean:
+-                low.append("w oknie potwierdzenia pojedyncze R")
+             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
+             self.boundary = (a, b)
+-            self.confidence = "LOW" if low else "HIGH"
+-            self.conf_why = "; ".join(low)
              return []
          if not any(L):                                 # same R: skoki do przodu
 -            return self._jump(ix[-1])
@@ -6172,7 +7936,7 @@ sys.exit(0 if ok else 1)
 +            req = self._new([i0 - k, i0 - 2 * k] + ([i1 + k, i1 + 2 * k] if g[i1] < self.overrun else []))
              if not req:
                  self.result = (None, "samo P", "logo przez całe okno – program już trwa, nie przewijam")
-@@ -524,64 +467,17 @@
+@@ -646,64 +467,17 @@
              self.result = (None, "samo P", "logo znika dopiero po EPG+%d s – przerwa w programie" % self.overrun)
              return []
 -        return self._jump(ix[-1])
@@ -6242,7 +8006,7 @@ sys.exit(0 if ok else 1)
 +        kończąca blok), bo krótka cisza 0,2–0,5 s to zwykle przerwa MIĘDZY spotami (TV4 5.12: cisza
          0,4 s 12 s przed logo, wylądowałoby w środku reklam).
      Ląduje na końcu OSTATNIEGO kandydata; bez kandydatów 1,5 s przed t_logo (lepiej pokazać 2 s
-@@ -589,11 +485,14 @@
+@@ -711,11 +485,14 @@
      before = 15 s, a nie 3 s: czołówka programu bywa bez oprawy kanału (TVN 24 „Tak jest”: plansza
      „reklama” i czerń do +6,0 s (4,3 s), czołówka 12 s bez belki, belka od +18,5 s)."""
 -    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
@@ -6260,12 +8024,229 @@ sys.exit(0 if ok else 1)
 +        if s > t_logo + after or e < t_logo - before:
              continue
          if e >= t_logo - near or e - s >= strong:
-@@ -601,4 +500,4 @@
+@@ -723,221 +500,4 @@
      if cands:
          x = max(min(e, t_logo + after) for e in cands)
 -        return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
 +        return max(x, t_logo - before), t_logo, "koniec ciszy/czerni"
      return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+-
+-
+-# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+-# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+-# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+-# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+-STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+-
+-
+-def corner_region(fw=0.20, fh=0.20):
+-    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+-    r = np.zeros((H, W), bool)
+-    cw, ch = int(round(W * fw)), int(round(H * fh))
+-    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+-    return r
+-
+-
+-def corner_model(lumas):
+-    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+-    return ChannelModel(lumas, region=corner_region(), min_px=8)
+-
+-
+-def model_thresholds(model, lumas):
+-    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+-    ls = [model.score(g) for g in lumas]
+-    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+-
+-
+-def mask_usable(model, thr, min_median=0.15):
+-    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+-    return bool(model.active) and thr["median"] >= min_median
+-
+-
+-def main_width(model):
+-    if model.main is None:
+-        return 0
+-    y0, y1, x0, x1 = model.comps[model.main]["box"]
+-    return x1 - x0
+-
+-
+-def is_news_bar(model):
+-    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+-    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+-
+-
+-def always_on_frac(learn_scores, thr):
+-    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+-    ls = list(learn_scores)
+-    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+-
+-
+-def is_always_on(learn_scores, thr, frac=0.92):
+-    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+-    return always_on_frac(learn_scores, thr) > frac
+-
+-
+-def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+-    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+-    if len(model.comps) <= n_comps:
+-        return False
+-    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+-    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+-
+-
+-# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+-def _box(g, rows, cols):
+-    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+-    hh, ww = g.shape
+-    ys = np.linspace(0, hh, rows + 1).astype(int)
+-    xs = np.linspace(0, ww, cols + 1).astype(int)
+-    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+-
+-
+-def dhash(g):
+-    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+-    s = _box(np.asarray(g, np.float32), 8, 9)
+-    bits = (s[:, :-1] > s[:, 1:]).flatten()
+-    return int(sum(1 << i for i, b in enumerate(bits) if b))
+-
+-
+-def hamming(a, b):
+-    return bin(a ^ b).count("1")
+-
+-
+-def centre_vec(g):
+-    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+-    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+-    v = _box(c, 27, 48).flatten()
+-    v = v - v.mean()
+-    n = float(np.linalg.norm(v))
+-    return v / n if n > 1e-6 else v
+-
+-
+-BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+-    (re.compile(r"rekla", re.I), "REKLAMA"),
+-    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+-    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+-    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+-    (re.compile(r"informator", re.I), "INFORMATOR"),
+-    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+-    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+-]
+-
+-
+-def bumper_word(text):
+-    for rx, w in BUMPER_WORDS:
+-        if rx.search(text or ""):
+-            return w
+-    return None
+-
+-
+-class BumperLibrary:
+-    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+-
+-    def __init__(self, entries=()):
+-        self.entries = list(entries)
+-
+-    def add(self, g, role, word, src=""):
+-        h, v = dhash(g), centre_vec(g)
+-        for e in self.entries:                           # bez duplikatów tej samej planszy
+-            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+-                e["n"] += 1
+-                return e
+-        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+-        self.entries.append(e)
+-        return e
+-
+-    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+-        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+-        if not self.entries:
+-            return None
+-        h, v = dhash(g), centre_vec(g)
+-        best = None
+-        for e in self.entries:
+-            if roles and e["role"] not in roles:
+-                continue
+-            d = hamming(e["hash"], h)
+-            if d > max_ham:
+-                continue
+-            c = float(np.dot(e["vec"], v))
+-            if c >= min_ncc and (best is None or c > best[1]):
+-                best = (e, c)
+-        return best[0] if best else None
+-
+-    def roles(self):
+-        return sorted({e["role"] for e in self.entries})
+-
+-
+-def bumper_role(word, logo_before, logo_after):
+-    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+-    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+-    if word in ("ZA_CHWILE", "PROMOCJA"):
+-        return "PROMO_END"
+-    if logo_after is True:
+-        return "AD_END"
+-    if logo_after is False:
+-        return "AD_START"
+-    return None
+-
+-
+-# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+-def hist32(g):
+-    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+-    return h / max(1.0, h.sum())
+-
+-
+-def chi2(h1, h2):
+-    s = h1 + h2
+-    m = s > 0
+-    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+-
+-
+-def hard_cuts(frames, thr=0.25):
+-    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+-    out = []
+-    hs = [(t, hist32(g)) for t, g in frames]
+-    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+-        c = chi2(h0, h1)
+-        if c >= thr:
+-            out.append((t1, c))
+-    return out
+-
+-
+-# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+-def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+-            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+-    """→ (lądowanie, t_logo, powód, pewność).
+-
+-    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+-    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+-      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+-      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+-          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+-      P3: t_rise − 8 s → LOW.
+-    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+-    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+-    if t_logo is None:
+-        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+-    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+-    if news:
+-        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+-        if p1:
+-            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+-        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+-        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+-        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+-        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+-              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+-        if p2:
+-            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+-        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+-    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+-    if p1:
+-        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+-    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+-                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+-    return landing, t_logo2, why, None
 ===== KONIEC: prototype/frozen_holdout/adskip_detect.py =====
 
 
@@ -6292,6 +8273,442 @@ sys.exit(0 if ok else 1)
 -# i stanem, dekodowanie klatki 181 → 122 ms (mediana). Dawniej: ...,yadif=mode=0:parity=-1:deint=1
 -VF_KEY = "select='eq(pict_type,I)'"
 +VF_KEY = "select='eq(pict_type,I)',yadif=mode=0:parity=-1:deint=1"
+ 
+ 
+@@ -175,10 +172,7 @@
+     wtedy napisy programu, plakietki „premiera” i piktogramy wieku odpadają same."""
+ 
+-    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12, region=None):
+-        """region: mapa logiczna H×W, poza którą maski nie ma (v2: zapasowa maska narożna)."""
++    def __init__(self, lumas, pre_persist=0.45, keep_frac=0.6, persist=0.80, min_px=12):
+         G_all = np.stack([gradients(g)[2] for g in lumas])
+         E = G_all > LEARN_EDGE
+-        if region is not None:
+-            E = E & region
+         self.n_learn = len(lumas)
+         # etap 1: maska wstępna i odrzucenie klatek z reklam
+@@ -325,13 +319,5 @@
+ 
+     def __init__(self, grid, enter, exit_, M=0.0, par=4, step=20.0, confirm=60.0, lo=-120.0, hi=600.0,
+-                 overrun=180.0, min_block=15.0, max_probes=None, confirm_at=None, min_block_low=None,
+-                 hi_ext=None, promo=False, promo_range=(60.0, 150.0), flicker=False, flicker_n=None):
+-        """v2 (wszystkie domyślnie wyłączone, wtedy zachowanie jak v1):
+-        confirm_at: punkty potwierdzenia [s za przejściem] zamiast (confirm/2, confirm);
+-        min_block_low: blok krótszy niż min_block, ale ≥ min_block_low, jest przyjmowany z pewnością LOW;
+-        hi_ext: leniwe przedłużenie okna w prawo (rekomendacja #5), gdy ostatnia próbka przy `hi` to wciąż R;
+-        promo: profil PROMO_WITH_LOGO (#2) – po przejściu R→P sprawdź +60…+150 s; blok R tam = to były
+-        zapowiedzi z logo, szukaj dalej;
+-        flicker: bramka migotania (#1) od początku; flicker_n: tyle osobnych P→R→P włącza ją w trakcie."""
++                 overrun=180.0, min_block=15.0, max_probes=None):
+         self.grid = list(grid)
+         diffs = sorted(y - x for x, y in zip(self.grid, self.grid[1:]))
+@@ -350,20 +336,4 @@
+         self.boundary = None
+         self.rejected = set()
+-        self.confirm_at = tuple(confirm_at) if confirm_at else (confirm / 2, confirm)
+-        self.min_block_low = min_block_low
+-        self.hi_ext, self.extended = hi_ext, False
+-        self.promo, self.promo_range, self.promo_ok, self.promo_skipped = promo, promo_range, set(), []
+-        self.promo_pairs = {}         # b → (a, stan): granice odrzucone jako „zapowiedzi z logo”
+-        self.flicker, self.flicker_n = False, flicker_n
+-        if flicker:
+-            self._set_flicker()
+-        self.confidence, self.conf_why = None, ""
+-
+-    def _set_flicker(self):
+-        """Bramka migotania: 3 punkty potwierdzenia (+15, +30, +60 s), blok ≥ 30 s, bez bloków LOW."""
+-        self.flicker = True
+-        self.confirm_at = (15.0, 30.0, 60.0)
+-        self.min_block = max(self.min_block, 30.0)
+-        self.min_block_low = None
+ 
+     def seg_of(self, t):
+@@ -402,55 +372,11 @@
+         return out
+ 
+-    def _needs_ext(self):
+-        """#5: ostatnia próbka przy `hi` to wciąż R, a blok zaczął się przed EPG+overrun (albo wszystko R)."""
+-        if not self.hi_ext or self.extended or not self.known:
+-            return False
+-        ix, L = self._labels()
+-        if L[-1]:
+-            return False
+-        hi_i = self.seg_of(self.hi)
+-        if hi_i is None or ix[-1] < hi_i - self.k:
+-            return False
+-        j = len(L) - 1
+-        while j > 0 and not L[j - 1]:
+-            j -= 1
+-        return j == 0 or self.grid[ix[j]] <= self.overrun
+-
+-    def _extend(self):
+-        self.extended = True
+-        self.hi = self.hi_ext
+-        self.max_probes += 2 * self.par
+-
+     def next_wave(self):
+-        wave = self._next_wave()
+-        if not wave and self.result and self.result[0] is None and self.promo_skipped:
+-            self._promo_fallback()
+-        return wave
+-
+-    def _promo_fallback(self):
+-        """PROMO_WITH_LOGO bez drugiej granicy: blok R w +60…+150 s był przerwą wewnątrz programu
+-        (np. plansza sponsora), nie końcem zapowiedzi. Zamiast „nie przewijam” – pierwsza odrzucona
+-        granica z pewnością LOW (przycisk zamiast automatu)."""
+-        b = self.promo_skipped[0]
+-        a, state = self.promo_pairs[b]
+-        prev = self.result
+-        self.result = (b, state, "przejście reklamy → program (PROMO: dalszej granicy brak – pierwsza)")
+-        self.boundary = (a, b)
+-        self.confidence = "LOW"
+-        self.conf_why = "PROMO: po odrzuceniu pierwszej granicy %s (%s)" % (prev[1], prev[2])
+-
+-    def _next_wave(self):
+         if self.result:
+             return []
+         if len(self.asked) >= self.max_probes:
+-            if self._needs_ext():
+-                self._extend()
+-            else:
+-                self.result = (None, "limit", "limit próbek – nie przewijam")
+-                return []
++            self.result = (None, "limit", "limit próbek – nie przewijam")
++            return []
+         wave = self._new(self._plan())[: self.par]
+-        if not wave and not self.result and self._needs_ext():
+-            self._extend()
+-            wave = self._new(self._plan())[: self.par]
+         if not wave and not self.result:
+             labs = self._labels()[1]
+@@ -501,19 +427,4 @@
+         return ix, hysteresis([self.known[i] for i in ix], self.enter, self.exit)
+ 
+-    def _flicker_count(self, L):
+-        """Liczba osobnych P→R→P (ciąg R z P po obu stronach) w etykietach próbek."""
+-        n, j = 0, 0
+-        while j < len(L):
+-            if L[j]:
+-                j += 1
+-                continue
+-            k = j
+-            while k < len(L) and not L[k]:
+-                k += 1
+-            if j > 0 and k < len(L):
+-                n += 1
+-            j = k
+-        return n
+-
+     def _plan(self):
+         g, k, so = self.grid, self.k, self.seg_of
+@@ -524,13 +435,9 @@
+             return [m + j * k for j in range(-1, max(4, self.par) - 1)]   # par=4: m−k…m+2k; par=8: m−k…m+6k
+         ix, L = self._labels()
+-        if self.flicker_n and not self.flicker and self._flicker_count(L) >= self.flicker_n:
+-            self._set_flicker()
+-        lab = dict(zip(ix, L))
+         for n in range(len(ix) - 1):
+             a, b = ix[n], ix[n + 1]
+             if L[n] or not L[n + 1] or b in self.rejected:
+                 continue
+-            cmax = max(self.confirm_at)
+-            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + cmax + 7]
++            win = [(i, l) for i, l in zip(ix, L) if g[b] < g[i] <= g[b] + self.confirm + 7]
+             # wczesne odrzucenie: w oknie potwierdzenia są już dwa sąsiednie fragmenty R
+             if any(not win[j][1] and not win[j + 1][1] and win[j + 1][0] - win[j][0] == 1
+@@ -539,7 +446,6 @@
+                 continue
+             req = []
+-            for d in self.confirm_at:                          # punkty potwierdzenia za przejściem
+-                tol = min(7.0, d / 3)
+-                if not any(g[b] + d - tol <= g[i] <= g[b] + d + tol for i in ix):
++            for d in (self.confirm / 2, self.confirm):           # pełne `confirm` s za przejściem
++                if not any(g[b] + d - 7 <= g[i] <= g[b] + d + 7 for i in ix):
+                     req.append(so(g[b] + d))
+             # każda próbka R w oknie potwierdzenia: sprawdź sąsiednie fragmenty („dwa R z rzędu” = sąsiednie
+@@ -547,10 +453,8 @@
+             rs = [i for i, l in win if not l]
+             req = self._new(req + [j for i in rs for j in (i - 1, i + 1) if j > b])
+-            clean = True
+             if not req:
+                 labs = [True] + [l for _, l in win]
+-                clean = all(labs)
+                 two_r = any(not labs[j] and not labs[j + 1] for j in range(len(labs) - 1))
+-                short = not win or g[win[-1][0]] < g[b] + cmax - 7
++                short = not win or g[win[-1][0]] < g[b] + self.confirm - 7
+                 if sum(labs) < 0.8 * len(labs) or two_r or short:
+                     self.rejected.add(b)
+@@ -570,5 +474,4 @@
+             r_first = ix[j]
+             p_prev = ix[j - 1] if j > 0 else None
+-            low = []
+             if g[b] - g[r_first] < self.min_block:
+                 if p_prev is None:                     # brak próbki przed blokiem: sprawdź fragment,
+@@ -585,41 +488,13 @@
+                         return pts
+                 # krótki spadek (ciemna/jasna scena), nie blok reklam; albo długości bloku nie da się
+-                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać.
+-                # v2: blok min_block_low…min_block s (zwykle 2 fragmenty) przyjęty z pewnością LOW
+-                if (self.min_block_low is None or g[b] - g[r_first] < self.min_block_low
+-                        or r_first - p_prev > 1):
+-                    self.rejected.add(b)
+-                    continue
+-                low.append("krótki blok %.0f s" % (g[b] - g[r_first]))
++                # sprawdzić (fragmenty przed blokiem nieudane) – wtedy bezpieczniej nie przewijać
++                self.rejected.add(b)
++                continue
+             starts_p = bool(L[0])
+             if starts_p and g[r_first] > self.overrun:
+                 self.result = (None, "samo P", "blok bez logo zaczyna się po EPG+%d s – to przerwa w programie" % self.overrun)
+                 return []
+-            if self.promo and b not in self.promo_ok:
+-                # PROMO_WITH_LOGO: czy w +60…+150 s za przejściem jest jeszcze blok R (≥ 2 sąsiednie fragmenty)?
+-                r0, r1 = self.promo_range
+-                rng = [i for i in range(b + 1, len(g)) if g[b] + r0 <= g[i] <= g[b] + r1 and self._ok(i)]
+-                req = self._new(rng[::k])
+-                if req:
+-                    return req
+-                lab = dict(zip(*self._labels()))
+-                rs = [i for i in rng if i in lab and not lab[i]]
+-                req = self._new([j for i in rs for j in (i - 1, i + 1)])
+-                if req:
+-                    return req
+-                if any(i + 1 in lab and not lab[i + 1] for i in rs):
+-                    self.promo_skipped.append(b)
+-                    self.promo_pairs[b] = (a, "P→R→P" if starts_p else "R→P")
+-                    self.rejected.add(b)               # pierwsze przejście = zapowiedzi z logo; szukaj dalej
+-                    continue
+-                self.promo_ok.add(b)
+-                if rs:
+-                    low.append("pojedyncze R w +60…+150 s (możliwe zapowiedzi)")
+-            if not clean:
+-                low.append("w oknie potwierdzenia pojedyncze R")
+             self.result = (b, "P→R→P" if starts_p else "R→P", "przejście reklamy → program")
+             self.boundary = (a, b)
+-            self.confidence = "LOW" if low else "HIGH"
+-            self.conf_why = "; ".join(low)
+             return []
+         if not any(L):                                 # same R: skoki do przodu
+@@ -725,219 +600,2 @@
+         return max(x, t_rise - before), t_logo, "koniec ciszy/czerni"
+     return t_logo - default_back, t_logo, "brak ciszy/czerni: %.1f s przed logo" % default_back
+-
+-
+-# ═════════════════════════════ v2 (analiza zewnętrzna „AdSkip v2”, 6.12.2026) ═════════════════════════════
+-# Profilowany detektor: strażnik pustej maski + maska narożna (#1), bramka migotania (#1), profile kanału
+-# STD_LOGO / PROMO_WITH_LOGO / ALWAYS_ON_LOGO / NEWS_BAR (#2, #3), plansze (bumpery) uczone OCR w tle (#2),
+-# leniwa granica (#4), przedłużenie okna do +900 s (#5, w StartPlanner), pewność HIGH/LOW (#6).
+-STD, PROMO, ALWAYS, NEWS = "STD_LOGO", "PROMO_WITH_LOGO", "ALWAYS_ON_LOGO", "NEWS_BAR"
+-
+-
+-def corner_region(fw=0.20, fh=0.20):
+-    """4 narożniki 0,20 W × 0,20 H (tam stoją logo kanałów i znaczki transmisji)."""
+-    r = np.zeros((H, W), bool)
+-    cw, ch = int(round(W * fw)), int(round(H * fh))
+-    r[:ch, :cw] = r[:ch, -cw:] = r[-ch:, :cw] = r[-ch:, -cw:] = True
+-    return r
+-
+-
+-def corner_model(lumas):
+-    """Zapasowa maska narożna z 8–10 klatek bieżącego programu (+10…+45 min od EPG), min_px = 8."""
+-    return ChannelModel(lumas, region=corner_region(), min_px=8)
+-
+-
+-def model_thresholds(model, lumas):
+-    """Progi jak w adprobe: wyniki klatek uczących, mediana z klatek zachowanych jako program."""
+-    ls = [model.score(g) for g in lumas]
+-    return thresholds(ls, [ls[k] for k in model.kept] if model.kept else ls), ls
+-
+-
+-def mask_usable(model, thr, min_median=0.15):
+-    """#1 strażnik pustej/słabej maski: bez aktywnych składowych albo mediana < 0,15 → nie ma czym szukać."""
+-    return bool(model.active) and thr["median"] >= min_median
+-
+-
+-def main_width(model):
+-    if model.main is None:
+-        return 0
+-    y0, y1, x0, x1 = model.comps[model.main]["box"]
+-    return x1 - x0
+-
+-
+-def is_news_bar(model):
+-    """#3: belka informacyjna – maska > 1800 px albo główna składowa szersza niż 0,5 W."""
+-    return int(model.mask.sum()) > 1800 or main_width(model) > 0.5 * W
+-
+-
+-def always_on_frac(learn_scores, thr):
+-    """Odsetek klatek uczących (30 z 3 h) z wynikiem > 0,5 × mediana (= próg enter)."""
+-    ls = list(learn_scores)
+-    return sum(x > 0.5 * thr["median"] for x in ls) / len(ls) if ls else 0.0
+-
+-
+-def is_always_on(learn_scores, thr, frac=0.92):
+-    """#2 ALWAYS_ON_LOGO: > 92 % klatek uczących z logo (jak Comskip logo_percentile 0,92): logo także na reklamach."""
+-    return always_on_frac(learn_scores, thr) > frac
+-
+-
+-def flicker_static(model, learn_scores, n_comps=10, cv=0.35):
+-    """#1 bramka migotania (statyczna): > 10 rozproszonych składowych i duży rozrzut wyników klatek programu."""
+-    if len(model.comps) <= n_comps:
+-        return False
+-    ps = np.array([learn_scores[k] for k in model.kept] if model.kept else learn_scores, float)
+-    return len(ps) > 3 and float(np.std(ps)) / max(1e-6, float(np.median(ps))) > cv
+-
+-
+-# ─────────────────────────── plansze (bumpery): dHash + NCC środka ───────────────────────────
+-def _box(g, rows, cols):
+-    """Średnie w blokach (rows × cols) – skalowanie „area” bez zależności od PIL."""
+-    hh, ww = g.shape
+-    ys = np.linspace(0, hh, rows + 1).astype(int)
+-    xs = np.linspace(0, ww, cols + 1).astype(int)
+-    return np.array([[g[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].mean() for c in range(cols)] for r in range(rows)])
+-
+-
+-def dhash(g):
+-    """64-bitowy dHash: obraz 9×8, bit = jaśniejszy od prawego sąsiada."""
+-    s = _box(np.asarray(g, np.float32), 8, 9)
+-    bits = (s[:, :-1] > s[:, 1:]).flatten()
+-    return int(sum(1 << i for i, b in enumerate(bits) if b))
+-
+-
+-def hamming(a, b):
+-    return bin(a ^ b).count("1")
+-
+-
+-def centre_vec(g):
+-    """Środek kadru (50 % × 50 %) 27×48, wyzerowana średnia, norma 1 (do NCC)."""
+-    c = np.asarray(g, np.float32)[H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+-    v = _box(c, 27, 48).flatten()
+-    v = v - v.mean()
+-    n = float(np.linalg.norm(v))
+-    return v / n if n > 1e-6 else v
+-
+-
+-BUMPER_WORDS = [  # słownik plansz (rekomendacja #2) → rola wstępna
+-    (re.compile(r"rekla", re.I), "REKLAMA"),
+-    (re.compile(r"og[łl]oszeni\w*\s+nadawc|nadawcy", re.I), "OGLOSZENIE_NADAWCY"),
+-    (re.compile(r"og[łl]oszeni\w*\s+spo[łl]", re.I), "OGLOSZENIE_SPOLECZNE"),
+-    (re.compile(r"program\w*\s+promocyj|autopromo", re.I), "PROMOCJA"),
+-    (re.compile(r"informator", re.I), "INFORMATOR"),
+-    (re.compile(r"ostrze[żz]", re.I), "OSTRZEZENIE"),
+-    (re.compile(r"za\s+chwil", re.I), "ZA_CHWILE"),
+-]
+-
+-
+-def bumper_word(text):
+-    for rx, w in BUMPER_WORDS:
+-        if rx.search(text or ""):
+-            return w
+-    return None
+-
+-
+-class BumperLibrary:
+-    """Pamięć plansz kanału: wpis = dHash + wektor środka + rola (AD_START, AD_END, PROMO_END) + słowo."""
+-
+-    def __init__(self, entries=()):
+-        self.entries = list(entries)
+-
+-    def add(self, g, role, word, src=""):
+-        h, v = dhash(g), centre_vec(g)
+-        for e in self.entries:                           # bez duplikatów tej samej planszy
+-            if hamming(e["hash"], h) <= 6 and float(np.dot(e["vec"], v)) >= 0.9 and e["role"] == role:
+-                e["n"] += 1
+-                return e
+-        e = {"hash": h, "vec": v, "role": role, "word": word, "src": src, "n": 1}
+-        self.entries.append(e)
+-        return e
+-
+-    def match(self, g, max_ham=10, min_ncc=0.80, roles=None):
+-        """Najlepiej pasujący wpis albo None (Hamming ≤ 10 i NCC środka ≥ 0,80)."""
+-        if not self.entries:
+-            return None
+-        h, v = dhash(g), centre_vec(g)
+-        best = None
+-        for e in self.entries:
+-            if roles and e["role"] not in roles:
+-                continue
+-            d = hamming(e["hash"], h)
+-            if d > max_ham:
+-                continue
+-            c = float(np.dot(e["vec"], v))
+-            if c >= min_ncc and (best is None or c > best[1]):
+-                best = (e, c)
+-        return best[0] if best else None
+-
+-    def roles(self):
+-        return sorted({e["role"] for e in self.entries})
+-
+-
+-def bumper_role(word, logo_before, logo_after):
+-    """Rola planszy z otoczenia (reguła „ogłoszenie nadawcy” z #2): po planszy spada logo → AD_START;
+-    po planszy logo stabilne (≥ 60 s) → AD_END (twardy punkt lądowania); ZA_CHWILĘ/PROMOCJA → PROMO_END."""
+-    if word in ("ZA_CHWILE", "PROMOCJA"):
+-        return "PROMO_END"
+-    if logo_after is True:
+-        return "AD_END"
+-    if logo_after is False:
+-        return "AD_START"
+-    return None
+-
+-
+-# ─────────────────────────── cięcia sceny (histogram luminancji, χ²) ───────────────────────────
+-def hist32(g):
+-    h = np.histogram(np.asarray(g), bins=32, range=(0, 256))[0].astype(np.float64)
+-    return h / max(1.0, h.sum())
+-
+-
+-def chi2(h1, h2):
+-    s = h1 + h2
+-    m = s > 0
+-    return float((((h1 - h2) ** 2)[m] / s[m]).sum())
+-
+-
+-def hard_cuts(frames, thr=0.25):
+-    """frames: [(czas, luma)] rosnąco → [(czas klatki po cięciu, χ²)] dla par sąsiednich klatek kluczowych."""
+-    out = []
+-    hs = [(t, hist32(g)) for t, g in frames]
+-    for (t0, h0), (t1, h1) in zip(hs, hs[1:]):
+-        c = chi2(h0, h1)
+-        if c >= thr:
+-            out.append((t1, c))
+-    return out
+-
+-
+-# ─────────────────────────────────── lądowanie v2 ───────────────────────────────────
+-def land_v2(keyframes, enter, exit_, silence=(), black=(), news=False, cuts=(), ad_end=(), before=15.0,
+-            after=0.5, default_back=2.0, near=3.0, strong=1.0, max_dip=6.0, news_before=25.0):
+-    """→ (lądowanie, t_logo, powód, pewność).
+-
+-    Zwykłe kanały: land() z v1, default_back 2,0 s zamiast 1,5 s (#3: TV Puls 2 +2,3 → +1,8 s).
+-    NEWS_BAR (#3), przed t_rise najwyżej news_before = 25 s:
+-      P1: koniec planszy „REKLAMA” (ad_end: czasy końca dopasowanych plansz AD_END) w [t_rise − 25, t_rise] → HIGH;
+-      P2: najpóźniejszy koniec ciszy ≥ 0,25 s w [t_rise − 22, t_rise − 2] z twardym cięciem sceny (χ²
+-          histogramu luminancji sąsiednich klatek kluczowych) ±2 s → LOW (belka bez planszy);
+-      P3: t_rise − 8 s → LOW.
+-    Plansza AD_END także na zwykłych kanałach: koniec planszy w [t_rise − before, t_logo + after] → HIGH."""
+-    t_logo, t_idx = find_logo(keyframes, enter, exit_, max_dip)
+-    if t_logo is None:
+-        return None, None, "brak stabilnego logo w granicznym fragmencie", "LOW"
+-    t_rise = logo_rise(keyframes, t_logo, exit_, idx=t_idx)
+-    if news:
+-        p1 = [e for e in ad_end if t_rise - news_before <= e <= t_rise + after]
+-        if p1:
+-            return max(p1), t_logo, "NEWS_BAR: koniec planszy reklama", "HIGH"
+-        # koniec ciszy ≥ 0,25 s (wejście dźwięku) z twardym cięciem obrazu ±2 s (klatki kluczowe co 0,5–2 s,
+-        # cięcie widać dopiero na następnej klatce kluczowej: TVN 24 3.12 cisza do 28,0 s, cięcie na 29,5 s)
+-        sil = [(s, e) for s, e in silence if e - s >= 0.25]
+-        p2 = [e for _, e in sil if t_rise - 22.0 <= e <= t_rise - 2.0
+-              and any(abs(e - c) <= 2.0 for c, _ in cuts)]
+-        if p2:
+-            return max(p2), t_logo, "NEWS_BAR: cięcie sceny + koniec ciszy", "LOW"
+-        return t_rise - 8.0, t_logo, "NEWS_BAR: 8 s przed wjazdem belki", "LOW"
+-    p1 = [e for e in ad_end if t_rise - before <= e <= t_logo + after]
+-    if p1:
+-        return max(p1), t_logo, "koniec planszy reklama", "HIGH"
+-    landing, t_logo2, why = land(keyframes, enter, exit_, silence, black, before=before, after=after,
+-                                 default_back=default_back, near=near, strong=strong, max_dip=max_dip)
+-    return landing, t_logo2, why, None
 ===== KONIEC: prototype/frozen_holdout2/adskip_detect.py =====
 
 

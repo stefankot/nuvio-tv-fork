@@ -1,0 +1,427 @@
+{
+ "channel": "PL: Animal Planet HD",
+ "epg_start_utc": "2026-12-01 10:00",
+ "duration_min": 60.0,
+ "segment_s": 6.4,
+ "segments_in_list": 1688,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 341,
+  "components": 1,
+  "median": 0.958,
+  "always_frac": 0.7,
+  "promo_why": "brak pamięci kanału",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "always_frac_memory": []
+ },
+ "model": {
+  "mask_px": 341,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 341,
+    "persist": 0.96,
+    "box_y0y1x0x1": [
+     10,
+     38,
+     18,
+     62
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 7,
+   "probes": 34,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.958,
+    "enter": 0.479,
+    "exit": 0.287
+   },
+   "spec": {
+    "31": 2,
+    "30": 2,
+    "29": 2,
+    "28": 3,
+    "27": 3,
+    "26": 3
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 7.77
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "limit",
+   "why": "limit próbek – nie przewijam",
+   "rounds": 9,
+   "probes": 29,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.958,
+    "enter": 0.479,
+    "exit": 0.287
+   },
+   "spec": {
+    "29": 3,
+    "28": 3,
+    "27": 3,
+    "26": 4
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 9.63
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 6,
+   "probes": 37,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.958,
+    "enter": 0.479,
+    "exit": 0.287
+   },
+   "spec": {
+    "31": 2,
+    "30": 2,
+    "29": 2,
+    "28": 2,
+    "27": 2,
+    "26": 3
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 7.02
+  }
+ },
+ "window": [
+  {
+   "off": -179.0,
+   "key": "1796119020951",
+   "score": 0.994
+  },
+  {
+   "off": -20.4,
+   "key": "1796119179551",
+   "score": 0.982
+  },
+  {
+   "off": -14.2,
+   "key": "1796119185791",
+   "score": 0.894
+  },
+  {
+   "off": -7.3,
+   "key": "1796119192711",
+   "score": 0.992
+  },
+  {
+   "off": -1.0,
+   "key": "1796119198951",
+   "score": 0.259
+  },
+  {
+   "off": 5.3,
+   "key": "1796119205311",
+   "score": 0.978
+  },
+  {
+   "off": 12.3,
+   "key": "1796119212271",
+   "score": 0.994
+  },
+  {
+   "off": 18.8,
+   "key": "1796119218751",
+   "score": 0.917
+  },
+  {
+   "off": 38.3,
+   "key": "1796119238271",
+   "score": 0.723
+  },
+  {
+   "off": 44.8,
+   "key": "1796119244831",
+   "score": 0.971
+  },
+  {
+   "off": 58.6,
+   "key": "1796119258551",
+   "score": 0.975
+  },
+  {
+   "off": 72.4,
+   "key": "1796119272391",
+   "score": 0.987
+  },
+  {
+   "off": 78.9,
+   "key": "1796119278911",
+   "score": 0.981
+  },
+  {
+   "off": 91.8,
+   "key": "1796119291791",
+   "score": 0.848
+  },
+  {
+   "off": 98.2,
+   "key": "1796119298151",
+   "score": 0.913
+  },
+  {
+   "off": 110.6,
+   "key": "1796119310631",
+   "score": 0.706
+  },
+  {
+   "off": 116.6,
+   "key": "1796119316631",
+   "score": 0.994
+  },
+  {
+   "off": 135.8,
+   "key": "1796119335791",
+   "score": 0.789
+  },
+  {
+   "off": 142.6,
+   "key": "1796119342551",
+   "score": 0.842
+  },
+  {
+   "off": 149.0,
+   "key": "1796119348951",
+   "score": 0.462
+  },
+  {
+   "off": 155.0,
+   "key": "1796119354951",
+   "score": 0.802
+  },
+  {
+   "off": 161.0,
+   "key": "1796119360951",
+   "score": 0.993
+  },
+  {
+   "off": 193.1,
+   "key": "1796119393071",
+   "score": 0.987
+  },
+  {
+   "off": 205.3,
+   "key": "1796119405271",
+   "score": 0.987
+  },
+  {
+   "off": 211.5,
+   "key": "1796119411471",
+   "score": 0.986
+  },
+  {
+   "off": 224.5,
+   "key": "1796119424471",
+   "score": 0.657
+  },
+  {
+   "off": 231.4,
+   "key": "1796119431431",
+   "score": 0.691
+  },
+  {
+   "off": 244.7,
+   "key": "1796119444671",
+   "score": 0.994
+  },
+  {
+   "off": 251.0,
+   "key": "1796119450991",
+   "score": 0.971
+  },
+  {
+   "off": 263.8,
+   "key": "1796119463751",
+   "score": 0.993
+  },
+  {
+   "off": 269.8,
+   "key": "1796119469751",
+   "score": 0.993
+  },
+  {
+   "off": 295.5,
+   "key": "1796119495511",
+   "score": 0.981
+  },
+  {
+   "off": 302.2,
+   "key": "1796119502151",
+   "score": 0.978
+  },
+  {
+   "off": 308.7,
+   "key": "1796119508711",
+   "score": 0.906
+  },
+  {
+   "off": 315.4,
+   "key": "1796119515351",
+   "score": 0.885
+  },
+  {
+   "off": 321.4,
+   "key": "1796119521351",
+   "score": 0.925
+  },
+  {
+   "off": 333.8,
+   "key": "1796119533791",
+   "score": 0.929
+  },
+  {
+   "off": 340.1,
+   "key": "1796119540111",
+   "score": 0.907
+  },
+  {
+   "off": 359.6,
+   "key": "1796119559591",
+   "score": 0.917
+  },
+  {
+   "off": 365.8,
+   "key": "1796119565831",
+   "score": 0.933
+  },
+  {
+   "off": 372.3,
+   "key": "1796119572311",
+   "score": 0.665
+  },
+  {
+   "off": 378.3,
+   "key": "1796119578311",
+   "score": 0.946
+  },
+  {
+   "off": 384.3,
+   "key": "1796119584311",
+   "score": 0.989
+  },
+  {
+   "off": 397.4,
+   "key": "1796119597431",
+   "score": 0.992
+  },
+  {
+   "off": 403.6,
+   "key": "1796119603551",
+   "score": 0.892
+  },
+  {
+   "off": 409.6,
+   "key": "1796119609631",
+   "score": 0.988
+  },
+  {
+   "off": 415.6,
+   "key": "1796119615631",
+   "score": 0.981
+  },
+  {
+   "off": 421.6,
+   "key": "1796119621631",
+   "score": 0.326
+  },
+  {
+   "off": 428.0,
+   "key": "1796119627951",
+   "score": 0.612
+  },
+  {
+   "off": 434.0,
+   "key": "1796119633951",
+   "score": 0.97
+  },
+  {
+   "off": 440.3,
+   "key": "1796119640311",
+   "score": 0.821
+  },
+  {
+   "off": 446.6,
+   "key": "1796119646551",
+   "score": 0.02
+  },
+  {
+   "off": 453.3,
+   "key": "1796119653311",
+   "score": 0.904
+  },
+  {
+   "off": 459.7,
+   "key": "1796119659671",
+   "score": 0.57
+  },
+  {
+   "off": 466.3,
+   "key": "1796119666271",
+   "score": 0.922
+  },
+  {
+   "off": 472.3,
+   "key": "1796119672271",
+   "score": 0.992
+  },
+  {
+   "off": 478.8,
+   "key": "1796119678791",
+   "score": 0.97
+  },
+  {
+   "off": 556.8,
+   "key": "1796119756751",
+   "score": 0.396
+  }
+ ]
+}

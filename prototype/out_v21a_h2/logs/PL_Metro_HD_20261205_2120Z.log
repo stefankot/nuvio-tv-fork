@@ -1,0 +1,12 @@
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "/home/user/catchup-test/prototype/adprobe_v2.py", line 323, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/catchup-test/prototype/adprobe_v2.py", line 215, in main
+    c0, c1 = 600.0, min(2700.0, 0.9 * a.duration * 60, grid[-1])
+                                                       ~~~~^^^^
+IndexError: list index out of range

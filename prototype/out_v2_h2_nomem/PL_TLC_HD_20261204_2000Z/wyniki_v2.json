@@ -1,0 +1,596 @@
+{
+ "channel": "PL: TLC HD",
+ "epg_start_utc": "2026-12-04 20:00",
+ "duration_min": 60.0,
+ "segment_s": 6.4,
+ "segments_in_list": 1684,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 236,
+  "components": 4,
+  "median": 0.987,
+  "always_frac": 0.733,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 236,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 117,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     8,
+     21,
+     321,
+     368
+    ]
+   },
+   {
+    "px": 42,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     12,
+     25,
+     18,
+     30
+    ]
+   },
+   {
+    "px": 31,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     12,
+     25,
+     30,
+     40
+    ]
+   },
+   {
+    "px": 46,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     12,
+     25,
+     40,
+     52
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": [
+   3,
+   1,
+   2
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 2,
+   "probes": 10,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 33,
+   "start_seg_off": 31.4,
+   "thr": {
+    "median": 0.987,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {
+    "34": 2,
+    "33": 2
+   },
+   "landing": 26.4,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 26.4,
+    "t_logo": 28.4,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     32,
+     33
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     32,
+     33
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      27.4,
+      0.67
+     ],
+     [
+      30.4,
+      0.88
+     ],
+     [
+      31.9,
+      0.36
+     ],
+     [
+      33.4,
+      0.37
+     ],
+     [
+      34.6,
+      0.31
+     ],
+     [
+      36.0,
+      0.51
+     ]
+    ],
+    "silence": [
+     [
+      30.3,
+      30.6
+     ]
+    ],
+    "black": [],
+    "keyframes": [
+     [
+      25.4,
+      0.357
+     ],
+     [
+      26.4,
+      0.349
+     ],
+     [
+      27.4,
+      0.354
+     ],
+     [
+      27.4,
+      0.002
+     ],
+     [
+      28.4,
+      0.996
+     ],
+     [
+      29.4,
+      0.996
+     ],
+     [
+      30.4,
+      0.917
+     ],
+     [
+      31.4,
+      0.932
+     ],
+     [
+      31.9,
+      0.991
+     ],
+     [
+      32.9,
+      0.995
+     ],
+     [
+      33.4,
+      0.966
+     ],
+     [
+      34.4,
+      0.973
+     ],
+     [
+      34.6,
+      0.995
+     ],
+     [
+      35.6,
+      0.997
+     ],
+     [
+      36.0,
+      0.996
+     ],
+     [
+      36.8,
+      0.934
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    1,
+    0
+   ],
+   "t": 3.9
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 2,
+   "probes": 8,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 33,
+   "start_seg_off": 31.4,
+   "thr": {
+    "median": 0.987,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {},
+   "landing": 26.4,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 26.4,
+    "t_logo": 28.4,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     32,
+     33
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     32,
+     33
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      27.4,
+      0.67
+     ],
+     [
+      30.4,
+      0.88
+     ],
+     [
+      31.9,
+      0.36
+     ],
+     [
+      33.4,
+      0.37
+     ],
+     [
+      34.6,
+      0.31
+     ],
+     [
+      36.0,
+      0.51
+     ]
+    ],
+    "silence": [
+     [
+      30.3,
+      30.6
+     ]
+    ],
+    "black": [],
+    "keyframes": [
+     [
+      25.4,
+      0.357
+     ],
+     [
+      26.4,
+      0.349
+     ],
+     [
+      27.4,
+      0.354
+     ],
+     [
+      27.4,
+      0.002
+     ],
+     [
+      28.4,
+      0.996
+     ],
+     [
+      29.4,
+      0.996
+     ],
+     [
+      30.4,
+      0.917
+     ],
+     [
+      31.4,
+      0.932
+     ],
+     [
+      31.9,
+      0.991
+     ],
+     [
+      32.9,
+      0.995
+     ],
+     [
+      33.4,
+      0.966
+     ],
+     [
+      34.4,
+      0.973
+     ],
+     [
+      34.6,
+      0.995
+     ],
+     [
+      35.6,
+      0.997
+     ],
+     [
+      36.0,
+      0.996
+     ],
+     [
+      36.8,
+      0.934
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    2,
+    0
+   ],
+   "t": 3.82
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 2,
+   "probes": 11,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 33,
+   "start_seg_off": 31.4,
+   "thr": {
+    "median": 0.987,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {
+    "34": 2,
+    "33": 2,
+    "32": 2,
+    "31": 2,
+    "30": 2
+   },
+   "landing": 26.4,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 26.4,
+    "t_logo": 28.4,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     32,
+     33
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     32,
+     33
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      27.4,
+      0.67
+     ],
+     [
+      30.4,
+      0.88
+     ],
+     [
+      31.9,
+      0.36
+     ],
+     [
+      33.4,
+      0.37
+     ],
+     [
+      34.6,
+      0.31
+     ],
+     [
+      36.0,
+      0.51
+     ]
+    ],
+    "silence": [
+     [
+      30.3,
+      30.6
+     ]
+    ],
+    "black": [],
+    "keyframes": [
+     [
+      25.4,
+      0.357
+     ],
+     [
+      26.4,
+      0.349
+     ],
+     [
+      27.4,
+      0.354
+     ],
+     [
+      27.4,
+      0.002
+     ],
+     [
+      28.4,
+      0.996
+     ],
+     [
+      29.4,
+      0.996
+     ],
+     [
+      30.4,
+      0.917
+     ],
+     [
+      31.4,
+      0.932
+     ],
+     [
+      31.9,
+      0.991
+     ],
+     [
+      32.9,
+      0.995
+     ],
+     [
+      33.4,
+      0.966
+     ],
+     [
+      34.4,
+      0.973
+     ],
+     [
+      34.6,
+      0.995
+     ],
+     [
+      35.6,
+      0.997
+     ],
+     [
+      36.0,
+      0.996
+     ],
+     [
+      36.8,
+      0.934
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    0,
+    0
+   ],
+   "t": 3.02
+  }
+ },
+ "window": [
+  {
+   "off": -178.6,
+   "key": "1796414221384",
+   "score": 0.972
+  },
+  {
+   "off": -20.1,
+   "key": "1796414379904",
+   "score": 0.161
+  },
+  {
+   "off": -1.1,
+   "key": "1796414398904",
+   "score": 0.207
+  },
+  {
+   "off": 18.4,
+   "key": "1796414418424",
+   "score": 0.008
+  },
+  {
+   "off": 25.4,
+   "key": "1796414425384",
+   "score": 0.354
+  },
+  {
+   "off": 31.4,
+   "key": "1796414431424",
+   "score": 0.93
+  },
+  {
+   "off": 37.8,
+   "key": "1796414437784",
+   "score": 0.924
+  },
+  {
+   "off": 57.1,
+   "key": "1796414457144",
+   "score": 0.97
+  },
+  {
+   "off": 63.3,
+   "key": "1796414463344",
+   "score": 0.967
+  },
+  {
+   "off": 76.3,
+   "key": "1796414476304",
+   "score": 0.968
+  },
+  {
+   "off": 95.2,
+   "key": "1796414495224",
+   "score": 0.997
+  },
+  {
+   "off": 114.5,
+   "key": "1796414514464",
+   "score": 0.996
+  },
+  {
+   "off": 193.9,
+   "key": "1796414593944",
+   "score": 0.995
+  },
+  {
+   "off": 566.0,
+   "key": "1796414966017",
+   "score": 0.972
+  }
+ ]
+}

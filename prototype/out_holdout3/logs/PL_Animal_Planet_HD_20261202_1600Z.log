@@ -1,0 +1,6 @@
+══ PL: Animal Planet HD  EPG 2026-12-02 16:00  prawda: None
+  maska ciepła: 300 px, składowe 1, główna 0, stabilne []; zimna: 254 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          brak   frag   None  ląd    0.0  błąd   None  prób 32 rund 8  pełne 0 (na zapas 8)  czas≈  8.9 s  in 0.47 out 0.28 med 0.94
+  par4:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 24 rund 8  pełne 0 (na zapas 5)  czas≈  8.9 s  in 0.47 out 0.28 med 0.94
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 37 rund 7  pełne 0 (na zapas 9)  czas≈  7.8 s  in 0.47 out 0.28 med 0.94
+  list16/ncc/mainbest        R→P    frag   -3.0  ląd   -2.7  błąd   None  prób 10 rund 3  pełne 4 (na zapas 4)  czas≈  3.6 s  in 0.45 out 0.27 med 0.90

@@ -1,0 +1,6 @@
+══ PL: Metro HD  EPG 2026-12-02 20:05  prawda: None
+  maska ciepła: 558 px, składowe 2, główna 1, stabilne [0]; zimna: 558 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag  138.4  ląd  136.5  błąd   None  prób 20 rund 5  pełne 3 (na zapas 6)  czas≈  5.9 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     P→R→P  frag  138.4  ląd  136.5  błąd   None  prób 23 rund 7  pełne 3 (na zapas 5)  czas≈  8.1 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     P→R→P  frag  138.4  ląd  136.5  błąd   None  prób 22 rund 5  pełne 3 (na zapas 6)  czas≈  5.9 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        P→R→P  frag  138.4  ląd  136.5  błąd   None  prób 20 rund 5  pełne 3 (na zapas 6)  czas≈  5.9 s  in 0.50 out 0.30 med 1.00

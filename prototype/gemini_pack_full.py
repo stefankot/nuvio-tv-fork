@@ -192,6 +192,47 @@ for rel in wj:
     WHERE[rel] = "04_DANE_PROGRAMOW.txt"
 open(os.path.join(a.out, "04_DANE_PROGRAMOW.txt"), "w", encoding="utf-8").write("\n".join(parts))
 
+# ───────────── 08 AdSkip v2 i ślepy holdout 3 (6.12 wieczór) ─────────────
+import gemini_v2 as g2  # noqa: E402
+
+
+def render_v2(rel):
+    if rel.endswith("pamiec_kanalow.json"):
+        o = json.loads(rd(rel))
+        for ch in o.values():
+            for pr in ch.get("programmes", []):
+                for b in pr.get("bumpers", []):
+                    b.pop("vec", None)
+        return json.dumps(o, ensure_ascii=False, separators=(",", ":")), "JSON zwięźle, bez wektorów środka plansz"
+    if rel.endswith(".json"):
+        return compact_json(rel), "JSON zwięźle"
+    return rd(rel), ""
+
+
+v2_parts = ["08 AdSkip v2 i ślepy holdout 3 (6.12.2026 wieczór, najnowszy stan)", "=" * 66, g2.INTRO,
+            "W tej pełnej wersji dodatkowo: tabele dla łącza 100 i 50 Mb/s, JSON-y ocen, test n_pes=1, pamięć kanałów,",
+            "kod zamrożonego v2 jako diff względem v2.1. Surowe wyniki programów są w 09_ADSKIP_V2_WYNIKI_PROGRAMOW.txt.", ""]
+for rel in g2.DOCS + g2.TABLES_FULL + g2.CODE + ["prototype/pamiec_kanalow.json"] + g2.DATA:
+    body, note = render_v2(rel)
+    v2_parts.append(section(rel, body, note))
+    WHERE[rel] = "08_ADSKIP_V2_HOLDOUT3.txt"
+for fz, ref in g2.FROZEN:
+    d = list(difflib.unified_diff(rd(ref).splitlines(), rd(fz).splitlines(), "a/" + ref, "b/" + fz, n=2, lineterm=""))
+    v2_parts.append(section(fz, "\n".join(d) or "(identyczny z %s)" % ref,
+                            "zamrożone v2: diff względem %s (v2.1); linie '-' są w v2.1, '+' w zamrożonym v2" % ref))
+open(os.path.join(a.out, "08_ADSKIP_V2_HOLDOUT3.txt"), "w", encoding="utf-8").write("\n".join(v2_parts))
+r_parts = ["09 Surowe wyniki programów: v1, v2 i v2.1 na holdoucie 3 oraz v2 i v2.1 na holdoucie 2", "=" * 82,
+           "Zwięzły JSON każdego programu: profil, model logo, planer (stan, próbki, rundy, odrzucone granice),",
+           "granica (pełne fragmenty, klatki kluczowe czas:wynik, cisza, czerń, cięcia, plansze), lądowanie, pewność,",
+           "czas z modelu, przy 4, 6 i 8 naraz. W v1 (wyniki.json) także okno: wynik klatki co fragment −180…+480 s.",
+           "Czasy w s względem startu z EPG. Prawda holdoutu 3 jest w 08.",
+           "Przebiegi:", *["- %s: %s" % (d, opis) for d, _, opis in g2.RUNS], ""]
+for d, fname, opis in g2.RUNS:
+    for f in sorted(glob.glob(os.path.join(ROOT, d, "*", fname))):
+        rel = os.path.relpath(f, ROOT)
+        r_parts.append(section(rel, compact_json(rel), "JSON zwięźle; " + opis))
+open(os.path.join(a.out, "09_ADSKIP_V2_WYNIKI_PROGRAMOW.txt"), "w", encoding="utf-8").write("\n".join(r_parts))
+
 # ───────────── 05–07 PDF z obrazami ─────────────
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -351,9 +392,10 @@ missing = [r for r in ALL if not WHERE.get(r)]
 assert not missing, missing[:20]
 names_out = ["00_START_TUTAJ.txt"] + sorted(f for f in os.listdir(a.out))
 start_lite = open(os.path.join(lite, "00_START_TUTAJ.txt"), encoding="utf-8").read()
-head = start_lite[:start_lite.index("MAPA PLIKÓW")]
+head = start_lite[:start_lite.index("MAPA PLIKÓW")].replace("09_ADSKIP_V2_HOLDOUT3.txt", "08_ADSKIP_V2_HOLDOUT3.txt").replace(
+    "Pliki niżej (01–08)", "Pliki niżej (01–07)")
 tail = start_lite[start_lite.index("UWAGI"):]
-mapa = """MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach)
+mapa = """MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach + AdSkip v2 w plikach 08–09)
   00_START_TUTAJ.txt                 ten plik; na końcu spis wszystkich plików projektu i miejsce każdego z nich
   01_DOKUMENTY.txt                   raport ze sprawdzenia 6.12, pełne zadanie i historia wyników, stan, optymalizacja
   02_KOD.txt                         cały kod; kopie zamrożone i eksperymentalne jako diff
@@ -362,8 +404,11 @@ mapa = """MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 p
   05_KLATKI_HOLDOUT2_BLEDY.pdf       %d stron: klatki 36 programów z błędem (arkusze prawdy, granica, maska)
   06_KLATKI_HOLDOUT2_POPRAWNE.pdf    %d stron: klatki 59 poprawnych programów
   07_KLATKI_STARSZE_PRZEBIEGI.pdf    %d stron: klatki 21 starszych programów (2 przebiegi) i 24 bez yadif
+  08_ADSKIP_V2_HOLDOUT3.txt          NAJNOWSZE: AdSkip v2, ślepy holdout 3 (120 programów), v2.1 – raport, tabele,
+                                     kod v2 (zamrożone v2 jako diff), prawda holdoutu 3, oceny
+  09_ADSKIP_V2_WYNIKI_PROGRAMOW.txt  surowe wyniki v1/v2/v2.1 każdego programu holdoutu 3 i v2/v2.1 holdoutu 2
 
-Najpierw przeczytaj 00, potem raport (początek 01), potem 05 i część 1 pliku 04.
+Najpierw przeczytaj 00, potem raport v2 (początek 08), potem raport z holdoutu 2 (początek 01), 05 i część 1 pliku 04.
 
 """ % (n5, n6, n7)
 spis = ["", "SPIS WSZYSTKICH %d PLIKÓW PROJEKTU → plik w tej paczce" % len(ALL)]

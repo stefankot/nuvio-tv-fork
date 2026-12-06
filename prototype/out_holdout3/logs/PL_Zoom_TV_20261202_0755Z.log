@@ -1,0 +1,6 @@
+══ PL: Zoom TV  EPG 2026-12-02 07:55  prawda: None
+  maska ciepła: 451 px, składowe 2, główna 1, stabilne [0]; zimna: 425 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag   46.7  ląd   42.3  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.30 med 0.99
+  par4:warm/ncc/mainbest     P→R→P  frag   46.7  ląd   42.3  błąd   None  prób 11 rund 3  pełne 5 (na zapas 1)  czas≈  6.4 s  in 0.49 out 0.30 med 0.99
+  par8:warm/ncc/mainbest     P→R→P  frag   46.7  ląd   42.3  błąd   None  prób 11 rund 2  pełne 5 (na zapas 5)  czas≈  3.9 s  in 0.49 out 0.30 med 0.99
+  list16/ncc/mainbest        P→R→P  frag   46.7  ląd   42.3  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.30 med 0.99

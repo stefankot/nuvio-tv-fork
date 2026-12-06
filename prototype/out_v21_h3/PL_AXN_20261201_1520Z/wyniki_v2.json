@@ -1,0 +1,369 @@
+{
+ "channel": "PL: AXN",
+ "epg_start_utc": "2026-12-01 15:20",
+ "duration_min": 50.0,
+ "segment_s": 6.56,
+ "segments_in_list": 1642,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": "False",
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 220,
+  "components": 1,
+  "median": 0.995,
+  "always_frac": 0.933,
+  "promo_why": "drugi blok R w +60…+150 s w 0/2 programach",
+  "bumpers": 11,
+  "bumper_roles": [
+   "AD_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.933,
+   0.967,
+   0.933
+  ]
+ },
+ "model": {
+  "mask_px": 220,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 220,
+    "persist": 0.96,
+    "box_y0y1x0x1": [
+     10,
+     27,
+     328,
+     367
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 7,
+   "probes": 31,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.995,
+    "enter": 0.498,
+    "exit": 0.299
+   },
+   "spec": {
+    "30": 2,
+    "29": 2,
+    "28": 2,
+    "27": 3,
+    "26": 3
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 7.77
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 7,
+   "probes": 23,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.995,
+    "enter": 0.498,
+    "exit": 0.299
+   },
+   "spec": {
+    "29": 3,
+    "28": 3
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 7.49
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 6,
+   "probes": 36,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.995,
+    "enter": 0.498,
+    "exit": 0.299
+   },
+   "spec": {
+    "30": 2,
+    "29": 2,
+    "28": 2,
+    "27": 2,
+    "26": 2
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 7.02
+  }
+ },
+ "window": [
+  {
+   "off": -178.3,
+   "key": "1796138221747",
+   "score": 0.818
+  },
+  {
+   "off": -23.1,
+   "key": "1796138376867",
+   "score": 0.991
+  },
+  {
+   "off": -16.6,
+   "key": "1796138383427",
+   "score": 0.992
+  },
+  {
+   "off": -9.7,
+   "key": "1796138390307",
+   "score": 0.721
+  },
+  {
+   "off": -2.9,
+   "key": "1796138397067",
+   "score": 0.294
+  },
+  {
+   "off": 3.8,
+   "key": "1796138403787",
+   "score": 0.349
+  },
+  {
+   "off": 9.8,
+   "key": "1796138409787",
+   "score": 0.926
+  },
+  {
+   "off": 16.5,
+   "key": "1796138416507",
+   "score": 0.984
+  },
+  {
+   "off": 36.1,
+   "key": "1796138436107",
+   "score": 0.996
+  },
+  {
+   "off": 43.5,
+   "key": "1796138443507",
+   "score": 0.986
+  },
+  {
+   "off": 56.7,
+   "key": "1796138456707",
+   "score": 0.996
+  },
+  {
+   "off": 76.1,
+   "key": "1796138476147",
+   "score": 0.88
+  },
+  {
+   "off": 96.2,
+   "key": "1796138496187",
+   "score": 0.988
+  },
+  {
+   "off": 116.1,
+   "key": "1796138516067",
+   "score": 0.971
+  },
+  {
+   "off": 136.6,
+   "key": "1796138536627",
+   "score": 0.994
+  },
+  {
+   "off": 143.4,
+   "key": "1796138543427",
+   "score": 0.939
+  },
+  {
+   "off": 156.9,
+   "key": "1796138556947",
+   "score": 0.997
+  },
+  {
+   "off": 163.2,
+   "key": "1796138563187",
+   "score": 0.996
+  },
+  {
+   "off": 188.6,
+   "key": "1796138588587",
+   "score": 0.996
+  },
+  {
+   "off": 195.3,
+   "key": "1796138595267",
+   "score": 0.996
+  },
+  {
+   "off": 207.9,
+   "key": "1796138607907",
+   "score": 0.997
+  },
+  {
+   "off": 233.5,
+   "key": "1796138633547",
+   "score": 0.994
+  },
+  {
+   "off": 253.9,
+   "key": "1796138653867",
+   "score": 0.994
+  },
+  {
+   "off": 273.4,
+   "key": "1796138673427",
+   "score": 0.997
+  },
+  {
+   "off": 300.1,
+   "key": "1796138700147",
+   "score": 0.917
+  },
+  {
+   "off": 313.3,
+   "key": "1796138713267",
+   "score": 0.839
+  },
+  {
+   "off": 319.7,
+   "key": "1796138719667",
+   "score": 0.967
+  },
+  {
+   "off": 338.7,
+   "key": "1796138738707",
+   "score": 0.975
+  },
+  {
+   "off": 344.9,
+   "key": "1796138744947",
+   "score": 0.997
+  },
+  {
+   "off": 351.6,
+   "key": "1796138751587",
+   "score": 0.709
+  },
+  {
+   "off": 364.5,
+   "key": "1796138764467",
+   "score": 0.997
+  },
+  {
+   "off": 378.4,
+   "key": "1796138778427",
+   "score": 0.676
+  },
+  {
+   "off": 391.4,
+   "key": "1796138791387",
+   "score": 0.952
+  },
+  {
+   "off": 398.4,
+   "key": "1796138798387",
+   "score": 0.988
+  },
+  {
+   "off": 411.5,
+   "key": "1796138811507",
+   "score": 0.991
+  },
+  {
+   "off": 417.7,
+   "key": "1796138817667",
+   "score": 0.995
+  },
+  {
+   "off": 423.8,
+   "key": "1796138823787",
+   "score": 0.993
+  },
+  {
+   "off": 430.3,
+   "key": "1796138830347",
+   "score": 0.989
+  },
+  {
+   "off": 436.8,
+   "key": "1796138836787",
+   "score": 0.987
+  },
+  {
+   "off": 442.9,
+   "key": "1796138842867",
+   "score": 0.927
+  },
+  {
+   "off": 449.6,
+   "key": "1796138849587",
+   "score": 0.321
+  },
+  {
+   "off": 455.9,
+   "key": "1796138855907",
+   "score": 0.452
+  },
+  {
+   "off": 462.7,
+   "key": "1796138862707",
+   "score": 0.992
+  },
+  {
+   "off": 468.9,
+   "key": "1796138868907",
+   "score": 0.975
+  },
+  {
+   "off": 476.0,
+   "key": "1796138876027",
+   "score": 0.91
+  },
+  {
+   "off": 562.3,
+   "key": "1796138962347",
+   "score": 0.997
+  }
+ ]
+}

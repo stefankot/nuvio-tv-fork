@@ -1,0 +1,6 @@
+══ PL: TVN 7  EPG 2026-12-02 16:00  prawda: None
+  maska ciepła: 230 px, składowe 2, główna 0, stabilne []; zimna: 13 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          limit  frag   None  ląd    0.0  błąd   None  prób 38 rund 13  pełne 0 (na zapas 19)  czas≈ 14.4 s  in 0.45 out 0.27 med 0.91
+  par4:warm/ncc/mainbest     limit  frag   None  ląd    0.0  błąd   None  prób 31 rund 12  pełne 0 (na zapas 12)  czas≈ 13.3 s  in 0.45 out 0.27 med 0.91
+  par8:warm/ncc/mainbest     limit  frag   None  ląd    0.0  błąd   None  prób 51 rund 14  pełne 0 (na zapas 20)  czas≈ 15.5 s  in 0.45 out 0.27 med 0.91
+  list16/ncc/mainbest        R→P    frag    0.5  ląd  -21.6  błąd   None  prób 10 rund 3  pełne 5 (na zapas 6)  czas≈  5.0 s  in 0.38 out 0.23 med 0.76

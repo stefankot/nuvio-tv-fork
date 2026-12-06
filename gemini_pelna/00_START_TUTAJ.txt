@@ -1,6 +1,28 @@
 00_START_TUTAJ (pełna wersja) – pomijanie reklam przed programem w catch-upie IPTV (polskie kanały). Stan na 6.12.2026.
 =====================================================================================================
 
+NAJNOWSZE (6.12.2026 wieczór): AdSkip v2 i ślepy holdout 3. Szczegóły w pliku 08_ADSKIP_V2_HOLDOUT3.txt.
+- Wdrożone rekomendacje #1–#7 z analizy zewnętrznej „AdSkip v2”:
+  - #1 maska narożna i bramka migotania;
+  - #2 profile kanału i pamięć plansz;
+  - #3 lądowanie NEWS_BAR;
+  - #4 leniwa granica;
+  - #5 okno do +900 s;
+  - #6 HIGH/LOW;
+  - #7 holdout 3 ze 120 programów.
+- Holdout 2 (zbiór roboczy): v2 72,6 % (v1 62,1 %), szkodliwe 5,3 % (v1 9,5 %).
+- ŚLEPY holdout 3 (120 programów, 40 kanałów, 1, 2 i 6.12; wybór, prawda i kod zamrożone przed przebiegiem):
+  - v2: 53,3 %, szkodliwe 14,2 %;
+  - v1: 55,8 %, szkodliwe 8,3 %.
+  v2 nie generalizuje. Przyczyna: leniwa granica #4 (9 z 13 pogorszeń) i krótkie bloki LOW.
+- v2.1 (#4 i krótkie bloki LOW wycofane): holdout 3 54,2 %, szkodliwe 5,8 %. Wersję wybrano po obejrzeniu
+  holdoutu 3, więc ten wynik nie jest ślepy.
+- Na obu zbiorach pomaga tylko lądowanie NEWS_BAR (#3).
+- Cel < 2 % szkodliwych nieosiągnięty.
+- Kanały zagraniczne (AXN, Discovery, Eurosport, …): ~20 %.
+Pliki niżej (01–07) opisują stan sprzed v2 (holdout 2), ale kod i dokumenty (PROMPT, HANDOFF, README,
+adskip_detect.py) są już w wersji v2.1.
+
 PO CO TA PACZKA
 Prośba o niezależną analizę (Deep Research) algorytmu, który przy włączeniu programu z catch-upu (nagrania
 z ostatnich dni) ma przeskoczyć reklamy, zapowiedzi i plansze przed właściwym początkiem programu i nie uciąć
@@ -81,7 +103,7 @@ PYTANIA DO ANALIZY
 Odpowiedź: konkretne zmiany algorytmu z oczekiwanym zyskiem na przyczynach A–F, kosztem czasu i ryzykiem
 ucięcia programu; źródła do każdej tezy.
 
-MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach)
+MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach + AdSkip v2 w plikach 08–09)
   00_START_TUTAJ.txt                 ten plik; na końcu spis wszystkich plików projektu i miejsce każdego z nich
   01_DOKUMENTY.txt                   raport ze sprawdzenia 6.12, pełne zadanie i historia wyników, stan, optymalizacja
   02_KOD.txt                         cały kod; kopie zamrożone i eksperymentalne jako diff
@@ -90,8 +112,11 @@ MAPA PLIKÓW (pełna wersja: cała treść ~900 plików projektu w 8 plikach)
   05_KLATKI_HOLDOUT2_BLEDY.pdf       141 stron: klatki 36 programów z błędem (arkusze prawdy, granica, maska)
   06_KLATKI_HOLDOUT2_POPRAWNE.pdf    224 stron: klatki 59 poprawnych programów
   07_KLATKI_STARSZE_PRZEBIEGI.pdf    155 stron: klatki 21 starszych programów (2 przebiegi) i 24 bez yadif
+  08_ADSKIP_V2_HOLDOUT3.txt          NAJNOWSZE: AdSkip v2, ślepy holdout 3 (120 programów), v2.1 – raport, tabele,
+                                     kod v2 (zamrożone v2 jako diff), prawda holdoutu 3, oceny
+  09_ADSKIP_V2_WYNIKI_PROGRAMOW.txt  surowe wyniki v1/v2/v2.1 każdego programu holdoutu 3 i v2/v2.1 holdoutu 2
 
-Najpierw przeczytaj 00, potem raport (początek 01), potem 05 i część 1 pliku 04.
+Najpierw przeczytaj 00, potem raport v2 (początek 08), potem raport z holdoutu 2 (początek 01), 05 i część 1 pliku 04.
 
 UWAGI
 - Czasy „+39,3 s” to sekundy względem godziny startu z EPG. Godziny EPG w kluczach są w UTC
@@ -110,7 +135,9 @@ z pliku 00. Najważniejsze: jak wykrywać koniec bloku reklamowego, gdy po rekla
 kanału (przyczyna A), oraz początek czołówek bez logo (przyczyna B). Sprawdź polskie przepisy o oddzielaniu
 reklam i oznaczaniu audycji, istniejące narzędzia (Comskip, MythTV i inne) oraz publikacje. Dla każdej
 propozycji podaj oczekiwany zysk na przyczynach A–F (liczby programów z pliku 07), koszt czasu (budżet ≤ 5 s,
-runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła.
+runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła. Uwzględnij plik 09: wdrożone już rekomendacje AdSkip v2
+na ślepym holdoucie 3 nie poprawiły wyniku (53–56 %), więc proponuj zmiany inne niż tam opisane albo wyjaśnij,
+dlaczego zadziałałyby lepiej.
 
 SPIS WSZYSTKICH 900 PLIKÓW PROJEKTU → plik w tej paczce
   .env.example → 02_KOD.txt

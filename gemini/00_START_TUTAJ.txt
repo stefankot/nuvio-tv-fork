@@ -1,6 +1,28 @@
 00_START_TUTAJ – pomijanie reklam przed programem w catch-upie IPTV (polskie kanały). Stan na 6.12.2026.
 =====================================================================================================
 
+NAJNOWSZE (6.12.2026 wieczór): AdSkip v2 i ślepy holdout 3. Szczegóły w pliku 09_ADSKIP_V2_HOLDOUT3.txt.
+- Wdrożone rekomendacje #1–#7 z analizy zewnętrznej „AdSkip v2”:
+  - #1 maska narożna i bramka migotania;
+  - #2 profile kanału i pamięć plansz;
+  - #3 lądowanie NEWS_BAR;
+  - #4 leniwa granica;
+  - #5 okno do +900 s;
+  - #6 HIGH/LOW;
+  - #7 holdout 3 ze 120 programów.
+- Holdout 2 (zbiór roboczy): v2 72,6 % (v1 62,1 %), szkodliwe 5,3 % (v1 9,5 %).
+- ŚLEPY holdout 3 (120 programów, 40 kanałów, 1, 2 i 6.12; wybór, prawda i kod zamrożone przed przebiegiem):
+  - v2: 53,3 %, szkodliwe 14,2 %;
+  - v1: 55,8 %, szkodliwe 8,3 %.
+  v2 nie generalizuje. Przyczyna: leniwa granica #4 (9 z 13 pogorszeń) i krótkie bloki LOW.
+- v2.1 (#4 i krótkie bloki LOW wycofane): holdout 3 54,2 %, szkodliwe 5,8 %. Wersję wybrano po obejrzeniu
+  holdoutu 3, więc ten wynik nie jest ślepy.
+- Na obu zbiorach pomaga tylko lądowanie NEWS_BAR (#3).
+- Cel < 2 % szkodliwych nieosiągnięty.
+- Kanały zagraniczne (AXN, Discovery, Eurosport, …): ~20 %.
+Pliki niżej (01–08) opisują stan sprzed v2 (holdout 2), ale kod i dokumenty (PROMPT, HANDOFF, README,
+adskip_detect.py) są już w wersji v2.1.
+
 PO CO TA PACZKA
 Prośba o niezależną analizę (Deep Research) algorytmu, który przy włączeniu programu z catch-upu (nagrania
 z ostatnich dni) ma przeskoczyć reklamy, zapowiedzi i plansze przed właściwym początkiem programu i nie uciąć
@@ -98,6 +120,8 @@ MAPA PLIKÓW
                                      - cisza, czerń i klatki przy granicy.
                                      Do tego wybór programów i dane 21 starszych programów.
   08_KLATKI_BLEDOW.pdf               arkusze klatek dla 36 programów z błędem (co widać przed startem programu)
+  09_ADSKIP_V2_HOLDOUT3.txt          NAJNOWSZE: AdSkip v2 (rekomendacje #1–#7), ślepy holdout 3 (120 programów),
+                                     v2.1; raport, tabele v1 → v2 → v2.1, kod v2, prawda holdoutu 3
 
 UWAGI
 - Czasy „+39,3 s” to sekundy względem godziny startu z EPG. Godziny EPG w kluczach są w UTC
@@ -116,4 +140,6 @@ z pliku 00. Najważniejsze: jak wykrywać koniec bloku reklamowego, gdy po rekla
 kanału (przyczyna A), oraz początek czołówek bez logo (przyczyna B). Sprawdź polskie przepisy o oddzielaniu
 reklam i oznaczaniu audycji, istniejące narzędzia (Comskip, MythTV i inne) oraz publikacje. Dla każdej
 propozycji podaj oczekiwany zysk na przyczynach A–F (liczby programów z pliku 07), koszt czasu (budżet ≤ 5 s,
-runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła.
+runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła. Uwzględnij plik 09: wdrożone już rekomendacje AdSkip v2
+na ślepym holdoucie 3 nie poprawiły wyniku (53–56 %), więc proponuj zmiany inne niż tam opisane albo wyjaśnij,
+dlaczego zadziałałyby lepiej.

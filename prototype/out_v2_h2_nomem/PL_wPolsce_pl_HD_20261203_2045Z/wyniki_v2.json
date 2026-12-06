@@ -1,0 +1,97 @@
+{
+ "channel": "PL: wPolsce.pl HD",
+ "epg_start_utc": "2026-12-03 20:45",
+ "duration_min": 80.0,
+ "segment_s": 6.72,
+ "segments_in_list": 1615,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": false,
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 0,
+  "components": 0,
+  "median": 0.0,
+  "always_frac": 0.0,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "corner_px": 0,
+  "corner_median": 0.0
+ },
+ "model": {
+  "mask_px": 0,
+  "learn_frames": 30,
+  "kept_frames": 30,
+  "components": [],
+  "main": null,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "pusta maska ciepła i narożna – nie przewijam",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 2,
+   "probes": 0,
+   "t": 2.22,
+   "full_segments": 0
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "pusta maska ciepła i narożna – nie przewijam",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 3,
+   "probes": 0,
+   "t": 3.21,
+   "full_segments": 0
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "pusta maska ciepła i narożna – nie przewijam",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 2,
+   "probes": 0,
+   "t": 2.34,
+   "full_segments": 0
+  }
+ },
+ "window": [
+  {
+   "off": -178.9,
+   "key": "1796330521101",
+   "score": 0.0
+  },
+  {
+   "off": 184.8,
+   "key": "1796330884821",
+   "score": 0.0
+  },
+  {
+   "off": 558.8,
+   "key": "1796331258781",
+   "score": 0.0
+  },
+  {
+   "off": 598.4,
+   "key": "1796331298381",
+   "score": 0.0
+  },
+  {
+   "off": 863.8,
+   "key": "1796331563781",
+   "score": 0.0
+  }
+ ]
+}

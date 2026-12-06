@@ -161,6 +161,8 @@ MAPA PLIKÓW
                                      - cisza, czerń i klatki przy granicy.
                                      Do tego wybór programów i dane 21 starszych programów.
   08_KLATKI_BLEDOW.pdf               arkusze klatek dla 36 programów z błędem (co widać przed startem programu)
+  09_ADSKIP_V2_HOLDOUT3.txt          NAJNOWSZE: AdSkip v2 (rekomendacje #1–#7), ślepy holdout 3 (120 programów),
+                                     v2.1; raport, tabele v1 → v2 → v2.1, kod v2, prawda holdoutu 3
 
 UWAGI
 - Czasy „+39,3 s” to sekundy względem godziny startu z EPG. Godziny EPG w kluczach są w UTC
@@ -179,13 +181,20 @@ z pliku 00. Najważniejsze: jak wykrywać koniec bloku reklamowego, gdy po rekla
 kanału (przyczyna A), oraz początek czołówek bez logo (przyczyna B). Sprawdź polskie przepisy o oddzielaniu
 reklam i oznaczaniu audycji, istniejące narzędzia (Comskip, MythTV i inne) oraz publikacje. Dla każdej
 propozycji podaj oczekiwany zysk na przyczynach A–F (liczby programów z pliku 07), koszt czasu (budżet ≤ 5 s,
-runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła.
+runda ~1,1 s) i ryzyko ucięcia programu. Podaj źródła. Uwzględnij plik 09: wdrożone już rekomendacje AdSkip v2
+na ślepym holdoucie 3 nie poprawiły wyniku (53–56 %), więc proponuj zmiany inne niż tam opisane albo wyjaśnij,
+dlaczego zadziałałyby lepiej.
 """
+import gemini_v2 as g2  # noqa: E402
+_i = START.index("\n\nPO CO TA PACZKA")
+START = START[:_i] + "\n\n" + (g2.NEWS % "09_ADSKIP_V2_HOLDOUT3.txt").rstrip() + START[_i:]
 open(os.path.join(a.out, "00_START_TUTAJ.txt"), "w", encoding="utf-8").write(START)
 assert counts == {"A": 16, "B": 8, "C": 6, "D": 3, "E": 2, "F": 1}, counts
 
 # ───────────── 01–06: dokumenty, kod, wyniki ─────────────
-bundle("01_RAPORT_SPRAWDZENIE.txt", "01 Raport ze sprawdzenia 6.12.2026 (najnowszy stan)", ["SPRAWDZENIE_2026-12-06.md"])
+bundle("01_RAPORT_SPRAWDZENIE.txt", "01 Raport ze sprawdzenia 6.12.2026 rano (holdout 2; najnowszy stan: 09)", ["SPRAWDZENIE_2026-12-06.md"])
+bundle("09_ADSKIP_V2_HOLDOUT3.txt", "09 AdSkip v2 i ślepy holdout 3 (6.12.2026 wieczór, najnowszy stan)",
+       g2.DOCS + g2.TABLES + g2.CODE + g2.DATA, g2.INTRO)
 bundle("02_ZADANIE_I_ARCHITEKTURA.txt", "02 Zadanie, dostawca, algorytm i historia wyników (PROMPT.md)", ["PROMPT.md"],
        "Najważniejsze: sekcja 2 (dostawca), sekcja 4 (algorytm), sekcje 3a–3d (wyniki kolejnych testów).")
 bundle("03_HANDOFF_OPTYMALIZACJA.txt", "03 Streszczenie stanu, optymalizacja z 6.12 i opis skryptów",

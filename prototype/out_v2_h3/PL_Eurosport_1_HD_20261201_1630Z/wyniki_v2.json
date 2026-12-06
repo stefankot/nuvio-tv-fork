@@ -1,0 +1,227 @@
+{
+ "channel": "PL: Eurosport 1 HD",
+ "epg_start_utc": "2026-12-01 16:30",
+ "duration_min": 30.0,
+ "segment_s": 6.0,
+ "segments_in_list": 1743,
+ "profile": {
+  "name": "PROMO_WITH_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": true,
+  "flicker": false,
+  "mask_px": 256,
+  "components": 2,
+  "median": 0.986,
+  "always_frac": 0.8,
+  "promo_why": "drugi blok R w +60…+150 s w 2/2 programach",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.0,
+   0.867,
+   0.733
+  ]
+ },
+ "model": {
+  "mask_px": 256,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 240,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     8,
+     19,
+     312,
+     368
+    ]
+   },
+   {
+    "px": 16,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     183,
+     190,
+     97,
+     110
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.986,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.986,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.986,
+    "enter": 0.493,
+    "exit": 0.296
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -178.6,
+   "key": "1796142421415",
+   "score": 0.992
+  },
+  {
+   "off": -115.9,
+   "key": "1796142484095",
+   "score": 0.993
+  },
+  {
+   "off": -95.9,
+   "key": "1796142504055",
+   "score": 0.992
+  },
+  {
+   "off": -77.2,
+   "key": "1796142522815",
+   "score": 0.992
+  },
+  {
+   "off": -59.1,
+   "key": "1796142540855",
+   "score": 0.991
+  },
+  {
+   "off": -40.3,
+   "key": "1796142559735",
+   "score": 0.985
+  },
+  {
+   "off": -21.4,
+   "key": "1796142578615",
+   "score": 0.992
+  },
+  {
+   "off": -3.4,
+   "key": "1796142596615",
+   "score": 0.992
+  },
+  {
+   "off": 14.6,
+   "key": "1796142614615",
+   "score": 0.992
+  },
+  {
+   "off": 33.3,
+   "key": "1796142633295",
+   "score": 0.992
+  },
+  {
+   "off": 51.3,
+   "key": "1796142651335",
+   "score": 0.992
+  },
+  {
+   "off": 69.3,
+   "key": "1796142669335",
+   "score": 0.992
+  },
+  {
+   "off": 88.3,
+   "key": "1796142688335",
+   "score": 0.992
+  },
+  {
+   "off": 107.7,
+   "key": "1796142707655",
+   "score": 0.992
+  },
+  {
+   "off": 126.3,
+   "key": "1796142726335",
+   "score": 0.992
+  },
+  {
+   "off": 145.1,
+   "key": "1796142745135",
+   "score": 0.992
+  },
+  {
+   "off": 163.5,
+   "key": "1796142763455",
+   "score": 0.987
+  },
+  {
+   "off": 196.1,
+   "key": "1796142796095",
+   "score": 0.992
+  },
+  {
+   "off": 571.1,
+   "key": "1796143171146",
+   "score": 0.992
+  }
+ ]
+}

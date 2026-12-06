@@ -1,0 +1,6 @@
+══ PL: Investigation Discovery HD  EPG 2026-12-02 08:00  prawda: None
+  maska ciepła: 259 px, składowe 1, główna 0, stabilne []; zimna: 190 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   -6.0  ląd   -7.2  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.50 out 0.30 med 1.00
+  par4:warm/ncc/mainbest     R→P    frag   -6.0  ląd   -7.2  błąd   None  prób  8 rund 2  pełne 4 (na zapas 0)  czas≈  3.8 s  in 0.50 out 0.30 med 1.00
+  par8:warm/ncc/mainbest     R→P    frag   -6.0  ląd   -7.2  błąd   None  prób 11 rund 2  pełne 4 (na zapas 5)  czas≈  2.5 s  in 0.50 out 0.30 med 1.00
+  list16/ncc/mainbest        R→P    frag   -6.0  ląd   -7.2  błąd   None  prób  9 rund 2  pełne 4 (na zapas 3)  czas≈  3.8 s  in 0.50 out 0.30 med 0.99

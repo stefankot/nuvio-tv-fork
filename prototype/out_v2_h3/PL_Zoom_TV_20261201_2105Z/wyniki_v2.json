@@ -1,0 +1,230 @@
+{
+ "channel": "PL: Zoom TV",
+ "epg_start_utc": "2026-12-01 21:05",
+ "duration_min": 55.0,
+ "segment_s": 6.56,
+ "segments_in_list": 1639,
+ "profile": {
+  "name": "PROMO_WITH_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": true,
+  "flicker": false,
+  "mask_px": 409,
+  "components": 2,
+  "median": 0.999,
+  "always_frac": 0.867,
+  "promo_why": "drugi blok R w +60…+150 s w 1/2 programach",
+  "bumpers": 2,
+  "bumper_roles": [
+   "AD_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.833,
+   0.733
+  ]
+ },
+ "model": {
+  "mask_px": 409,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 198,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     8,
+     22,
+     328,
+     368
+    ]
+   },
+   {
+    "px": 211,
+    "persist": 0.97,
+    "box_y0y1x0x1": [
+     13,
+     34,
+     22,
+     43
+    ]
+   }
+  ],
+  "main": 1,
+  "stable": [
+   0
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.999,
+    "enter": 0.499,
+    "exit": 0.3
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.999,
+    "enter": 0.499,
+    "exit": 0.3
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "PROMO_WITH_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.999,
+    "enter": 0.499,
+    "exit": 0.3
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -179.9,
+   "key": "1796158920096",
+   "score": 0.984
+  },
+  {
+   "off": -119.7,
+   "key": "1796158980296",
+   "score": 0.921
+  },
+  {
+   "off": -100.0,
+   "key": "1796159000016",
+   "score": 0.996
+  },
+  {
+   "off": -79.6,
+   "key": "1796159020376",
+   "score": 0.913
+  },
+  {
+   "off": -59.2,
+   "key": "1796159040776",
+   "score": 0.808
+  },
+  {
+   "off": -39.7,
+   "key": "1796159060336",
+   "score": 0.926
+  },
+  {
+   "off": -20.3,
+   "key": "1796159079696",
+   "score": 0.959
+  },
+  {
+   "off": -0.6,
+   "key": "1796159099416",
+   "score": 0.89
+  },
+  {
+   "off": 18.9,
+   "key": "1796159118936",
+   "score": 0.998
+  },
+  {
+   "off": 38.3,
+   "key": "1796159138296",
+   "score": 0.996
+  },
+  {
+   "off": 58.5,
+   "key": "1796159158496",
+   "score": 0.931
+  },
+  {
+   "off": 77.2,
+   "key": "1796159177216",
+   "score": 0.956
+  },
+  {
+   "off": 97.0,
+   "key": "1796159196976",
+   "score": 0.998
+  },
+  {
+   "off": 117.4,
+   "key": "1796159217416",
+   "score": 0.996
+  },
+  {
+   "off": 137.3,
+   "key": "1796159237256",
+   "score": 0.976
+  },
+  {
+   "off": 157.8,
+   "key": "1796159257776",
+   "score": 0.99
+  },
+  {
+   "off": 178.1,
+   "key": "1796159278096",
+   "score": 0.889
+  },
+  {
+   "off": 192.3,
+   "key": "1796159292296",
+   "score": 0.982
+  },
+  {
+   "off": 566.6,
+   "key": "1796159666576",
+   "score": 0.098
+  }
+ ]
+}

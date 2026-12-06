@@ -1,0 +1,234 @@
+{
+ "channel": "PL: Polsat Play HD",
+ "epg_start_utc": "2026-12-03 10:30",
+ "duration_min": 30.0,
+ "segment_s": 6.52,
+ "segments_in_list": 1645,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 261,
+  "components": 3,
+  "median": 0.965,
+  "always_frac": 0.667,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 261,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 108,
+    "persist": 0.92,
+    "box_y0y1x0x1": [
+     13,
+     30,
+     336,
+     354
+    ]
+   },
+   {
+    "px": 47,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     14,
+     30,
+     21,
+     37
+    ]
+   },
+   {
+    "px": 106,
+    "persist": 0.92,
+    "box_y0y1x0x1": [
+     28,
+     45,
+     332,
+     358
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": [
+   2
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.965,
+    "enter": 0.482,
+    "exit": 0.289
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.965,
+    "enter": 0.482,
+    "exit": 0.289
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.965,
+    "enter": 0.482,
+    "exit": 0.289
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -179.4,
+   "key": "1796293620637",
+   "score": 0.392
+  },
+  {
+   "off": -120.1,
+   "key": "1796293679877",
+   "score": 0.947
+  },
+  {
+   "off": -100.0,
+   "key": "1796293699997",
+   "score": 0.692
+  },
+  {
+   "off": -80.5,
+   "key": "1796293719517",
+   "score": 0.99
+  },
+  {
+   "off": -60.8,
+   "key": "1796293739237",
+   "score": 0.743
+  },
+  {
+   "off": -41.1,
+   "key": "1796293758917",
+   "score": 0.991
+  },
+  {
+   "off": -20.6,
+   "key": "1796293779437",
+   "score": 0.992
+  },
+  {
+   "off": -1.2,
+   "key": "1796293798797",
+   "score": 0.99
+  },
+  {
+   "off": 18.5,
+   "key": "1796293818517",
+   "score": 0.992
+  },
+  {
+   "off": 37.9,
+   "key": "1796293837917",
+   "score": 0.648
+  },
+  {
+   "off": 56.8,
+   "key": "1796293856757",
+   "score": 0.849
+  },
+  {
+   "off": 76.4,
+   "key": "1796293876437",
+   "score": 0.848
+  },
+  {
+   "off": 98.6,
+   "key": "1796293898557",
+   "score": 0.975
+  },
+  {
+   "off": 117.3,
+   "key": "1796293917317",
+   "score": 0.916
+  },
+  {
+   "off": 138.3,
+   "key": "1796293938277",
+   "score": 0.992
+  },
+  {
+   "off": 158.4,
+   "key": "1796293958357",
+   "score": 0.899
+  },
+  {
+   "off": 177.0,
+   "key": "1796293977037",
+   "score": 0.991
+  },
+  {
+   "off": 190.2,
+   "key": "1796293990157",
+   "score": 0.993
+  },
+  {
+   "off": 565.9,
+   "key": "1796294365917",
+   "score": 0.992
+  }
+ ]
+}

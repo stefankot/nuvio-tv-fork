@@ -1,0 +1,359 @@
+{
+ "channel": "PL: TVN 24",
+ "epg_start_utc": "2026-12-06 07:35",
+ "duration_min": 25.0,
+ "segment_s": 6.0,
+ "segments_in_list": 1743,
+ "profile": {
+  "name": "NEWS_BAR",
+  "news": true,
+  "always": false,
+  "promo": true,
+  "flicker": false,
+  "mask_px": 8328,
+  "components": 15,
+  "median": 0.689,
+  "always_frac": 0.7,
+  "promo_why": "drugi blok R w +60…+150 s w 0/1 programach, plansza zapowiedzi",
+  "bumpers": 18,
+  "bumper_roles": [
+   "AD_START",
+   "PROMO_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.733,
+   0.8
+  ]
+ },
+ "model": {
+  "mask_px": 8328,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 7445,
+    "persist": 0.93,
+    "box_y0y1x0x1": [
+     160,
+     213,
+     16,
+     375
+    ]
+   },
+   {
+    "px": 324,
+    "persist": 0.88,
+    "box_y0y1x0x1": [
+     165,
+     178,
+     49,
+     121
+    ]
+   },
+   {
+    "px": 43,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     165,
+     178,
+     119,
+     131
+    ]
+   },
+   {
+    "px": 85,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     165,
+     178,
+     132,
+     154
+    ]
+   },
+   {
+    "px": 83,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     165,
+     178,
+     192,
+     217
+    ]
+   },
+   {
+    "px": 36,
+    "persist": 0.84,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     153,
+     168
+    ]
+   },
+   {
+    "px": 35,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     164,
+     178
+    ]
+   },
+   {
+    "px": 24,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     177,
+     186
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     183,
+     192
+    ]
+   },
+   {
+    "px": 35,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     215,
+     230
+    ]
+   },
+   {
+    "px": 25,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     166,
+     177,
+     228,
+     241
+    ]
+   },
+   {
+    "px": 31,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     166,
+     178,
+     242,
+     254
+    ]
+   },
+   {
+    "px": 16,
+    "persist": 0.83,
+    "box_y0y1x0x1": [
+     166,
+     177,
+     262,
+     270
+    ]
+   },
+   {
+    "px": 110,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     178,
+     187,
+     217,
+     257
+    ]
+   },
+   {
+    "px": 22,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     179,
+     187,
+     258,
+     281
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.689,
+    "enter": 0.345,
+    "exit": 0.207
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.689,
+    "enter": 0.345,
+    "exit": 0.207
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.689,
+    "enter": 0.345,
+    "exit": 0.207
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -178.2,
+   "key": "1796542321838",
+   "score": 0.719
+  },
+  {
+   "off": -116.6,
+   "key": "1796542383398",
+   "score": 0.544
+  },
+  {
+   "off": -98.6,
+   "key": "1796542401398",
+   "score": 0.55
+  },
+  {
+   "off": -80.6,
+   "key": "1796542419398",
+   "score": 0.664
+  },
+  {
+   "off": -62.0,
+   "key": "1796542437998",
+   "score": 0.638
+  },
+  {
+   "off": -42.6,
+   "key": "1796542457438",
+   "score": 0.552
+  },
+  {
+   "off": -24.6,
+   "key": "1796542475438",
+   "score": 0.615
+  },
+  {
+   "off": -5.7,
+   "key": "1796542494278",
+   "score": 0.632
+  },
+  {
+   "off": 13.6,
+   "key": "1796542513598",
+   "score": 0.546
+  },
+  {
+   "off": 33.2,
+   "key": "1796542533238",
+   "score": 0.567
+  },
+  {
+   "off": 51.2,
+   "key": "1796542551238",
+   "score": 0.551
+  },
+  {
+   "off": 69.2,
+   "key": "1796542569238",
+   "score": 0.584
+  },
+  {
+   "off": 88.8,
+   "key": "1796542588798",
+   "score": 0.546
+  },
+  {
+   "off": 107.3,
+   "key": "1796542607278",
+   "score": 0.542
+  },
+  {
+   "off": 125.5,
+   "key": "1796542625478",
+   "score": 0.568
+  },
+  {
+   "off": 144.0,
+   "key": "1796542643958",
+   "score": 0.53
+  },
+  {
+   "off": 163.6,
+   "key": "1796542663558",
+   "score": 0.554
+  },
+  {
+   "off": 193.8,
+   "key": "1796542693758",
+   "score": 0.689
+  },
+  {
+   "off": 574.5,
+   "key": "1796543074514",
+   "score": 0.563
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+{
+ "channel": "PL: TVN 24",
+ "epg_start_utc": "2026-12-01 19:40",
+ "duration_min": 20.0,
+ "segment_s": 6.12,
+ "segments_in_list": 1723,
+ "profile": {
+  "name": "NEWS_BAR",
+  "news": true,
+  "always": false,
+  "promo": true,
+  "flicker": false,
+  "mask_px": 7070,
+  "components": 4,
+  "median": 0.672,
+  "always_frac": 0.8,
+  "promo_why": "drugi blok R w +60…+150 s w 0/1 programach, plansza zapowiedzi",
+  "bumpers": 18,
+  "bumper_roles": [
+   "AD_START",
+   "PROMO_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.733,
+   0.8
+  ]
+ },
+ "model": {
+  "mask_px": 7070,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 6904,
+    "persist": 0.94,
+    "box_y0y1x0x1": [
+     160,
+     213,
+     17,
+     375
+    ]
+   },
+   {
+    "px": 29,
+    "persist": 0.84,
+    "box_y0y1x0x1": [
+     160,
+     167,
+     130,
+     154
+    ]
+   },
+   {
+    "px": 84,
+    "persist": 0.89,
+    "box_y0y1x0x1": [
+     160,
+     167,
+     211,
+     258
+    ]
+   },
+   {
+    "px": 53,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     160,
+     167,
+     258,
+     294
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.672,
+    "enter": 0.336,
+    "exit": 0.202
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.672,
+    "enter": 0.336,
+    "exit": 0.202
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.672,
+    "enter": 0.336,
+    "exit": 0.202
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -179.7,
+   "key": "1796153820323",
+   "score": 0.671
+  },
+  {
+   "off": -114.9,
+   "key": "1796153885083",
+   "score": 0.657
+  },
+  {
+   "off": -96.0,
+   "key": "1796153903963",
+   "score": 0.639
+  },
+  {
+   "off": -77.0,
+   "key": "1796153922963",
+   "score": 0.636
+  },
+  {
+   "off": -57.4,
+   "key": "1796153942563",
+   "score": 0.642
+  },
+  {
+   "off": -38.1,
+   "key": "1796153961883",
+   "score": 0.662
+  },
+  {
+   "off": -19.6,
+   "key": "1796153980363",
+   "score": 0.656
+  },
+  {
+   "off": -0.6,
+   "key": "1796153999403",
+   "score": 0.643
+  },
+  {
+   "off": 17.4,
+   "key": "1796154017403",
+   "score": 0.645
+  },
+  {
+   "off": 36.6,
+   "key": "1796154036643",
+   "score": 0.658
+  },
+  {
+   "off": 55.6,
+   "key": "1796154055643",
+   "score": 0.652
+  },
+  {
+   "off": 74.8,
+   "key": "1796154074803",
+   "score": 0.631
+  },
+  {
+   "off": 94.2,
+   "key": "1796154094203",
+   "score": 0.629
+  },
+  {
+   "off": 114.0,
+   "key": "1796154113963",
+   "score": 0.625
+  },
+  {
+   "off": 132.0,
+   "key": "1796154131963",
+   "score": 0.687
+  },
+  {
+   "off": 150.0,
+   "key": "1796154149963",
+   "score": 0.663
+  },
+  {
+   "off": 168.9,
+   "key": "1796154168923",
+   "score": 0.657
+  },
+  {
+   "off": 194.8,
+   "key": "1796154194843",
+   "score": 0.703
+  },
+  {
+   "off": 565.6,
+   "key": "1796154565643",
+   "score": 0.646
+  }
+ ]
+}

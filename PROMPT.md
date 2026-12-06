@@ -356,7 +356,41 @@ Usunięte z `adskip_detect.py`.
 - P11 (czerń z głośnością): żaden błąd holdout 2 nie wynika z czerni;
 - przerwy w środku programu: najpierw sygnał końca przerwy.
 
-## 4. Algorytm (strojony na 21 programach 5.12.2026, zoptymalizowany 6.12; na niezależnym holdout 2: 62%, popraw według 3d)
+## 3e. AdSkip v2 i ślepy holdout 3 (6.12.2026 wieczór)
+
+Pełny raport: `ADSKIP_V2_2026-12-06.md`. Rekomendacje: `docs/analiza_zewnetrzna_v2/rekomendacje_v2_2026-12-06.txt` (nadrzędne).
+
+**Wdrożone:**
+- #1 strażnik pustej maski, maska narożna, bramka migotania;
+- #2 profile STD / PROMO_WITH_LOGO / ALWAYS_ON_LOGO, pamięć plansz z innych programów kanału (OCR tesseract zamiast ML Kit, dHash + NCC, role AD_END / AD_START / PROMO_END);
+- #3 lądowanie NEWS_BAR (plansza / cięcie + cisza / −8 s), default_back 2,0 s;
+- #4 leniwa granica 1-etapowa; n_pes=1 odrzucone (dekoduje 146/400);
+- #5 okno do +900 s;
+- #6 pewność HIGH/LOW.
+
+**#7 holdout 3:**
+- 120 programów, 40 kanałów (4 nowe zagraniczne), dni 1, 2 i 6.12.
+- Reguła wyboru, prawda (ślepo) i kod v2 zamrożone przed przebiegiem.
+
+**Wyniki** (6 naraz, ściśle / szkodliwe / czas w chmurze):
+
+| | holdout 2 (dev) | holdout 3 (ślepy) |
+|---|---|---|
+| v1 | 62,1% / 9,5% / 5,57 s | 55,8% / 8,3% / 5,49 s |
+| v2 zamrożone | 72,6% / 5,3% / 5,07 s | **53,3% / 14,2% / 4,94 s** |
+| v2.1 (po holdoucie 3) | 65,3% / 3,2% / 5,77 s | 54,2% / 5,8% / 5,74 s |
+
+**Wnioski:**
+- **v2 nie generalizuje.** Leniwa granica #4 daje 9 z 13 pogorszeń na holdoucie 3 (ląduje 3–13 s w programie, bo nie widzi ciszy/czerni ani wcześniejszego wejścia logo).
+- Krótkie bloki LOW: 1 trafienie i 3 szkodliwe na 6.
+- Na obu zbiorach pomaga tylko lądowanie NEWS_BAR: holdout 3, 18 programów z belką, szkodliwe 2 → 0.
+- PROMO_WITH_LOGO na holdoucie 3: ściśle 14 → 12, szkodliwe 0 → 3.
+- Licencja, holdout 3: KRRiT v1 66,7%, v2 62,4%, v2.1 64,5%; zagraniczne 18,5% / 22,2% / 18,5%.
+- **v2.1** (domyślna w `prototype/adprobe_v2.py`; `--lazy-boundary --short-low` = zamrożone v2) wycofuje #4 i krótkie bloki LOW.
+- Cel < 2% szkodliwych nieosiągnięty.
+- Holdout 3 jest teraz zbiorem roboczym.
+
+## 4. Algorytm (strojony na 21 programach 5.12.2026, zoptymalizowany 6.12; na niezależnym holdout 2: 62%, popraw według 3d; v2 i v2.1: sekcja 3e)
 
 Wspólny kod detektora jest w `adskip_detect.py`, prototyp i symulacja planera w `prototype/adprobe.py` (sekcja 3a). Odtwarzanie planera i lądowania bez sieci na zapisanych danych 21 programów: `python3 -I replay.py data/adskip_data_21.json --par 4,6,8`. Zacznij od nich zamiast pisać od zera.
 

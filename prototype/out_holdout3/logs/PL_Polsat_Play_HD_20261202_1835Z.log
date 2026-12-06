@@ -1,0 +1,6 @@
+══ PL: Polsat Play HD  EPG 2026-12-02 18:35  prawda: None
+  maska ciepła: 349 px, składowe 3, główna 2, stabilne [1]; zimna: 83 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   76.5  ląd   71.5  błąd   None  prób 10 rund 2  pełne 4 (na zapas 2)  czas≈  3.9 s  in 0.49 out 0.29 med 0.98
+  par4:warm/ncc/mainbest     R→P    frag   76.5  ląd   71.5  błąd   None  prób 12 rund 3  pełne 4 (na zapas 0)  czas≈  5.0 s  in 0.49 out 0.29 med 0.98
+  par8:warm/ncc/mainbest     R→P    frag   76.5  ląd   71.5  błąd   None  prób 12 rund 2  pełne 4 (na zapas 4)  czas≈  2.5 s  in 0.49 out 0.29 med 0.98
+  list16/ncc/mainbest        R→P    frag   76.5  ląd   71.5  błąd   None  prób 10 rund 2  pełne 4 (na zapas 2)  czas≈  3.9 s  in 0.48 out 0.29 med 0.96

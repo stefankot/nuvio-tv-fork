@@ -1,0 +1,6 @@
+══ PL: Comedy Сentral HD  EPG 2026-12-01 07:25  prawda: None
+  maska ciepła: 170 px, składowe 1, główna 0, stabilne []; zimna: 30 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          P→R→P  frag  159.1  ląd  129.3  błąd   None  prób 17 rund 4  pełne 5 (na zapas 6)  czas≈  6.1 s  in 0.39 out 0.23 med 0.77
+  par4:warm/ncc/mainbest     P→R→P  frag  159.1  ląd  129.3  błąd   None  prób 14 rund 4  pełne 5 (na zapas 2)  czas≈  6.1 s  in 0.39 out 0.23 med 0.77
+  par8:warm/ncc/mainbest     P→R→P  frag  159.1  ląd  129.3  błąd   None  prób 17 rund 3  pełne 5 (na zapas 4)  czas≈  5.0 s  in 0.39 out 0.23 med 0.77
+  list16/ncc/mainbest        brak   frag   None  ląd    0.0  błąd   None  prób 37 rund 9  pełne 0 (na zapas 11)  czas≈ 10.0 s  in 0.21 out 0.13 med 0.42
