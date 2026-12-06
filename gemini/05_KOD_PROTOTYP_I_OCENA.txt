@@ -1125,6 +1125,33 @@ for g in frames[:10] + [np.clip(rng.normal(90, 35, (H, W)), 0, 255).astype(np.fl
     worst = max(worst, abs(ref - m.score(g)))
 ok &= check("P7: ROI-NCC równe pełnoekranowej korelacji", ok_n and worst < 1e-4, "maks |Δ| %.1e" % worst)
 
+
+
+# v2 (6.12 wieczór): PROMO_WITH_LOGO. Drugi blok R w +60…+150 s za pierwszą granicą odrzuca ją jako zapowiedzi.
+def run_kw(score_at, par=6, **kw):
+    pl = ad.StartPlanner(GRID, ENTER, EXIT, par=par, **kw)
+    while True:
+        w = pl.next_wave()
+        if not w:
+            break
+        for i in w:
+            pl.feed(i, score_at(GRID[i]))
+    b = pl.result[0]
+    return (None if b is None else GRID[b]), pl
+
+
+b1 = min(g for g in GRID if g >= 20)
+# drugi blok R ma 2 fragmenty (13 s < min_block): jego własna granica odpada → powrót do pierwszej jako LOW
+promo_short = blocks((-60, 20), (90, 103))
+s, pl = run_kw(promo_short, promo=True, promo_range=(60.0, 150.0))
+ok &= check("v2 PROMO: brak dalszej granicy → pierwsza jako LOW", s == b1 and pl.confidence == "LOW"
+            and bool(pl.promo_skipped), (s, pl.confidence, pl.result[1]))
+s, pl = run_kw(promo_short)
+ok &= check("v2 PROMO: bez profilu PROMO ta sama granica, HIGH", s == b1 and pl.confidence == "HIGH", (s, pl.confidence))
+# drugi blok R długi (≥ 15 s): pierwsza granica = zapowiedzi, start programu po drugim bloku
+s, pl = run_kw(blocks((-60, 20), (90, 120)), promo=True, promo_range=(60.0, 150.0))
+ok &= check("v2 PROMO: długi drugi blok → granica za nim", s is not None and 120 <= s <= 120 + SEG, (s, pl.confidence))
+
 print("\nWSZYSTKO OK" if ok else "\nSĄ BŁĘDY")
 sys.exit(0 if ok else 1)
 ===== KONIEC PLIKU: prototype/test_adskip.py =====

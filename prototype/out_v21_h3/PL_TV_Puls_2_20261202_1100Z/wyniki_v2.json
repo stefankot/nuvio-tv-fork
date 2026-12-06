@@ -1,0 +1,226 @@
+{
+ "channel": "PL: TV Puls 2",
+ "epg_start_utc": "2026-12-02 11:00",
+ "duration_min": 35.0,
+ "segment_s": 6.56,
+ "segments_in_list": 1641,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 402,
+  "components": 2,
+  "median": 0.841,
+  "always_frac": 0.667,
+  "promo_why": "drugi blok R w +60…+150 s w 0/2 programach",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.5,
+   0.8
+  ]
+ },
+ "model": {
+  "mask_px": 402,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 390,
+    "persist": 0.94,
+    "box_y0y1x0x1": [
+     12,
+     35,
+     308,
+     359
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     19,
+     27,
+     22,
+     36
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.841,
+    "enter": 0.42,
+    "exit": 0.252
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.841,
+    "enter": 0.42,
+    "exit": 0.252
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.841,
+    "enter": 0.42,
+    "exit": 0.252
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -176.5,
+   "key": "1796209023485",
+   "score": 0.804
+  },
+  {
+   "off": -117.7,
+   "key": "1796209082285",
+   "score": 0.578
+  },
+  {
+   "off": -98.8,
+   "key": "1796209101165",
+   "score": 0.651
+  },
+  {
+   "off": -79.6,
+   "key": "1796209120445",
+   "score": 0.604
+  },
+  {
+   "off": -60.0,
+   "key": "1796209140005",
+   "score": 0.631
+  },
+  {
+   "off": -40.6,
+   "key": "1796209159445",
+   "score": 0.628
+  },
+  {
+   "off": -20.2,
+   "key": "1796209179805",
+   "score": 0.923
+  },
+  {
+   "off": -0.4,
+   "key": "1796209199565",
+   "score": 0.65
+  },
+  {
+   "off": 19.2,
+   "key": "1796209219245",
+   "score": 0.63
+  },
+  {
+   "off": 39.0,
+   "key": "1796209239045",
+   "score": 0.936
+  },
+  {
+   "off": 59.1,
+   "key": "1796209259085",
+   "score": 0.82
+  },
+  {
+   "off": 79.1,
+   "key": "1796209279085",
+   "score": 0.94
+  },
+  {
+   "off": 98.5,
+   "key": "1796209298525",
+   "score": 0.928
+  },
+  {
+   "off": 118.2,
+   "key": "1796209318205",
+   "score": 0.916
+  },
+  {
+   "off": 137.7,
+   "key": "1796209337725",
+   "score": 0.891
+  },
+  {
+   "off": 156.8,
+   "key": "1796209356765",
+   "score": 0.684
+  },
+  {
+   "off": 177.2,
+   "key": "1796209377165",
+   "score": 0.637
+  },
+  {
+   "off": 190.0,
+   "key": "1796209389965",
+   "score": 0.904
+  },
+  {
+   "off": 559.9,
+   "key": "1796209759925",
+   "score": 0.614
+  }
+ ]
+}

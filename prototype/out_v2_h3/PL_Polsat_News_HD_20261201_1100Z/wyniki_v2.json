@@ -1,0 +1,291 @@
+{
+ "channel": "PL: Polsat News HD",
+ "epg_start_utc": "2026-12-01 11:00",
+ "duration_min": 30.0,
+ "segment_s": 6.4,
+ "segments_in_list": 1662,
+ "profile": {
+  "name": "NEWS_BAR",
+  "news": true,
+  "always": false,
+  "promo": true,
+  "flicker": false,
+  "mask_px": 4772,
+  "components": 8,
+  "median": 0.778,
+  "always_frac": 0.867,
+  "promo_why": "drugi blok R w +60…+150 s w 0/3 programach, plansza zapowiedzi",
+  "bumpers": 41,
+  "bumper_roles": [
+   "AD_END",
+   "AD_START",
+   "PROMO_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.767,
+   0.733,
+   0.733
+  ]
+ },
+ "model": {
+  "mask_px": 4772,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 4095,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     151,
+     206,
+     8,
+     382
+    ]
+   },
+   {
+    "px": 110,
+    "persist": 0.89,
+    "box_y0y1x0x1": [
+     167,
+     180,
+     129,
+     164
+    ]
+   },
+   {
+    "px": 124,
+    "persist": 0.88,
+    "box_y0y1x0x1": [
+     168,
+     180,
+     95,
+     131
+    ]
+   },
+   {
+    "px": 65,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     169,
+     179,
+     66,
+     89
+    ]
+   },
+   {
+    "px": 23,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     169,
+     179,
+     87,
+     97
+    ]
+   },
+   {
+    "px": 31,
+    "persist": 0.84,
+    "box_y0y1x0x1": [
+     179,
+     191,
+     57,
+     75
+    ]
+   },
+   {
+    "px": 195,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     179,
+     191,
+     74,
+     134
+    ]
+   },
+   {
+    "px": 129,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     179,
+     191,
+     142,
+     182
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.778,
+    "enter": 0.389,
+    "exit": 0.233
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.778,
+    "enter": 0.389,
+    "exit": 0.233
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "NEWS_BAR",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.778,
+    "enter": 0.389,
+    "exit": 0.233
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -174.0,
+   "key": "1796122626050",
+   "score": 0.786
+  },
+  {
+   "off": -116.8,
+   "key": "1796122683210",
+   "score": 0.662
+  },
+  {
+   "off": -96.8,
+   "key": "1796122703210",
+   "score": 0.693
+  },
+  {
+   "off": -77.6,
+   "key": "1796122722410",
+   "score": 0.693
+  },
+  {
+   "off": -58.7,
+   "key": "1796122741290",
+   "score": 0.695
+  },
+  {
+   "off": -40.0,
+   "key": "1796122760010",
+   "score": 0.788
+  },
+  {
+   "off": -20.8,
+   "key": "1796122779210",
+   "score": 0.776
+  },
+  {
+   "off": -1.3,
+   "key": "1796122798650",
+   "score": 0.754
+  },
+  {
+   "off": 17.5,
+   "key": "1796122817530",
+   "score": 0.702
+  },
+  {
+   "off": 38.0,
+   "key": "1796122838010",
+   "score": 0.71
+  },
+  {
+   "off": 58.7,
+   "key": "1796122858650",
+   "score": 0.791
+  },
+  {
+   "off": 79.1,
+   "key": "1796122879130",
+   "score": 0.785
+  },
+  {
+   "off": 98.5,
+   "key": "1796122898490",
+   "score": 0.773
+  },
+  {
+   "off": 118.8,
+   "key": "1796122918810",
+   "score": 0.778
+  },
+  {
+   "off": 137.2,
+   "key": "1796122937210",
+   "score": 0.697
+  },
+  {
+   "off": 156.8,
+   "key": "1796122956770",
+   "score": 0.701
+  },
+  {
+   "off": 177.1,
+   "key": "1796122977090",
+   "score": 0.79
+  },
+  {
+   "off": 196.7,
+   "key": "1796122996690",
+   "score": 0.815
+  },
+  {
+   "off": 565.3,
+   "key": "1796123365330",
+   "score": 0.803
+  }
+ ]
+}

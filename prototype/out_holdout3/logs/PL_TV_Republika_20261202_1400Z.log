@@ -1,0 +1,6 @@
+══ PL: TV Republika  EPG 2026-12-02 14:00  prawda: None
+  maska ciepła: 14487 px, składowe 17, główna 10, stabilne [0, 3]; zimna: 12384 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          samo P frag   None  ląd    0.0  błąd   None  prób 15 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.46 out 0.27 med 0.91
+  par4:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 15 rund 4  pełne 0 (na zapas 0)  czas≈  4.4 s  in 0.46 out 0.27 med 0.91
+  par8:warm/ncc/mainbest     samo P frag   None  ląd    0.0  błąd   None  prób 15 rund 2  pełne 0 (na zapas 0)  czas≈  2.2 s  in 0.46 out 0.27 med 0.91
+  list16/ncc/mainbest        samo P frag   None  ląd    0.0  błąd   None  prób 15 rund 3  pełne 0 (na zapas 0)  czas≈  3.3 s  in 0.45 out 0.27 med 0.90

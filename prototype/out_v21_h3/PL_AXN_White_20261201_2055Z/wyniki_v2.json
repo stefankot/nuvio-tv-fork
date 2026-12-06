@@ -1,0 +1,97 @@
+{
+ "channel": "PL: AXN White",
+ "epg_start_utc": "2026-12-01 20:55",
+ "duration_min": 55.0,
+ "segment_s": 6.56,
+ "segments_in_list": 1638,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": "False",
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 337,
+  "components": 1,
+  "median": 0.998,
+  "always_frac": 0.933,
+  "promo_why": "brak pamięci kanału",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "always_frac_memory": []
+ },
+ "model": {
+  "mask_px": 337,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 337,
+    "persist": 0.99,
+    "box_y0y1x0x1": [
+     9,
+     29,
+     328,
+     367
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  }
+ },
+ "window": [
+  {
+   "off": -177.3,
+   "key": "1796158322659",
+   "score": 0.944
+  },
+  {
+   "off": 190.8,
+   "key": "1796158690819",
+   "score": 0.993
+  },
+  {
+   "off": 560.9,
+   "key": "1796159060899",
+   "score": 0.998
+  }
+ ]
+}

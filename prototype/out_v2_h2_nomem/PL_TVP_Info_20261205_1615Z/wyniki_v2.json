@@ -1,0 +1,168 @@
+{
+ "channel": "PL: TVP Info",
+ "epg_start_utc": "2026-12-05 16:15",
+ "duration_min": 20.0,
+ "segment_s": 6.72,
+ "segments_in_list": 1627,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": true,
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 2827,
+  "components": 8,
+  "median": 0.947,
+  "always_frac": 0.967,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 2827,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 26,
+    "persist": 0.84,
+    "box_y0y1x0x1": [
+     179,
+     196,
+     79,
+     92
+    ]
+   },
+   {
+    "px": 42,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     180,
+     196,
+     43,
+     55
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 0.83,
+    "box_y0y1x0x1": [
+     180,
+     189,
+     101,
+     115
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     184,
+     196,
+     20,
+     32
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     187,
+     196,
+     54,
+     66
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 0.87,
+    "box_y0y1x0x1": [
+     187,
+     196,
+     104,
+     115
+    ]
+   },
+   {
+    "px": 192,
+    "persist": 0.97,
+    "box_y0y1x0x1": [
+     193,
+     205,
+     321,
+     373
+    ]
+   },
+   {
+    "px": 2515,
+    "persist": 0.94,
+    "box_y0y1x0x1": [
+     194,
+     213,
+     2,
+     382
+    ]
+   }
+  ],
+  "main": 7,
+  "stable": [
+   6
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  }
+ },
+ "window": [
+  {
+   "off": -174.1,
+   "key": "1796487125884",
+   "score": 0.805
+  },
+  {
+   "off": 191.7,
+   "key": "1796487491684",
+   "score": 0.702
+  },
+  {
+   "off": 563.6,
+   "key": "1796487863644",
+   "score": 0.803
+  }
+ ]
+}

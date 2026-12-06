@@ -1,0 +1,593 @@
+{
+ "channel": "PL: Polsat Sport 1 HD",
+ "epg_start_utc": "2026-12-02 12:30",
+ "duration_min": 150.0,
+ "segment_s": 6.72,
+ "segments_in_list": 1634,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 523,
+  "components": 6,
+  "median": 0.915,
+  "always_frac": 0.8,
+  "promo_why": "drugi blok R w +60…+150 s w 0/1 programach",
+  "bumpers": 3,
+  "bumper_roles": [
+   "AD_END"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.867,
+   0.833,
+   0.867
+  ]
+ },
+ "model": {
+  "mask_px": 523,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 367,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     12,
+     46,
+     332,
+     359
+    ]
+   },
+   {
+    "px": 22,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     13,
+     27,
+     16,
+     26
+    ]
+   },
+   {
+    "px": 33,
+    "persist": 0.86,
+    "box_y0y1x0x1": [
+     14,
+     21,
+     56,
+     76
+    ]
+   },
+   {
+    "px": 58,
+    "persist": 0.84,
+    "box_y0y1x0x1": [
+     20,
+     37,
+     60,
+     79
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 0.83,
+    "box_y0y1x0x1": [
+     25,
+     33,
+     38,
+     50
+    ]
+   },
+   {
+    "px": 29,
+    "persist": 0.85,
+    "box_y0y1x0x1": [
+     25,
+     37,
+     49,
+     62
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 2,
+   "probes": 10,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 30,
+   "start_seg_off": 23.4,
+   "thr": {
+    "median": 0.915,
+    "enter": 0.457,
+    "exit": 0.274
+   },
+   "spec": {
+    "32": 2,
+    "31": 2
+   },
+   "landing": 17.6,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 17.6,
+    "t_logo": 19.6,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     29,
+     30
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     29,
+     30
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      17.5,
+      1.89
+     ],
+     [
+      19.6,
+      1.05
+     ],
+     [
+      21.5,
+      0.53
+     ],
+     [
+      26.3,
+      0.27
+     ],
+     [
+      27.3,
+      0.57
+     ],
+     [
+      29.2,
+      0.4
+     ]
+    ],
+    "silence": [],
+    "black": [],
+    "keyframes": [
+     [
+      16.5,
+      0.089
+     ],
+     [
+      17.5,
+      0.0
+     ],
+     [
+      18.6,
+      0.421
+     ],
+     [
+      19.6,
+      0.836
+     ],
+     [
+      20.5,
+      0.88
+     ],
+     [
+      21.5,
+      0.695
+     ],
+     [
+      22.5,
+      0.908
+     ],
+     [
+      23.4,
+      0.859
+     ],
+     [
+      24.4,
+      0.891
+     ],
+     [
+      25.3,
+      0.971
+     ],
+     [
+      26.3,
+      0.969
+     ],
+     [
+      27.3,
+      0.959
+     ],
+     [
+      28.2,
+      0.904
+     ],
+     [
+      29.2,
+      0.841
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    2,
+    0
+   ],
+   "t": 3.9
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 3,
+   "probes": 10,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 30,
+   "start_seg_off": 23.4,
+   "thr": {
+    "median": 0.915,
+    "enter": 0.457,
+    "exit": 0.274
+   },
+   "spec": {
+    "30": 3,
+    "29": 3
+   },
+   "landing": 17.6,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 17.6,
+    "t_logo": 19.6,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     29,
+     30
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     29,
+     30
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      17.5,
+      1.89
+     ],
+     [
+      19.6,
+      1.05
+     ],
+     [
+      21.5,
+      0.53
+     ],
+     [
+      26.3,
+      0.27
+     ],
+     [
+      27.3,
+      0.57
+     ],
+     [
+      29.2,
+      0.4
+     ]
+    ],
+    "silence": [],
+    "black": [],
+    "keyframes": [
+     [
+      16.5,
+      0.089
+     ],
+     [
+      17.5,
+      0.0
+     ],
+     [
+      18.6,
+      0.421
+     ],
+     [
+      19.6,
+      0.836
+     ],
+     [
+      20.5,
+      0.88
+     ],
+     [
+      21.5,
+      0.695
+     ],
+     [
+      22.5,
+      0.908
+     ],
+     [
+      23.4,
+      0.859
+     ],
+     [
+      24.4,
+      0.891
+     ],
+     [
+      25.3,
+      0.971
+     ],
+     [
+      26.3,
+      0.969
+     ],
+     [
+      27.3,
+      0.959
+     ],
+     [
+      28.2,
+      0.904
+     ],
+     [
+      29.2,
+      0.841
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    0,
+    0
+   ],
+   "t": 3.82
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 2,
+   "probes": 11,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 30,
+   "start_seg_off": 23.4,
+   "thr": {
+    "median": 0.915,
+    "enter": 0.457,
+    "exit": 0.274
+   },
+   "spec": {
+    "32": 2,
+    "31": 2,
+    "30": 2,
+    "29": 2,
+    "28": 2
+   },
+   "landing": 17.6,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 17.6,
+    "t_logo": 19.6,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     29,
+     30
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     29,
+     30
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      17.5,
+      1.89
+     ],
+     [
+      19.6,
+      1.05
+     ],
+     [
+      21.5,
+      0.53
+     ],
+     [
+      26.3,
+      0.27
+     ],
+     [
+      27.3,
+      0.57
+     ],
+     [
+      29.2,
+      0.4
+     ]
+    ],
+    "silence": [],
+    "black": [],
+    "keyframes": [
+     [
+      16.5,
+      0.089
+     ],
+     [
+      17.5,
+      0.0
+     ],
+     [
+      18.6,
+      0.421
+     ],
+     [
+      19.6,
+      0.836
+     ],
+     [
+      20.5,
+      0.88
+     ],
+     [
+      21.5,
+      0.695
+     ],
+     [
+      22.5,
+      0.908
+     ],
+     [
+      23.4,
+      0.859
+     ],
+     [
+      24.4,
+      0.891
+     ],
+     [
+      25.3,
+      0.971
+     ],
+     [
+      26.3,
+      0.969
+     ],
+     [
+      27.3,
+      0.959
+     ],
+     [
+      28.2,
+      0.904
+     ],
+     [
+      29.2,
+      0.841
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    0,
+    0
+   ],
+   "t": 3.02
+  }
+ },
+ "window": [
+  {
+   "off": -175.2,
+   "key": "1796214424816",
+   "score": 0.175
+  },
+  {
+   "off": -23.8,
+   "key": "1796214576216",
+   "score": 0.0
+  },
+  {
+   "off": -3.5,
+   "key": "1796214596536",
+   "score": 0.0
+  },
+  {
+   "off": 16.5,
+   "key": "1796214616496",
+   "score": 0.089
+  },
+  {
+   "off": 23.4,
+   "key": "1796214623416",
+   "score": 0.859
+  },
+  {
+   "off": 30.1,
+   "key": "1796214630136",
+   "score": 0.984
+  },
+  {
+   "off": 37.2,
+   "key": "1796214637216",
+   "score": 0.843
+  },
+  {
+   "off": 50.7,
+   "key": "1796214650656",
+   "score": 0.957
+  },
+  {
+   "off": 57.4,
+   "key": "1796214657376",
+   "score": 0.775
+  },
+  {
+   "off": 64.4,
+   "key": "1796214664416",
+   "score": 0.964
+  },
+  {
+   "off": 77.9,
+   "key": "1796214677856",
+   "score": 0.957
+  },
+  {
+   "off": 91.3,
+   "key": "1796214691296",
+   "score": 0.957
+  },
+  {
+   "off": 98.0,
+   "key": "1796214698016",
+   "score": 0.957
+  },
+  {
+   "off": 118.2,
+   "key": "1796214718176",
+   "score": 0.957
+  },
+  {
+   "off": 198.5,
+   "key": "1796214798456",
+   "score": 0.908
+  },
+  {
+   "off": 574.1,
+   "key": "1796215174096",
+   "score": 0.905
+  }
+ ]
+}

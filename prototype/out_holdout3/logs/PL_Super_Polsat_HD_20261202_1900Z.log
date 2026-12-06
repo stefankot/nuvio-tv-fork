@@ -1,0 +1,6 @@
+══ PL: Super Polsat HD  EPG 2026-12-02 19:00  prawda: None
+  maska ciepła: 455 px, składowe 3, główna 2, stabilne [0, 1]; zimna: 393 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          limit  frag   None  ląd    0.0  błąd   None  prób 38 rund 8  pełne 0 (na zapas 6)  czas≈  8.9 s  in 0.50 out 0.30 med 0.99
+  par4:warm/ncc/mainbest     limit  frag   None  ląd    0.0  błąd   None  prób 28 rund 8  pełne 0 (na zapas 4)  czas≈  8.9 s  in 0.50 out 0.30 med 0.99
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 34 rund 6  pełne 0 (na zapas 6)  czas≈  6.7 s  in 0.50 out 0.30 med 0.99
+  list16/ncc/mainbest        limit  frag   None  ląd    0.0  błąd   None  prób 38 rund 8  pełne 0 (na zapas 6)  czas≈  8.9 s  in 0.49 out 0.30 med 0.99

@@ -1,0 +1,6 @@
+══ PL: TVP 2 HD  EPG 2026-12-02 10:35  prawda: None
+  maska ciepła: 147 px, składowe 2, główna 0, stabilne []; zimna: 149 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          limit  frag   None  ląd    0.0  błąd   None  prób 39 rund 10  pełne 0 (na zapas 12)  czas≈ 11.1 s  in 0.33 out 0.20 med 0.65
+  par4:warm/ncc/mainbest     R→P    frag  253.6  ląd  252.5  błąd   None  prób 19 rund 5  pełne 4 (na zapas 1)  czas≈  7.2 s  in 0.33 out 0.20 med 0.65
+  par8:warm/ncc/mainbest     brak   frag   None  ląd    0.0  błąd   None  prób 46 rund 9  pełne 0 (na zapas 16)  czas≈ 10.0 s  in 0.33 out 0.20 med 0.65
+  list16/ncc/mainbest        R→P    frag  253.6  ląd  252.5  błąd   None  prób 21 rund 4  pełne 4 (na zapas 3)  czas≈  6.1 s  in 0.39 out 0.23 med 0.78

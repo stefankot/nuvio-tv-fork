@@ -1,0 +1,424 @@
+{
+ "channel": "PL: Metro HD",
+ "epg_start_utc": "2026-12-05 21:20",
+ "duration_min": 70.0,
+ "segment_s": 7.68,
+ "segments_in_list": 6,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": "False",
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 1555,
+  "components": 35,
+  "median": 0.96,
+  "always_frac": 1.0,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 1555,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 24,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     2,
+     19,
+     367,
+     381
+    ]
+   },
+   {
+    "px": 17,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     3,
+     12,
+     181,
+     193
+    ]
+   },
+   {
+    "px": 166,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     4,
+     30,
+     78,
+     132
+    ]
+   },
+   {
+    "px": 466,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     5,
+     32,
+     308,
+     368
+    ]
+   },
+   {
+    "px": 23,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     7,
+     15,
+     197,
+     214
+    ]
+   },
+   {
+    "px": 184,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     9,
+     42,
+     6,
+     46
+    ]
+   },
+   {
+    "px": 13,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     9,
+     18,
+     212,
+     220
+    ]
+   },
+   {
+    "px": 25,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     17,
+     25,
+     188,
+     209
+    ]
+   },
+   {
+    "px": 27,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     18,
+     38,
+     371,
+     379
+    ]
+   },
+   {
+    "px": 58,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     22,
+     39,
+     69,
+     90
+    ]
+   },
+   {
+    "px": 17,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     30,
+     39,
+     297,
+     308
+    ]
+   },
+   {
+    "px": 15,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     42,
+     55,
+     318,
+     327
+    ]
+   },
+   {
+    "px": 13,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     44,
+     53,
+     282,
+     299
+    ]
+   },
+   {
+    "px": 13,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     47,
+     61,
+     186,
+     197
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     50,
+     59,
+     327,
+     340
+    ]
+   },
+   {
+    "px": 36,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     51,
+     68,
+     308,
+     323
+    ]
+   },
+   {
+    "px": 28,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     54,
+     80,
+     369,
+     377
+    ]
+   },
+   {
+    "px": 42,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     55,
+     71,
+     341,
+     358
+    ]
+   },
+   {
+    "px": 25,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     64,
+     80,
+     354,
+     367
+    ]
+   },
+   {
+    "px": 18,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     71,
+     84,
+     323,
+     333
+    ]
+   },
+   {
+    "px": 40,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     76,
+     92,
+     130,
+     155
+    ]
+   },
+   {
+    "px": 27,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     78,
+     106,
+     367,
+     375
+    ]
+   },
+   {
+    "px": 13,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     81,
+     88,
+     119,
+     130
+    ]
+   },
+   {
+    "px": 24,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     81,
+     91,
+     349,
+     366
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     84,
+     95,
+     161,
+     175
+    ]
+   },
+   {
+    "px": 19,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     90,
+     99,
+     324,
+     342
+    ]
+   },
+   {
+    "px": 13,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     93,
+     105,
+     87,
+     99
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     95,
+     103,
+     228,
+     243
+    ]
+   },
+   {
+    "px": 29,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     98,
+     114,
+     104,
+     120
+    ]
+   },
+   {
+    "px": 44,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     100,
+     112,
+     130,
+     156
+    ]
+   },
+   {
+    "px": 12,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     102,
+     108,
+     268,
+     283
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     105,
+     113,
+     178,
+     189
+    ]
+   },
+   {
+    "px": 14,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     111,
+     121,
+     253,
+     264
+    ]
+   },
+   {
+    "px": 16,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     115,
+     127,
+     267,
+     281
+    ]
+   },
+   {
+    "px": 44,
+    "persist": 1.0,
+    "box_y0y1x0x1": [
+     122,
+     139,
+     227,
+     255
+    ]
+   }
+  ],
+  "main": 3,
+  "stable": [
+   5,
+   2,
+   9
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  }
+ },
+ "window": []
+}

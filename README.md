@@ -2,7 +2,7 @@
 
 Detektor dla aplikacji IPTV na Android TV. Przy włączeniu programu z catch-upu przeskakuje reklamy, zapowiedzi i plansze przed właściwym początkiem programu, nie ucinając jego początku. Prototyp jest w Pythonie, docelowo Kotlin.
 
-**Stan na 6.12.2026:** na niezależnym zbiorze 95 programów z 36 kanałów działa w **62%** przypadków (95% CI 52–71%). Szczegóły: [`SPRAWDZENIE_2026-12-06.md`](SPRAWDZENIE_2026-12-06.md).
+**Stan na 6.12.2026 (wieczór):** wdrożone rekomendacje AdSkip v2 (#1–#7). Na ślepym holdoucie 3 (120 programów, 40 kanałów, inne dni) v2 trafia w **53%** (v1: 56%) i częściej przewija w głąb programu (14% wobec 8%). Wersja v2.1 (wycofana leniwa granica #4 i krótkie bloki LOW): 54% trafień i 6% szkodliwych, ale wybrana po obejrzeniu holdoutu 3. Szczegóły: [`ADSKIP_V2_2026-12-06.md`](ADSKIP_V2_2026-12-06.md). Wcześniej: holdout 2, 62% ([`SPRAWDZENIE_2026-12-06.md`](SPRAWDZENIE_2026-12-06.md)).
 
 ## Od czego zacząć
 
@@ -11,7 +11,9 @@ Detektor dla aplikacji IPTV na Android TV. Przy włączeniu programu z catch-upu
 | Model AI (np. Gemini) | [`gemini/00_START_TUTAJ.txt`](gemini/00_START_TUTAJ.txt): cel, ograniczenia, przyczyny błędów, pytania do analizy, mapa plików |
 | Szybki przegląd | [`HANDOFF.md`](HANDOFF.md) |
 | Pełne zadanie i historia wyników | [`PROMPT.md`](PROMPT.md) |
-| Ostatnie sprawdzenie | [`SPRAWDZENIE_2026-12-06.md`](SPRAWDZENIE_2026-12-06.md) |
+| **AdSkip v2 i ślepy holdout 3 (najnowsze)** | [`ADSKIP_V2_2026-12-06.md`](ADSKIP_V2_2026-12-06.md); tabele w `results/v2_2026-12-06/` |
+| Rekomendacje v2 (analiza zewnętrzna) | [`docs/analiza_zewnetrzna_v2/`](docs/analiza_zewnetrzna_v2/) |
+| Sprawdzenie na holdoucie 2 | [`SPRAWDZENIE_2026-12-06.md`](SPRAWDZENIE_2026-12-06.md) |
 | Optymalizacja z 6.12 | [`OPTYMALIZACJA_2026-12-06.md`](OPTYMALIZACJA_2026-12-06.md) |
 | Zewnętrzna analiza architektury | [`docs/analiza_zewnetrzna/`](docs/analiza_zewnetrzna/) |
 
@@ -115,6 +117,16 @@ Wszystko poniżej uruchamiaj przez `python3 -I`.
 - `gemini_pack.py`: paczka do Gemini Deep Research (`handoff/adskip_gemini_2026-12-06.zip`). 9 plików, płasko: tekst UTF-8 i PDF z klatkami błędów, bo ZIP dla Gemini może mieć najwyżej 10 plików.
 - `gemini_pack_full.py`: pełna paczka do Gemini (`handoff/adskip_gemini_pelna_2026-12-06.zip`). Cała treść ~900 plików z paczki sprawdzenia w 8 plikach: 5 × tekst i 3 × PDF z klatkami. Spis w `00` pokazuje, gdzie trafił każdy plik.
 
+**AdSkip v2 i holdout 3** (6.12 wieczór, opis w `../ADSKIP_V2_2026-12-06.md`)
+- `adprobe_v2.py`: v2.1 dla jednego programu (profile kanału, maska narożna, bramka migotania, sprawdzenie zapowiedzi PROMO, lądowanie NEWS_BAR, okno do +900 s, pewność HIGH/LOW). `--lazy-boundary --short-low` przywraca zamrożone v2.
+- `run_v2.py`: wszystkie programy pliku wyboru (`--memory pamiec_kanalow.json`).
+- `bumper_ocr.py` → `bumper_memory.py`: pamięć kanałów (OCR plansz, dHash + NCC, flaga PROMO) z innych programów kanału, wynik w `pamiec_kanalow.json`.
+- `eval_v2.py`: ocena v1 vs v2 (CI, szkodliwe, HIGH/LOW, licencja, profil, czas przy 4/6/8 naraz i `--bandwidth`).
+- `compare_v2.py`, `mechanisms_v2.py`, `roznice_v1_v2.py`: tabela v1 → v2 → v2.1, wpływ poszczególnych mechanizmów, lista różnic.
+- `exp_npes1.py`: test n_pes=1 (#4; nie wdrożony).
+- `holdout3_select.py`, `holdout3_selection.json` (+ `.sha256`), `ground_truth_holdout3.json` (+ `.sha256`): holdout 3. `prefetch.py`: pobranie jego klatek przed oznaczaniem, bez uruchamiania detektora.
+- `frozen_v2/` + `frozen_v2.sha256`: v2 zamrożone przed holdoutem 3.
+
 **Moduły**
 - `ts_cut.py`: strumieniowe cięcie fragmentu TS po pierwszej klatce kluczowej.
 - `cold_test.py`: ile klatek uczących wystarcza na zimny start.
@@ -131,5 +143,7 @@ Wszystko poniżej uruchamiaj przez `python3 -I`.
 - `out_opt/`: te same 21 programów na kodzie po optymalizacji 6.12, przy 4, 6 i 8 naraz.
 - `out_holdout2/`: 95 programów holdout 2 na zamrożonym kodzie, przy 4, 6 i 8 naraz.
 - `out_noyadif/`: 24 programy z holdout 2 bez yadif.
+- `out_v2_h2/`, `out_v2_h2_nomem/`, `out_v21a_h2/`, `out_v21_h2/`: holdout 2 na v2, v2 bez pamięci, v2.1 A i v2.1.
+- `out_holdout3/`, `out_v2_h3/`, `out_v21a_h3/`, `out_v21_h3/`: holdout 3 na v1, zamrożonym v2, v2.1 A i v2.1.
 
-Wyniki z 5.12.2026 są w sekcjach 3a (strojenie) i 3b (15 nowych kanałów) pliku `PROMPT.md`. Optymalizacja z 6.12: sekcja 3c i `OPTYMALIZACJA_2026-12-06.md`; surowe wyniki pomiarów w `results/opt_2026-12-06/`. Sprawdzenie z 6.12 (pełne fragmenty, holdout 2, M per kanał, bez yadif) jest w sekcji 3d i w `SPRAWDZENIE_2026-12-06.md`. Wyniki leżą w `results/full_bench_2026-12-06/` i `results/holdout2_2026-12-06/`.
+Wyniki z 5.12.2026 są w sekcjach 3a (strojenie) i 3b (15 nowych kanałów) pliku `PROMPT.md`. Optymalizacja z 6.12: sekcja 3c i `OPTYMALIZACJA_2026-12-06.md`; surowe wyniki pomiarów w `results/opt_2026-12-06/`. Sprawdzenie z 6.12 (pełne fragmenty, holdout 2, M per kanał, bez yadif) jest w sekcji 3d i w `SPRAWDZENIE_2026-12-06.md`. Wyniki leżą w `results/full_bench_2026-12-06/` i `results/holdout2_2026-12-06/`. AdSkip v2 i holdout 3: sekcja 3e, `ADSKIP_V2_2026-12-06.md` i `results/v2_2026-12-06/`.

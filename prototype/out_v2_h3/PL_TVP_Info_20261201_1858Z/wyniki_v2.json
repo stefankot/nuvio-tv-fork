@@ -1,0 +1,243 @@
+{
+ "channel": "PL: TVP Info",
+ "epg_start_utc": "2026-12-01 18:58",
+ "duration_min": 20.0,
+ "segment_s": 6.72,
+ "segments_in_list": 1631,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": true,
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 2900,
+  "components": 3,
+  "median": 0.773,
+  "always_frac": 0.967,
+  "promo_why": "drugi blok R w +60…+150 s w 0/1 programach",
+  "bumpers": 17,
+  "bumper_roles": [
+   "AD_END",
+   "AD_START"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   1.0,
+   0.967,
+   0.9
+  ]
+ },
+ "model": {
+  "mask_px": 2900,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 2655,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     193,
+     213,
+     2,
+     382
+    ]
+   },
+   {
+    "px": 22,
+    "persist": 0.92,
+    "box_y0y1x0x1": [
+     193,
+     205,
+     321,
+     329
+    ]
+   },
+   {
+    "px": 223,
+    "persist": 0.94,
+    "box_y0y1x0x1": [
+     193,
+     205,
+     327,
+     373
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": [
+   2,
+   1
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.773,
+    "enter": 0.386,
+    "exit": 0.232
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.773,
+    "enter": 0.386,
+    "exit": 0.232
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 16,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.773,
+    "enter": 0.386,
+    "exit": 0.232
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -174.5,
+   "key": "1796151305520",
+   "score": 0.803
+  },
+  {
+   "off": -120.8,
+   "key": "1796151359200",
+   "score": 0.869
+  },
+  {
+   "off": -100.4,
+   "key": "1796151379640",
+   "score": 0.735
+  },
+  {
+   "off": -80.8,
+   "key": "1796151399160",
+   "score": 0.819
+  },
+  {
+   "off": -61.3,
+   "key": "1796151418680",
+   "score": 0.815
+  },
+  {
+   "off": -41.6,
+   "key": "1796151438360",
+   "score": 0.765
+  },
+  {
+   "off": -21.4,
+   "key": "1796151458640",
+   "score": 0.763
+  },
+  {
+   "off": -2.2,
+   "key": "1796151477840",
+   "score": 0.82
+  },
+  {
+   "off": 16.8,
+   "key": "1796151496800",
+   "score": 0.77
+  },
+  {
+   "off": 36.7,
+   "key": "1796151516720",
+   "score": 0.801
+  },
+  {
+   "off": 56.9,
+   "key": "1796151536880",
+   "score": 0.62
+  },
+  {
+   "off": 76.8,
+   "key": "1796151556760",
+   "score": 0.776
+  },
+  {
+   "off": 95.6,
+   "key": "1796151575600",
+   "score": 0.827
+  },
+  {
+   "off": 116.0,
+   "key": "1796151595960",
+   "score": 0.85
+  },
+  {
+   "off": 136.1,
+   "key": "1796151616120",
+   "score": 0.818
+  },
+  {
+   "off": 156.2,
+   "key": "1796151636160",
+   "score": 0.841
+  },
+  {
+   "off": 176.0,
+   "key": "1796151655960",
+   "score": 0.846
+  },
+  {
+   "off": 195.5,
+   "key": "1796151675480",
+   "score": 0.865
+  },
+  {
+   "off": 569.4,
+   "key": "1796152049360",
+   "score": 0.818
+  }
+ ]
+}

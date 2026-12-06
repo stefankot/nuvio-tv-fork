@@ -1,0 +1,37 @@
++ | inne przejście | WP|2026-12-02 20:00 | 172.4 | 30.3 | za wcześnie (zostaje część reklam/zapowiedzi) | 172.9 | ok | HIGH | PROMO_WITH_LOGO | [28, 29, 30, 31, 32] | koniec ciszy/czerni | [52, 53] | koniec ciszy/czerni
++ | to samo przejście, inne lądowanie | Eurosport 1 HD|2026-12-02 18:00 | -19.0 | -33.0 | za wcześnie (zostaje część reklam/zapowiedzi) | -20.0 | ok | HIGH | PROMO_WITH_LOGO | [22, 23, 24, 25] | koniec ciszy/czerni | [24, 25] | brak ciszy/czerni: 2.0 s przed logo
++ | to samo przejście, inne lądowanie | Metro HD|2026-12-01 10:40 | 167.8 | 170.1 | ucina program | 169.6 | ok | HIGH | STD_LOGO | [43, 44, 45, 46] | brak ciszy/czerni: 1.5 s przed logo | [45, 46] | brak ciszy/czerni: 2.0 s przed logo
++ | to samo przejście, inne lądowanie | Polsat News HD|2026-12-02 17:00 | 15.2 | 31.3 | ucina program | 16.2 | ok | LOW | NEWS_BAR | [29, 30, 31, 32, 33] | brak ciszy/czerni: 1.5 s przed logo | [28, 29, 30, 31, 32, 33] | NEWS_BAR: cięcie sceny + koniec ciszy
++ | to samo przejście, inne lądowanie | wPolsce.pl HD|2026-12-02 19:25 | 40.3 | 44.3 | ucina program | 40.0 | ok | HIGH | NEWS_BAR | [31, 32, 33, 34] | brak ciszy/czerni: 1.5 s przed logo | [29, 30, 31, 32, 33, 34] | NEWS_BAR: koniec planszy reklama
++ | v2 nowe przejście | TV Puls|2026-12-01 18:00 | -30.6 | 0.0 | ucina program | -30.5 | ok | LOW | STD_LOGO | None | None | [22, 23] | brak ciszy/czerni: 2.0 s przed logo
+- | inne przejście | TTV|2026-12-01 21:00 | 192.0 | 192.0 | ok | 30.2 | za wcześnie (zostaje część reklam/zapowiedzi) | LOW | PROMO_WITH_LOGO | [56, 57, 58, 59] | koniec ciszy/czerni | [33, 34] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | Animal Planet HD|2026-12-01 18:00 | 0.0 | -7.4 | za wcześnie (zostaje część reklam/zapowiedzi) | 11.4 | ucina program | HIGH | STD_LOGO | [27, 28, 29, 30, 31] | brak ciszy/czerni: 1.5 s przed logo | [30, 31] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | Polsat 2 HD|2026-12-02 18:00 | 166.3 | 166.9 | ok | 170.0 | ucina program | HIGH | PROMO_WITH_LOGO | [50, 51, 52, 53, 54] | brak ciszy/czerni: 1.5 s przed logo | [53, 54] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | Polsat Play HD|2026-12-01 16:10 | 85.6 | 85.6 | ok | 88.6 | ucina program | HIGH | PROMO_WITH_LOGO | [39, 40, 41, 42] | brak ciszy/czerni: 1.5 s przed logo | [41, 42] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TTV|2026-12-02 16:10 | 7.6 | 7.7 | ok | 11.5 | ucina program | LOW | PROMO_WITH_LOGO | [27, 28, 29, 30, 31] | brak ciszy/czerni: 1.5 s przed logo | [30, 31] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TVN Style|2026-12-02 12:25 | 47.8 | 48.3 | ok | 55.3 | ucina program | HIGH | STD_LOGO | [33, 34, 35, 36, 37] | brak ciszy/czerni: 1.5 s przed logo | [36, 37] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TVN|2026-12-01 19:15 | -17.5 | -18.0 | ok | -4.6 | ucina program | HIGH | STD_LOGO | [24, 25, 26, 27, 28] | koniec ciszy/czerni | [27, 28] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TVP 1 HD|2026-12-02 16:25 | 292.1 | 292.0 | ok | 294.8 | ucina program | HIGH | STD_LOGO | [69, 70, 71, 72, 73] | koniec ciszy/czerni | [72, 73] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TVP 2 HD|2026-12-01 16:20 | 202.8 | 203.2 | ok | 210.0 | ucina program | HIGH | STD_LOGO | [56, 57, 58, 59, 60] | koniec ciszy/czerni | [59, 60] | brak ciszy/czerni: 2.0 s przed logo
+- | to samo przejście, inne lądowanie | TVP Info|2026-12-02 10:30 | 55.6 | 55.5 | ok | 50.5 | za wcześnie (zostaje część reklam/zapowiedzi) | LOW | ALWAYS_ON_LOGO | [32, 33, 34, 35, 36] | koniec ciszy/czerni | [31, 32, 33, 34, 35, 36] | NEWS_BAR: cięcie sceny + koniec ciszy
+- | v2 nowe przejście | Animal Planet HD|2026-12-02 16:00 | 24.9 | 0.0 | nie przewinął (zostaje reklama/zapowiedzi) | 28.8 | ucina program | LOW | STD_LOGO | None | None | [32, 33] | brak ciszy/czerni: 2.0 s przed logo
+- | v2 nowe przejście | TVP 2 HD|2026-12-02 10:35 | 252.4 | 0.0 | nie przewinął (zostaje reklama/zapowiedzi) | 285.4 | ucina program | LOW | STD_LOGO | None | None | [70, 71] | brak ciszy/czerni: 2.0 s przed logo
+- | v2 nowe przejście | TVP Seriale|2026-12-01 21:25 | 230.2 | 0.0 | nie przewinął (zostaje reklama/zapowiedzi) | 343.4 | ucina program | LOW | STD_LOGO | None | None | [78, 79, 80, 81, 82] | brak ciszy/czerni: 2.0 s przed logo
+= | to samo przejście, inne lądowanie | AXN|2026-12-06 09:40 | 182.7 | 79.7 | za wcześnie (zostaje część reklam/zapowiedzi) | 88.6 | za wcześnie (zostaje część reklam/zapowiedzi) | HIGH | ALWAYS_ON_LOGO | [37, 38, 39, 40] | brak ciszy/czerni: 1.5 s przed logo | [39, 40] | brak ciszy/czerni: 2.0 s przed logo
+= | to samo przejście, inne lądowanie | Eurosport 1 HD|2026-12-06 09:20 | 314.6 | 288.2 | ok łagodnie (plansza przed startem) | 308.1 | ok łagodnie (plansza przed startem) | HIGH | PROMO_WITH_LOGO | [75, 76, 77, 78, 79] | brak ciszy/czerni: 1.5 s przed logo | [78, 79] | brak ciszy/czerni: 2.0 s przed logo
+= | to samo przejście, inne lądowanie | Eurosport 2 HD|2026-12-01 09:59 | 34.0 | 39.1 | ucina program | 38.1 | ucina program | HIGH | STD_LOGO | [31, 32, 33, 34, 35] | koniec ciszy/czerni | [34, 35] | brak ciszy/czerni: 2.0 s przed logo
+= | to samo przejście, inne lądowanie | Polsat Sport 1 HD|2026-12-01 19:55 | 16.2 | 16.2 | ok | 17.8 | ok | HIGH | STD_LOGO | [27, 28, 29, 30, 31] | koniec ciszy/czerni | [30, 31] | brak ciszy/czerni: 2.0 s przed logo
+= | v2 bez przejścia | Comedy Сentral HD|2026-12-01 07:25 | 193.4 | 129.3 | za wcześnie (zostaje część reklam/zapowiedzi) | 0.0 | nie przewinął (zostaje reklama/zapowiedzi) | HIGH | STD_LOGO | [47, 48, 49, 50, 51] | brak ciszy/czerni: 1.5 s przed logo | None | None
+= | v2 nowe przejście | AXN|2026-12-01 15:20 | 17.8 | 0.0 | nie przewinął (zostaje reklama/zapowiedzi) | 3.7 | za wcześnie (zostaje część reklam/zapowiedzi) | LOW | ALWAYS_ON_LOGO | None | None | [28, 29] | brak ciszy/czerni: 2.0 s przed logo
+= | v2 nowe przejście | TVN 7|2026-12-02 16:00 | -88.1 | 0.0 | ucina program | -6.6 | ucina program | LOW | PROMO_WITH_LOGO | None | None | [26, 27] | brak ciszy/czerni: 2.0 s przed logo
+= | v2 nowe przejście | TVN Fabula|2026-12-01 08:20 | 0.0 | 0.0 | ok (bez przewijania) | -21.5 | ok (bez przewijania) | LOW | STD_LOGO | None | None | [25, 26] | brak ciszy/czerni: 2.0 s przed logo
+
+inne przejście                       + 1
+inne przejście                       - 1
+to samo przejście, inne lądowanie    + 4
+to samo przejście, inne lądowanie    - 9
+to samo przejście, inne lądowanie    = 4
+v2 bez przejścia                     = 1
+v2 nowe przejście                    + 1
+v2 nowe przejście                    - 3
+v2 nowe przejście                    = 3

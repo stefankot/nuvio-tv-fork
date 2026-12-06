@@ -1,0 +1,6826 @@
+{
+"summary": {
+"n_files": 400,
+"channels": 36,
+"n_pes=1": {
+"median_kb": 75.6,
+"p95_kb": 218.3,
+"mean_kb": 90.0,
+"decoded": 146,
+"same_as_full": 146,
+"diff_median": 0.0,
+"diff_max": 0.0
+},
+"n_pes=2": {
+"median_kb": 94.9,
+"p95_kb": 267.9,
+"mean_kb": 112.1,
+"decoded": 400,
+"same_as_full": 400,
+"diff_median": 0.0,
+"diff_max": 0.0
+}
+},
+"rows": [
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796495779283_full.ts",
+"full_kb": 3393,
+"ref_ok": true,
+"n1": {
+"kb": 107.03515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 149.4453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796374842867_full.ts",
+"full_kb": 2458,
+"ref_ok": true,
+"n1": {
+"kb": 49.9375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 60.03515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796456761979_full.ts",
+"full_kb": 1384,
+"ref_ok": true,
+"n1": {
+"kb": 40.20703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 48.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796330851581_full.ts",
+"full_kb": 1494,
+"ref_ok": true,
+"n1": {
+"kb": 20.74609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 23.68359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331661611_full.ts",
+"full_kb": 5217,
+"ref_ok": true,
+"n1": {
+"kb": 112.359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 148.7109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319561591_full.ts",
+"full_kb": 2093,
+"ref_ok": true,
+"n1": {
+"kb": 46.6328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 53.42578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796281207840_full.ts",
+"full_kb": 4403,
+"ref_ok": true,
+"n1": {
+"kb": 27.171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 48.1015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796471644261_full.ts",
+"full_kb": 3234,
+"ref_ok": true,
+"n1": {
+"kb": 13.76953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 18.7265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290309649_full.ts",
+"full_kb": 4636,
+"ref_ok": true,
+"n1": {
+"kb": 144.3046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 177.16796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796291778622_full.ts",
+"full_kb": 2734,
+"ref_ok": true,
+"n1": {
+"kb": 128.69921875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 146.875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796500928391_full.ts",
+"full_kb": 4310,
+"ref_ok": true,
+"n1": {
+"kb": 48.28515625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 75.82421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796407499591_full.ts",
+"full_kb": 3191,
+"ref_ok": true,
+"n1": {
+"kb": 30.84375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 35.25,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796392828962_full.ts",
+"full_kb": 4523,
+"ref_ok": true,
+"n1": {
+"kb": 411.25,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 423.734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796497196172_full.ts",
+"full_kb": 2746,
+"ref_ok": true,
+"n1": {
+"kb": 67.9296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 74.72265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796373726763_full.ts",
+"full_kb": 2679,
+"ref_ok": true,
+"n1": {
+"kb": 71.41796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 76.7421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796489419086_full.ts",
+"full_kb": 3454,
+"ref_ok": true,
+"n1": {
+"kb": 53.79296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 56.546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796293898557_full.ts",
+"full_kb": 6230,
+"ref_ok": true,
+"n1": {
+"kb": 12.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 26.0703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796468469267_full.ts",
+"full_kb": 1410,
+"ref_ok": true,
+"n1": {
+"kb": 51.40625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 56.73046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365877299_full.ts",
+"full_kb": 2995,
+"ref_ok": true,
+"n1": {
+"kb": 47.3671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 51.95703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796480618899_full.ts",
+"full_kb": 4144,
+"ref_ok": true,
+"n1": {
+"kb": 149.99609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 161.01171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796313614756_full.ts",
+"full_kb": 5866,
+"ref_ok": true,
+"n1": {
+"kb": 269.8828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 297.97265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796414431424_full.ts",
+"full_kb": 4481,
+"ref_ok": true,
+"n1": {
+"kb": 199.19921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 237.5703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310001397_full.ts",
+"full_kb": 3646,
+"ref_ok": true,
+"n1": {
+"kb": 73.8046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 95.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796392850803_full.ts",
+"full_kb": 4763,
+"ref_ok": true,
+"n1": {
+"kb": 102.8125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 115.296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796457617559_full.ts",
+"full_kb": 2293,
+"ref_ok": true,
+"n1": {
+"kb": 32.6796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 45.34765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796396764113_full.ts",
+"full_kb": 2796,
+"ref_ok": true,
+"n1": {
+"kb": 95.65234375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 106.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367716038_full.ts",
+"full_kb": 732,
+"ref_ok": true,
+"n1": {
+"kb": 35.80078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 40.390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796292915735_full.ts",
+"full_kb": 6131,
+"ref_ok": true,
+"n1": {
+"kb": 69.94921875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 92.71484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479198268_full.ts",
+"full_kb": 3896,
+"ref_ok": true,
+"n1": {
+"kb": 2.9375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 5.140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796326168909_full.ts",
+"full_kb": 2276,
+"ref_ok": true,
+"n1": {
+"kb": 63.890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 87.20703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796452548226_full.ts",
+"full_kb": 4789,
+"ref_ok": true,
+"n1": {
+"kb": 105.56640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 125.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796500797043_full.ts",
+"full_kb": 2859,
+"ref_ok": true,
+"n1": {
+"kb": 85.1875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 98.40625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796410804286_full.ts",
+"full_kb": 3404,
+"ref_ok": true,
+"n1": {
+"kb": 78.2109375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 95.46875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796384117643_full.ts",
+"full_kb": 4623,
+"ref_ok": true,
+"n1": {
+"kb": 156.421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 190.01953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310041477_full.ts",
+"full_kb": 3984,
+"ref_ok": true,
+"n1": {
+"kb": 62.97265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 83.71875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796500810003_full.ts",
+"full_kb": 1860,
+"ref_ok": true,
+"n1": {
+"kb": 131.0859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 166.51953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796391010689_full.ts",
+"full_kb": 4174,
+"ref_ok": true,
+"n1": {
+"kb": 73.25390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 81.69921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796326384506_full.ts",
+"full_kb": 4340,
+"ref_ok": true,
+"n1": {
+"kb": 46.265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 115.11328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796376657359_full.ts",
+"full_kb": 6844,
+"ref_ok": true,
+"n1": {
+"kb": 81.69921875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 120.4375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331629731_full.ts",
+"full_kb": 3490,
+"ref_ok": true,
+"n1": {
+"kb": 101.16015625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 137.6953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796306405546_full.ts",
+"full_kb": 3697,
+"ref_ok": true,
+"n1": {
+"kb": 172.02734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 225.453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796326150349_full.ts",
+"full_kb": 2803,
+"ref_ok": true,
+"n1": {
+"kb": 49.38671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 52.32421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796497368002_full.ts",
+"full_kb": 4344,
+"ref_ok": true,
+"n1": {
+"kb": 61.13671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 94.91796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796456768139_full.ts",
+"full_kb": 2034,
+"ref_ok": true,
+"n1": {
+"kb": 30.4765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 34.33203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796457947224_full.ts",
+"full_kb": 1463,
+"ref_ok": true,
+"n1": {
+"kb": 42.04296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 53.05859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796387469523_full.ts",
+"full_kb": 6476,
+"ref_ok": true,
+"n1": {
+"kb": 15.60546875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 22.94921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796406404921_full.ts",
+"full_kb": 4010,
+"ref_ok": true,
+"n1": {
+"kb": 115.48046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 136.2265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367684358_full.ts",
+"full_kb": 1768,
+"ref_ok": true,
+"n1": {
+"kb": 11.75,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 15.60546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367729038_full.ts",
+"full_kb": 1440,
+"ref_ok": true,
+"n1": {
+"kb": 28.08984375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 30.66015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796315404389_full.ts",
+"full_kb": 2326,
+"ref_ok": true,
+"n1": {
+"kb": 83.71875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 106.484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Info_frames/1796330725484_full.ts",
+"full_kb": 4189,
+"ref_ok": true,
+"n1": {
+"kb": 36.71875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 52.69140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796468456267_full.ts",
+"full_kb": 2150,
+"ref_ok": true,
+"n1": {
+"kb": 3.671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 4.58984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367722318_full.ts",
+"full_kb": 913,
+"ref_ok": true,
+"n1": {
+"kb": 4.0390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 7.34375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479179548_full.ts",
+"full_kb": 3384,
+"ref_ok": true,
+"n1": {
+"kb": 185.4296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 204.33984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796463324556_full.ts",
+"full_kb": 3709,
+"ref_ok": true,
+"n1": {
+"kb": 283.46875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 299.9921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378315494_full.ts",
+"full_kb": 6762,
+"ref_ok": true,
+"n1": {
+"kb": 74.171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 111.07421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796418050304_full.ts",
+"full_kb": 1589,
+"ref_ok": true,
+"n1": {
+"kb": 7.52734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 13.5859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796308065133_full.ts",
+"full_kb": 2837,
+"ref_ok": true,
+"n1": {
+"kb": 50.12109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 65.91015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796470051378_full.ts",
+"full_kb": 5143,
+"ref_ok": true,
+"n1": {
+"kb": 85.00390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 128.69921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796495786563_full.ts",
+"full_kb": 3414,
+"ref_ok": true,
+"n1": {
+"kb": 43.328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 68.6640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796291772622_full.ts",
+"full_kb": 2920,
+"ref_ok": true,
+"n1": {
+"kb": 33.78125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 54.89453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378328614_full.ts",
+"full_kb": 3039,
+"ref_ok": true,
+"n1": {
+"kb": 104.09765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 149.8125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796318868898_full.ts",
+"full_kb": 4917,
+"ref_ok": true,
+"n1": {
+"kb": 168.35546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 173.49609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796315417349_full.ts",
+"full_kb": 3887,
+"ref_ok": true,
+"n1": {
+"kb": 23.8671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 27.5390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796493657754_full.ts",
+"full_kb": 3336,
+"ref_ok": true,
+"n1": {
+"kb": 46.81640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 59.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401776514_full.ts",
+"full_kb": 2634,
+"ref_ok": true,
+"n1": {
+"kb": 44.796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 48.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Info_frames/1796330710964_full.ts",
+"full_kb": 4754,
+"ref_ok": true,
+"n1": {
+"kb": 21.84765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 28.640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796292903375_full.ts",
+"full_kb": 2383,
+"ref_ok": true,
+"n1": {
+"kb": 7.16015625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 15.97265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796476043799_full.ts",
+"full_kb": 3792,
+"ref_ok": true,
+"n1": {
+"kb": 118.96875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 126.49609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796391585963_full.ts",
+"full_kb": 4189,
+"ref_ok": true,
+"n1": {
+"kb": 65.7265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 92.1640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796497189572_full.ts",
+"full_kb": 3546,
+"ref_ok": true,
+"n1": {
+"kb": 101.7109375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 123.7421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284912533_full.ts",
+"full_kb": 4650,
+"ref_ok": true,
+"n1": {
+"kb": 156.23828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 188.91796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796318875778_full.ts",
+"full_kb": 6803,
+"ref_ok": true,
+"n1": {
+"kb": 218.84375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 240.140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796308044973_full.ts",
+"full_kb": 4916,
+"ref_ok": true,
+"n1": {
+"kb": 54.16015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 59.1171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796470038978_full.ts",
+"full_kb": 5433,
+"ref_ok": true,
+"n1": {
+"kb": 142.1015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 196.4453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796489399406_full.ts",
+"full_kb": 4201,
+"ref_ok": true,
+"n1": {
+"kb": 43.51171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 47.734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365844379_full.ts",
+"full_kb": 3336,
+"ref_ok": true,
+"n1": {
+"kb": 56.1796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 60.21875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796468412871_full.ts",
+"full_kb": 984,
+"ref_ok": true,
+"n1": {
+"kb": 4.95703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 7.34375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290257449_full.ts",
+"full_kb": 4968,
+"ref_ok": true,
+"n1": {
+"kb": 149.26171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 171.84375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796497346362_full.ts",
+"full_kb": 4659,
+"ref_ok": true,
+"n1": {
+"kb": 155.50390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 171.4765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796459123116_full.ts",
+"full_kb": 4820,
+"ref_ok": true,
+"n1": {
+"kb": 45.8984375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 60.21875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365858259_full.ts",
+"full_kb": 4386,
+"ref_ok": true,
+"n1": {
+"kb": 80.23046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 84.8203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796457598119_full.ts",
+"full_kb": 6428,
+"ref_ok": true,
+"n1": {
+"kb": 85.1875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 130.3515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401795394_full.ts",
+"full_kb": 3687,
+"ref_ok": true,
+"n1": {
+"kb": 65.359375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 73.4375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796468419471_full.ts",
+"full_kb": 976,
+"ref_ok": true,
+"n1": {
+"kb": 28.2734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 30.66015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310028517_full.ts",
+"full_kb": 3893,
+"ref_ok": true,
+"n1": {
+"kb": 182.30859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 229.67578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796392857643_full.ts",
+"full_kb": 3830,
+"ref_ok": true,
+"n1": {
+"kb": 120.8046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 139.34765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796476037279_full.ts",
+"full_kb": 3890,
+"ref_ok": true,
+"n1": {
+"kb": 132.921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 139.53125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796318862178_full.ts",
+"full_kb": 2753,
+"ref_ok": true,
+"n1": {
+"kb": 174.23046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 181.390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796332252280_full.ts",
+"full_kb": 3874,
+"ref_ok": true,
+"n1": {
+"kb": 101.34375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 109.421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796313607876_full.ts",
+"full_kb": 5586,
+"ref_ok": true,
+"n1": {
+"kb": 231.6953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 285.3046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796497183292_full.ts",
+"full_kb": 2575,
+"ref_ok": true,
+"n1": {
+"kb": 113.4609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 138.796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796281200050_full.ts",
+"full_kb": 4301,
+"ref_ok": true,
+"n1": {
+"kb": 57.6484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 78.02734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796281213260_full.ts",
+"full_kb": 4878,
+"ref_ok": true,
+"n1": {
+"kb": 81.1484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 93.265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796407212742_full.ts",
+"full_kb": 3701,
+"ref_ok": true,
+"n1": {
+"kb": 80.59765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 94.0,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796292909535_full.ts",
+"full_kb": 4023,
+"ref_ok": true,
+"n1": {
+"kb": 27.35546875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 38.1875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796407230742_full.ts",
+"full_kb": 2886,
+"ref_ok": true,
+"n1": {
+"kb": 76.7421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 92.8984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796500909631_full.ts",
+"full_kb": 3498,
+"ref_ok": true,
+"n1": {
+"kb": 198.83203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 202.13671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796281206970_full.ts",
+"full_kb": 3618,
+"ref_ok": true,
+"n1": {
+"kb": 352.8671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 367.73828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284905813_full.ts",
+"full_kb": 4638,
+"ref_ok": true,
+"n1": {
+"kb": 141.734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 169.2734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796281347074_full.ts",
+"full_kb": 3393,
+"ref_ok": true,
+"n1": {
+"kb": 77.84375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 80.59765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796468406591_full.ts",
+"full_kb": 1043,
+"ref_ok": true,
+"n1": {
+"kb": 26.25390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 29.0078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796470057978_full.ts",
+"full_kb": 5092,
+"ref_ok": true,
+"n1": {
+"kb": 241.609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 246.015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796479574918_full.ts",
+"full_kb": 1075,
+"ref_ok": true,
+"n1": {
+"kb": 28.2734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 30.29296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796373720603_full.ts",
+"full_kb": 3128,
+"ref_ok": true,
+"n1": {
+"kb": 44.4296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 53.609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796392815802_full.ts",
+"full_kb": 3476,
+"ref_ok": true,
+"n1": {
+"kb": 187.6328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 199.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796493591612_full.ts",
+"full_kb": 6065,
+"ref_ok": true,
+"n1": {
+"kb": 60.953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 116.765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796463350396_full.ts",
+"full_kb": 2249,
+"ref_ok": true,
+"n1": {
+"kb": 171.4765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 180.65625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796376645458_full.ts",
+"full_kb": 3781,
+"ref_ok": true,
+"n1": {
+"kb": 118.6015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 149.26171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796297208349_full.ts",
+"full_kb": 4207,
+"ref_ok": true,
+"n1": {
+"kb": 85.73828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 102.4453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796315423589_full.ts",
+"full_kb": 5530,
+"ref_ok": true,
+"n1": {
+"kb": 105.56640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 177.16796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365890259_full.ts",
+"full_kb": 4122,
+"ref_ok": true,
+"n1": {
+"kb": 115.84765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 128.33203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796313695777_full.ts",
+"full_kb": 1449,
+"ref_ok": true,
+"n1": {
+"kb": 34.8828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 37.26953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796414411704_full.ts",
+"full_kb": 4857,
+"ref_ok": true,
+"n1": {
+"kb": 61.87109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 74.171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796320296899_full.ts",
+"full_kb": 5524,
+"ref_ok": true,
+"n1": {
+"kb": 80.96484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 88.859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796387475883_full.ts",
+"full_kb": 8238,
+"ref_ok": true,
+"n1": {
+"kb": 73.8046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 121.5390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796500803083_full.ts",
+"full_kb": 3664,
+"ref_ok": true,
+"n1": {
+"kb": 83.71875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 93.265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796308057973_full.ts",
+"full_kb": 2540,
+"ref_ok": true,
+"n1": {
+"kb": 94.0,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 99.69140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796451993499_full.ts",
+"full_kb": 3739,
+"ref_ok": true,
+"n1": {
+"kb": 75.640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 92.1640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290237729_full.ts",
+"full_kb": 4574,
+"ref_ok": true,
+"n1": {
+"kb": 30.84375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 60.21875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365870939_full.ts",
+"full_kb": 3471,
+"ref_ok": true,
+"n1": {
+"kb": 25.3359375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 28.45703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365836819_full.ts",
+"full_kb": 3014,
+"ref_ok": true,
+"n1": {
+"kb": 17.625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 19.4609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796497353322_full.ts",
+"full_kb": 4879,
+"ref_ok": true,
+"n1": {
+"kb": 89.77734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 170.375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796468462547_full.ts",
+"full_kb": 1609,
+"ref_ok": true,
+"n1": {
+"kb": 26.62109375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 30.66015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331642851_full.ts",
+"full_kb": 3250,
+"ref_ok": true,
+"n1": {
+"kb": 105.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 130.53515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796293830062_full.ts",
+"full_kb": 7085,
+"ref_ok": true,
+"n1": {
+"kb": 99.5078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 124.84375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290297009_full.ts",
+"full_kb": 5779,
+"ref_ok": true,
+"n1": {
+"kb": 81.8828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 110.70703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796326162509_full.ts",
+"full_kb": 1647,
+"ref_ok": true,
+"n1": {
+"kb": 12.484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 14.87109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365883339_full.ts",
+"full_kb": 4568,
+"ref_ok": true,
+"n1": {
+"kb": 44.0625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 48.28515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796414431037_full.ts",
+"full_kb": 3345,
+"ref_ok": true,
+"n1": {
+"kb": 93.81640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 105.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796489412166_full.ts",
+"full_kb": 2519,
+"ref_ok": true,
+"n1": {
+"kb": 35.984375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 44.61328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796479548678_full.ts",
+"full_kb": 1108,
+"ref_ok": true,
+"n1": {
+"kb": 6.42578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 8.4453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796478157003_full.ts",
+"full_kb": 3574,
+"ref_ok": true,
+"n1": {
+"kb": 66.09375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 70.5,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796407493511_full.ts",
+"full_kb": 1096,
+"ref_ok": true,
+"n1": {
+"kb": 21.84765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 27.171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Metro_HD_frames/1796388499094_full.ts",
+"full_kb": 4931,
+"ref_ok": true,
+"n1": {
+"kb": 49.75390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 81.8828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796411579339_full.ts",
+"full_kb": 2586,
+"ref_ok": true,
+"n1": {
+"kb": 131.63671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 140.6328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796407239196_full.ts",
+"full_kb": 2754,
+"ref_ok": true,
+"n1": {
+"kb": 91.0625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 127.23046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796310500585_full.ts",
+"full_kb": 3200,
+"ref_ok": true,
+"n1": {
+"kb": 102.4453125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 113.4609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479192268_full.ts",
+"full_kb": 3521,
+"ref_ok": true,
+"n1": {
+"kb": 247.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 265.29296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796414443837_full.ts",
+"full_kb": 3137,
+"ref_ok": true,
+"n1": {
+"kb": 94.91796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 117.1328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796391004689_full.ts",
+"full_kb": 2831,
+"ref_ok": true,
+"n1": {
+"kb": 90.51171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 104.6484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796495773203_full.ts",
+"full_kb": 2472,
+"ref_ok": true,
+"n1": {
+"kb": 15.421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 23.31640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796408483265_full.ts",
+"full_kb": 5068,
+"ref_ok": true,
+"n1": {
+"kb": 82.25,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 142.28515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796493650954_full.ts",
+"full_kb": 2302,
+"ref_ok": true,
+"n1": {
+"kb": 102.62890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 112.91015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796297195029_full.ts",
+"full_kb": 3862,
+"ref_ok": true,
+"n1": {
+"kb": 88.859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 107.03515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796414424277_full.ts",
+"full_kb": 3732,
+"ref_ok": true,
+"n1": {
+"kb": 77.4765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 82.43359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796391598203_full.ts",
+"full_kb": 3221,
+"ref_ok": true,
+"n1": {
+"kb": 143.5703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 182.67578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796376650999_full.ts",
+"full_kb": 7045,
+"ref_ok": true,
+"n1": {
+"kb": 84.26953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 96.75390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290251009_full.ts",
+"full_kb": 2202,
+"ref_ok": true,
+"n1": {
+"kb": 42.04296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 46.6328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796381565661_full.ts",
+"full_kb": 4141,
+"ref_ok": true,
+"n1": {
+"kb": 54.89453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 98.0390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378418174_full.ts",
+"full_kb": 4790,
+"ref_ok": true,
+"n1": {
+"kb": 133.83984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 193.140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367677718_full.ts",
+"full_kb": 1501,
+"ref_ok": true,
+"n1": {
+"kb": 18.7265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 20.74609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796407232996_full.ts",
+"full_kb": 2366,
+"ref_ok": true,
+"n1": {
+"kb": 30.66015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 59.484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796281353274_full.ts",
+"full_kb": 2723,
+"ref_ok": true,
+"n1": {
+"kb": 53.2421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 56.9140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378424614_full.ts",
+"full_kb": 1833,
+"ref_ok": true,
+"n1": {
+"kb": 25.3359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 61.3203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Metro_HD_frames/1796388514454_full.ts",
+"full_kb": 4638,
+"ref_ok": true,
+"n1": {
+"kb": 162.296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 203.0546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796480625219_full.ts",
+"full_kb": 3385,
+"ref_ok": true,
+"n1": {
+"kb": 138.61328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 152.015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796494752802_full.ts",
+"full_kb": 3335,
+"ref_ok": true,
+"n1": {
+"kb": 152.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 160.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479224388_full.ts",
+"full_kb": 3228,
+"ref_ok": true,
+"n1": {
+"kb": 84.0859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 131.8203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796326391306_full.ts",
+"full_kb": 3506,
+"ref_ok": true,
+"n1": {
+"kb": 100.2421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 112.54296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796384124083_full.ts",
+"full_kb": 5162,
+"ref_ok": true,
+"n1": {
+"kb": 117.68359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 148.16015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796306418466_full.ts",
+"full_kb": 5071,
+"ref_ok": true,
+"n1": {
+"kb": 145.22265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 197.36328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796466840651_full.ts",
+"full_kb": 4716,
+"ref_ok": true,
+"n1": {
+"kb": 170.0078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 202.50390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284932693_full.ts",
+"full_kb": 4593,
+"ref_ok": true,
+"n1": {
+"kb": 237.203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 261.25390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367690918_full.ts",
+"full_kb": 2258,
+"ref_ok": true,
+"n1": {
+"kb": 37.26953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 42.41015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796310513385_full.ts",
+"full_kb": 3062,
+"ref_ok": true,
+"n1": {
+"kb": 155.87109375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 169.2734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796376652338_full.ts",
+"full_kb": 3276,
+"ref_ok": true,
+"n1": {
+"kb": 95.46875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 111.80859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796466828051_full.ts",
+"full_kb": 3021,
+"ref_ok": true,
+"n1": {
+"kb": 41.859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 47.55078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796471631421_full.ts",
+"full_kb": 1982,
+"ref_ok": true,
+"n1": {
+"kb": 58.93359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 90.14453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796406392921_full.ts",
+"full_kb": 2674,
+"ref_ok": true,
+"n1": {
+"kb": 92.71484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 117.5,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796501011231_full.ts",
+"full_kb": 3517,
+"ref_ok": true,
+"n1": {
+"kb": 93.81640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 129.984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Info_frames/1796330718764_full.ts",
+"full_kb": 5060,
+"ref_ok": true,
+"n1": {
+"kb": 41.125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 53.05859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796313622236_full.ts",
+"full_kb": 3003,
+"ref_ok": true,
+"n1": {
+"kb": 224.71875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 309.90625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796451979579_full.ts",
+"full_kb": 2321,
+"ref_ok": true,
+"n1": {
+"kb": 71.41796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331649051_full.ts",
+"full_kb": 4615,
+"ref_ok": true,
+"n1": {
+"kb": 230.41015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 271.71875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378322334_full.ts",
+"full_kb": 5243,
+"ref_ok": true,
+"n1": {
+"kb": 54.52734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 146.32421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796476017999_full.ts",
+"full_kb": 4248,
+"ref_ok": true,
+"n1": {
+"kb": 147.9765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 179.37109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796493585252_full.ts",
+"full_kb": 4178,
+"ref_ok": true,
+"n1": {
+"kb": 153.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 211.68359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796476030959_full.ts",
+"full_kb": 2453,
+"ref_ok": true,
+"n1": {
+"kb": 109.7890625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 114.1953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401769474_full.ts",
+"full_kb": 2912,
+"ref_ok": true,
+"n1": {
+"kb": 161.5625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 173.86328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796291797622_full.ts",
+"full_kb": 4039,
+"ref_ok": true,
+"n1": {
+"kb": 68.84765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 71.6015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796293823144_full.ts",
+"full_kb": 4776,
+"ref_ok": true,
+"n1": {
+"kb": 105.015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 158.80859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796468425791_full.ts",
+"full_kb": 1119,
+"ref_ok": true,
+"n1": {
+"kb": 40.7578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 43.51171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796457953344_full.ts",
+"full_kb": 1859,
+"ref_ok": true,
+"n1": {
+"kb": 42.04296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 47.91796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796315410789_full.ts",
+"full_kb": 4188,
+"ref_ok": true,
+"n1": {
+"kb": 72.15234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 90.14453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401762594_full.ts",
+"full_kb": 3304,
+"ref_ok": true,
+"n1": {
+"kb": 137.87890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 152.3828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796281359314_full.ts",
+"full_kb": 4659,
+"ref_ok": true,
+"n1": {
+"kb": 44.61328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 46.08203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796494759962_full.ts",
+"full_kb": 5076,
+"ref_ok": true,
+"n1": {
+"kb": 141.55078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 202.87109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796500921631_full.ts",
+"full_kb": 3487,
+"ref_ok": true,
+"n1": {
+"kb": 179.37109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 201.953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479244428_full.ts",
+"full_kb": 5400,
+"ref_ok": true,
+"n1": {
+"kb": 132.73828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 204.5234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796418070384_full.ts",
+"full_kb": 1870,
+"ref_ok": true,
+"n1": {
+"kb": 70.5,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 79.86328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400905768_full.ts",
+"full_kb": 3387,
+"ref_ok": true,
+"n1": {
+"kb": 76.7421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 94.0,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796390998689_full.ts",
+"full_kb": 2277,
+"ref_ok": true,
+"n1": {
+"kb": 105.3828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 115.11328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796281194010_full.ts",
+"full_kb": 2157,
+"ref_ok": true,
+"n1": {
+"kb": 147.42578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 168.171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796409200460_full.ts",
+"full_kb": 4459,
+"ref_ok": true,
+"n1": {
+"kb": 70.8671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 87.390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796378138391_full.ts",
+"full_kb": 1221,
+"ref_ok": true,
+"n1": {
+"kb": 19.4609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 22.21484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796457611159_full.ts",
+"full_kb": 5115,
+"ref_ok": true,
+"n1": {
+"kb": 133.2890625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 194.9765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_frames/1796299221163_full.ts",
+"full_kb": 2100,
+"ref_ok": true,
+"n1": {
+"kb": 71.05078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 89.9609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796418063664_full.ts",
+"full_kb": 1911,
+"ref_ok": true,
+"n1": {
+"kb": 53.42578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 61.6875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796293904797_full.ts",
+"full_kb": 8314,
+"ref_ok": true,
+"n1": {
+"kb": 67.37890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 110.33984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796452240231_full.ts",
+"full_kb": 4144,
+"ref_ok": true,
+"n1": {
+"kb": 17.44140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 39.10546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796281191640_full.ts",
+"full_kb": 4500,
+"ref_ok": true,
+"n1": {
+"kb": 59.484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 73.0703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796409175660_full.ts",
+"full_kb": 5576,
+"ref_ok": true,
+"n1": {
+"kb": 53.609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 71.234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796452535546_full.ts",
+"full_kb": 6061,
+"ref_ok": true,
+"n1": {
+"kb": 99.5078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 123.92578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796320303779_full.ts",
+"full_kb": 6916,
+"ref_ok": true,
+"n1": {
+"kb": 140.08203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 154.5859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796456755259_full.ts",
+"full_kb": 1960,
+"ref_ok": true,
+"n1": {
+"kb": 57.09765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 76.375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796320290139_full.ts",
+"full_kb": 4333,
+"ref_ok": true,
+"n1": {
+"kb": 78.76171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 82.984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796387462883_full.ts",
+"full_kb": 5159,
+"ref_ok": true,
+"n1": {
+"kb": 98.40625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 152.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401808834_full.ts",
+"full_kb": 3132,
+"ref_ok": true,
+"n1": {
+"kb": 87.7578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 102.26171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796470064858_full.ts",
+"full_kb": 5847,
+"ref_ok": true,
+"n1": {
+"kb": 201.40234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 224.3515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796376632738_full.ts",
+"full_kb": 5167,
+"ref_ok": true,
+"n1": {
+"kb": 123.375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 153.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796332258360_full.ts",
+"full_kb": 4103,
+"ref_ok": true,
+"n1": {
+"kb": 116.765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 128.8828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796489405926_full.ts",
+"full_kb": 2690,
+"ref_ok": true,
+"n1": {
+"kb": 102.99609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 109.97265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796326156429_full.ts",
+"full_kb": 2244,
+"ref_ok": true,
+"n1": {
+"kb": 73.8046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.02734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290265009_full.ts",
+"full_kb": 3822,
+"ref_ok": true,
+"n1": {
+"kb": 176.80078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 243.99609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319548471_full.ts",
+"full_kb": 2428,
+"ref_ok": true,
+"n1": {
+"kb": 2.75390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 3.48828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796326378306_full.ts",
+"full_kb": 1808,
+"ref_ok": true,
+"n1": {
+"kb": 13.03515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 17.07421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796373739443_full.ts",
+"full_kb": 3417,
+"ref_ok": true,
+"n1": {
+"kb": 62.0546875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 67.5625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796410798126_full.ts",
+"full_kb": 3168,
+"ref_ok": true,
+"n1": {
+"kb": 73.25390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.2109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796322727589_full.ts",
+"full_kb": 3125,
+"ref_ok": true,
+"n1": {
+"kb": 49.203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 52.5078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400898928_full.ts",
+"full_kb": 4690,
+"ref_ok": true,
+"n1": {
+"kb": 209.6640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 236.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796367627934_full.ts",
+"full_kb": 4229,
+"ref_ok": true,
+"n1": {
+"kb": 220.49609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 270.6171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796452233231_full.ts",
+"full_kb": 4299,
+"ref_ok": true,
+"n1": {
+"kb": 97.3046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 161.74609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796332271160_full.ts",
+"full_kb": 4160,
+"ref_ok": true,
+"n1": {
+"kb": 102.078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 104.83203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796495793683_full.ts",
+"full_kb": 7338,
+"ref_ok": true,
+"n1": {
+"kb": 481.3828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 683.59375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796471638221_full.ts",
+"full_kb": 3605,
+"ref_ok": true,
+"n1": {
+"kb": 81.33203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 109.23828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796392803122_full.ts",
+"full_kb": 5197,
+"ref_ok": true,
+"n1": {
+"kb": 8.8125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 15.7890625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479231268_full.ts",
+"full_kb": 3796,
+"ref_ok": true,
+"n1": {
+"kb": 5.32421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 7.7109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_frames/1796299239483_full.ts",
+"full_kb": 5435,
+"ref_ok": true,
+"n1": {
+"kb": 108.6875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 137.6953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796381558901_full.ts",
+"full_kb": 4584,
+"ref_ok": true,
+"n1": {
+"kb": 78.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 115.11328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796451973459_full.ts",
+"full_kb": 4395,
+"ref_ok": true,
+"n1": {
+"kb": 109.421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 119.3359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400885448_full.ts",
+"full_kb": 4433,
+"ref_ok": true,
+"n1": {
+"kb": 132.921875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 150.546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290243889_full.ts",
+"full_kb": 5007,
+"ref_ok": true,
+"n1": {
+"kb": 64.44140625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 87.7578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796471650661_full.ts",
+"full_kb": 5756,
+"ref_ok": true,
+"n1": {
+"kb": 222.69921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 315.046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796392822562_full.ts",
+"full_kb": 4369,
+"ref_ok": true,
+"n1": {
+"kb": 358.92578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 386.28125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400892168_full.ts",
+"full_kb": 4697,
+"ref_ok": true,
+"n1": {
+"kb": 124.29296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 141.0,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796411325859_full.ts",
+"full_kb": 2386,
+"ref_ok": true,
+"n1": {
+"kb": 42.9609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 47.91796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796384130123_full.ts",
+"full_kb": 5222,
+"ref_ok": true,
+"n1": {
+"kb": 51.7734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 80.4140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290316729_full.ts",
+"full_kb": 6796,
+"ref_ok": true,
+"n1": {
+"kb": 201.03515625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 282.734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796378144471_full.ts",
+"full_kb": 2055,
+"ref_ok": true,
+"n1": {
+"kb": 22.3984375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 23.8671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796290303129_full.ts",
+"full_kb": 6915,
+"ref_ok": true,
+"n1": {
+"kb": 298.15625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 324.2265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796316194414_full.ts",
+"full_kb": 3676,
+"ref_ok": true,
+"n1": {
+"kb": 26.98828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 66.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796281202080_full.ts",
+"full_kb": 4213,
+"ref_ok": true,
+"n1": {
+"kb": 87.94140625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 100.05859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796497167200_full.ts",
+"full_kb": 2305,
+"ref_ok": true,
+"n1": {
+"kb": 85.73828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 114.1953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796466834171_full.ts",
+"full_kb": 5763,
+"ref_ok": true,
+"n1": {
+"kb": 43.6953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 47.91796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796367634374_full.ts",
+"full_kb": 4260,
+"ref_ok": true,
+"n1": {
+"kb": 106.1171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 111.80859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479185908_full.ts",
+"full_kb": 4137,
+"ref_ok": true,
+"n1": {
+"kb": 64.9921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 120.62109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796493597972_full.ts",
+"full_kb": 3332,
+"ref_ok": true,
+"n1": {
+"kb": 16.15625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 38.921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796297899699_full.ts",
+"full_kb": 2062,
+"ref_ok": true,
+"n1": {
+"kb": 51.7734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 55.078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331635931_full.ts",
+"full_kb": 4412,
+"ref_ok": true,
+"n1": {
+"kb": 67.1953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 107.76953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796367621214_full.ts",
+"full_kb": 4317,
+"ref_ok": true,
+"n1": {
+"kb": 218.29296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 267.86328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796493638794_full.ts",
+"full_kb": 2809,
+"ref_ok": true,
+"n1": {
+"kb": 39.10546875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 45.1640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796320283899_full.ts",
+"full_kb": 3853,
+"ref_ok": true,
+"n1": {
+"kb": 49.01953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 54.34375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796408470425_full.ts",
+"full_kb": 3911,
+"ref_ok": true,
+"n1": {
+"kb": 85.00390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 153.8515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796313601876_full.ts",
+"full_kb": 3496,
+"ref_ok": true,
+"n1": {
+"kb": 221.59765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 334.140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796500915631_full.ts",
+"full_kb": 3091,
+"ref_ok": true,
+"n1": {
+"kb": 165.6015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 197.36328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401815554_full.ts",
+"full_kb": 6830,
+"ref_ok": true,
+"n1": {
+"kb": 61.3203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 80.046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319529351_full.ts",
+"full_kb": 1134,
+"ref_ok": true,
+"n1": {
+"kb": 28.2734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 31.76171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796367670638_full.ts",
+"full_kb": 1138,
+"ref_ok": true,
+"n1": {
+"kb": 23.8671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 26.8046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796451999619_full.ts",
+"full_kb": 3093,
+"ref_ok": true,
+"n1": {
+"kb": 71.6015625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796407245236_full.ts",
+"full_kb": 4628,
+"ref_ok": true,
+"n1": {
+"kb": 100.2421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 115.48046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796408502705_full.ts",
+"full_kb": 4383,
+"ref_ok": true,
+"n1": {
+"kb": 72.703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 93.08203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401802114_full.ts",
+"full_kb": 4132,
+"ref_ok": true,
+"n1": {
+"kb": 55.26171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 61.87109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796316182414_full.ts",
+"full_kb": 2819,
+"ref_ok": true,
+"n1": {
+"kb": 22.3984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 31.2109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Metro_HD_frames/1796388491414_full.ts",
+"full_kb": 4961,
+"ref_ok": true,
+"n1": {
+"kb": 52.875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 94.0,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796452555146_full.ts",
+"full_kb": 4242,
+"ref_ok": true,
+"n1": {
+"kb": 67.37890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 74.72265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796478170003_full.ts",
+"full_kb": 3090,
+"ref_ok": true,
+"n1": {
+"kb": 42.04296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 50.12109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Metro_HD_frames/1796388506774_full.ts",
+"full_kb": 4828,
+"ref_ok": true,
+"n1": {
+"kb": 64.07421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 125.02734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796452246711_full.ts",
+"full_kb": 3302,
+"ref_ok": true,
+"n1": {
+"kb": 148.16015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 192.0390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796313702297_full.ts",
+"full_kb": 1903,
+"ref_ok": true,
+"n1": {
+"kb": 49.9375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 60.21875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796297893259_full.ts",
+"full_kb": 1634,
+"ref_ok": true,
+"n1": {
+"kb": 41.859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 52.32421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796451986179_full.ts",
+"full_kb": 6197,
+"ref_ok": true,
+"n1": {
+"kb": 37.63671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 38.73828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796313547377_full.ts",
+"full_kb": 1812,
+"ref_ok": true,
+"n1": {
+"kb": 41.67578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 46.08203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796326144069_full.ts",
+"full_kb": 2577,
+"ref_ok": true,
+"n1": {
+"kb": 68.296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 73.25390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378334614_full.ts",
+"full_kb": 6564,
+"ref_ok": true,
+"n1": {
+"kb": 90.87890625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 164.31640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796392876803_full.ts",
+"full_kb": 3030,
+"ref_ok": true,
+"n1": {
+"kb": 8.62890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 12.484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796281213410_full.ts",
+"full_kb": 2364,
+"ref_ok": true,
+"n1": {
+"kb": 91.796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 118.41796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796376631679_full.ts",
+"full_kb": 2546,
+"ref_ok": true,
+"n1": {
+"kb": 96.5703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 101.7109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796408496265_full.ts",
+"full_kb": 5480,
+"ref_ok": true,
+"n1": {
+"kb": 44.24609375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 61.3203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_frames/1796367615134_full.ts",
+"full_kb": 3567,
+"ref_ok": true,
+"n1": {
+"kb": 86.47265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 99.32421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796297879379_full.ts",
+"full_kb": 2337,
+"ref_ok": true,
+"n1": {
+"kb": 86.47265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 96.203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796409194380_full.ts",
+"full_kb": 4791,
+"ref_ok": true,
+"n1": {
+"kb": 53.05859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 69.3984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796411332059_full.ts",
+"full_kb": 2045,
+"ref_ok": true,
+"n1": {
+"kb": 41.4921875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 48.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796418077264_full.ts",
+"full_kb": 1878,
+"ref_ok": true,
+"n1": {
+"kb": 20.1953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 22.03125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796310519465_full.ts",
+"full_kb": 3692,
+"ref_ok": true,
+"n1": {
+"kb": 81.8828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 98.40625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796407226356_full.ts",
+"full_kb": 2705,
+"ref_ok": true,
+"n1": {
+"kb": 98.0390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 143.9375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796331655411_full.ts",
+"full_kb": 5063,
+"ref_ok": true,
+"n1": {
+"kb": 175.8828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 183.59375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796459110916_full.ts",
+"full_kb": 5228,
+"ref_ok": true,
+"n1": {
+"kb": 69.21484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 103.73046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796414425384_full.ts",
+"full_kb": 2974,
+"ref_ok": true,
+"n1": {
+"kb": 203.60546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 222.515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310021797_full.ts",
+"full_kb": 3942,
+"ref_ok": true,
+"n1": {
+"kb": 253.7265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 335.2421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796494767042_full.ts",
+"full_kb": 4380,
+"ref_ok": true,
+"n1": {
+"kb": 193.69140625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 302.5625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796479237588_full.ts",
+"full_kb": 4517,
+"ref_ok": true,
+"n1": {
+"kb": 143.75390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 198.83203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796480605099_full.ts",
+"full_kb": 3465,
+"ref_ok": true,
+"n1": {
+"kb": 75.82421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 86.47265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310008357_full.ts",
+"full_kb": 3657,
+"ref_ok": true,
+"n1": {
+"kb": 88.30859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 132.37109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_2_HD_frames/1796497359642_full.ts",
+"full_kb": 5296,
+"ref_ok": true,
+"n1": {
+"kb": 194.609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 228.390625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_frames/1796299233483_full.ts",
+"full_kb": 4822,
+"ref_ok": true,
+"n1": {
+"kb": 47.18359375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 58.56640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796407506231_full.ts",
+"full_kb": 7249,
+"ref_ok": true,
+"n1": {
+"kb": 326.796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 380.58984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796406386601_full.ts",
+"full_kb": 2854,
+"ref_ok": true,
+"n1": {
+"kb": 31.76171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 42.04296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796466814931_full.ts",
+"full_kb": 4144,
+"ref_ok": true,
+"n1": {
+"kb": 15.421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 17.07421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796418084624_full.ts",
+"full_kb": 1748,
+"ref_ok": true,
+"n1": {
+"kb": 42.2265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 50.85546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365830379_full.ts",
+"full_kb": 1878,
+"ref_ok": true,
+"n1": {
+"kb": 60.40234375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 67.9296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796378125351_full.ts",
+"full_kb": 1654,
+"ref_ok": true,
+"n1": {
+"kb": 8.078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 12.1171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796322706429_full.ts",
+"full_kb": 4351,
+"ref_ok": true,
+"n1": {
+"kb": 174.4140625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 213.88671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796497161680_full.ts",
+"full_kb": 3743,
+"ref_ok": true,
+"n1": {
+"kb": 65.359375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 91.61328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284925973_full.ts",
+"full_kb": 4271,
+"ref_ok": true,
+"n1": {
+"kb": 78.39453125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 93.6328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796407224742_full.ts",
+"full_kb": 4687,
+"ref_ok": true,
+"n1": {
+"kb": 51.22265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 72.15234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796410810286_full.ts",
+"full_kb": 3008,
+"ref_ok": true,
+"n1": {
+"kb": 141.3671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 172.2109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796316201213_full.ts",
+"full_kb": 4025,
+"ref_ok": true,
+"n1": {
+"kb": 63.5234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 100.42578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796297215189_full.ts",
+"full_kb": 6461,
+"ref_ok": true,
+"n1": {
+"kb": 59.30078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796396758113_full.ts",
+"full_kb": 3017,
+"ref_ok": true,
+"n1": {
+"kb": 139.34765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 163.21484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796494746402_full.ts",
+"full_kb": 2289,
+"ref_ok": true,
+"n1": {
+"kb": 217.92578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 226.5546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796376637879_full.ts",
+"full_kb": 3789,
+"ref_ok": true,
+"n1": {
+"kb": 67.9296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 95.65234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796306412106_full.ts",
+"full_kb": 4136,
+"ref_ok": true,
+"n1": {
+"kb": 138.24609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 166.15234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796396770793_full.ts",
+"full_kb": 2940,
+"ref_ok": true,
+"n1": {
+"kb": 16.33984375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 26.8046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796478150563_full.ts",
+"full_kb": 1925,
+"ref_ok": true,
+"n1": {
+"kb": 73.4375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 80.4140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400918728_full.ts",
+"full_kb": 3815,
+"ref_ok": true,
+"n1": {
+"kb": 79.12890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 102.99609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796493632514_full.ts",
+"full_kb": 2794,
+"ref_ok": true,
+"n1": {
+"kb": 84.26953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 92.34765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796411585419_full.ts",
+"full_kb": 6134,
+"ref_ok": true,
+"n1": {
+"kb": 117.1328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 156.421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796497156000_full.ts",
+"full_kb": 2717,
+"ref_ok": true,
+"n1": {
+"kb": 148.52734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 189.1015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_AXN_frames/1796411313019_full.ts",
+"full_kb": 1699,
+"ref_ok": true,
+"n1": {
+"kb": 35.43359375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 40.0234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Play_HD_frames/1796293889837_full.ts",
+"full_kb": 5893,
+"ref_ok": true,
+"n1": {
+"kb": 54.89453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 85.73828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796322720109_full.ts",
+"full_kb": 5660,
+"ref_ok": true,
+"n1": {
+"kb": 33.59765625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 36.3515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796376644519_full.ts",
+"full_kb": 3827,
+"ref_ok": true,
+"n1": {
+"kb": 292.6484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 308.62109375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796407218742_full.ts",
+"full_kb": 5682,
+"ref_ok": true,
+"n1": {
+"kb": 61.6875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 77.4765625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796480632539_full.ts",
+"full_kb": 4145,
+"ref_ok": true,
+"n1": {
+"kb": 84.0859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 100.2421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796407487471_full.ts",
+"full_kb": 2213,
+"ref_ok": true,
+"n1": {
+"kb": 70.68359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 118.41796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796410823126_full.ts",
+"full_kb": 2674,
+"ref_ok": true,
+"n1": {
+"kb": 26.8046875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 32.49609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796479568758_full.ts",
+"full_kb": 927,
+"ref_ok": true,
+"n1": {
+"kb": 14.6875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 20.01171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319535631_full.ts",
+"full_kb": 1002,
+"ref_ok": true,
+"n1": {
+"kb": 4.95703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 6.609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796313595156_full.ts",
+"full_kb": 2466,
+"ref_ok": true,
+"n1": {
+"kb": 97.671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 110.70703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796391579403_full.ts",
+"full_kb": 3496,
+"ref_ok": true,
+"n1": {
+"kb": 197.546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 234.81640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796313560337_full.ts",
+"full_kb": 1811,
+"ref_ok": true,
+"n1": {
+"kb": 9.36328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 11.75,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796497202572_full.ts",
+"full_kb": 3689,
+"ref_ok": true,
+"n1": {
+"kb": 15.421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 17.625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796373714243_full.ts",
+"full_kb": 3415,
+"ref_ok": true,
+"n1": {
+"kb": 38.73828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 41.125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_frames/1796299246323_full.ts",
+"full_kb": 3635,
+"ref_ok": true,
+"n1": {
+"kb": 111.07421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 153.66796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796365864899_full.ts",
+"full_kb": 2913,
+"ref_ok": true,
+"n1": {
+"kb": 50.671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 57.6484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796500790723_full.ts",
+"full_kb": 2680,
+"ref_ok": true,
+"n1": {
+"kb": 66.64453125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 76.19140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_HD_frames/1796381572541_full.ts",
+"full_kb": 4068,
+"ref_ok": true,
+"n1": {
+"kb": 87.20703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 172.76171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796291791022_full.ts",
+"full_kb": 4136,
+"ref_ok": true,
+"n1": {
+"kb": 98.22265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 125.02734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284892773_full.ts",
+"full_kb": 2831,
+"ref_ok": true,
+"n1": {
+"kb": 28.640625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 37.453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796452541586_full.ts",
+"full_kb": 5910,
+"ref_ok": true,
+"n1": {
+"kb": 70.1328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 73.8046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_BiS_frames/1796407206742_full.ts",
+"full_kb": 4802,
+"ref_ok": true,
+"n1": {
+"kb": 81.1484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 111.9921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796330857941_full.ts",
+"full_kb": 973,
+"ref_ok": true,
+"n1": {
+"kb": 31.578125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 35.25,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796374836187_full.ts",
+"full_kb": 2255,
+"ref_ok": true,
+"n1": {
+"kb": 49.01953125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 54.52734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Seriale_frames/1796373733043_full.ts",
+"full_kb": 2200,
+"ref_ok": true,
+"n1": {
+"kb": 26.0703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 29.0078125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796406411161_full.ts",
+"full_kb": 4356,
+"ref_ok": true,
+"n1": {
+"kb": 43.51171875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 54.52734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Discovery_HD_frames/1796378430614_full.ts",
+"full_kb": 1287,
+"ref_ok": true,
+"n1": {
+"kb": 85.921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 88.67578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Metro_HD_frames/1796388483734_full.ts",
+"full_kb": 5097,
+"ref_ok": true,
+"n1": {
+"kb": 49.9375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 69.94921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796374829667_full.ts",
+"full_kb": 1215,
+"ref_ok": true,
+"n1": {
+"kb": 36.16796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 42.41015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796493609972_full.ts",
+"full_kb": 5497,
+"ref_ok": true,
+"n1": {
+"kb": 81.1484375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 107.40234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796479562038_full.ts",
+"full_kb": 1560,
+"ref_ok": true,
+"n1": {
+"kb": 2.5703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 4.58984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796406398921_full.ts",
+"full_kb": 3049,
+"ref_ok": true,
+"n1": {
+"kb": 123.7421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 157.5234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796400912488_full.ts",
+"full_kb": 3962,
+"ref_ok": true,
+"n1": {
+"kb": 134.20703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 151.28125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796291784622_full.ts",
+"full_kb": 4536,
+"ref_ok": true,
+"n1": {
+"kb": 83.3515625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 86.65625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796391592163_full.ts",
+"full_kb": 4293,
+"ref_ok": true,
+"n1": {
+"kb": 147.2421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 228.20703125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796330845101_full.ts",
+"full_kb": 1340,
+"ref_ok": true,
+"n1": {
+"kb": 34.8828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 40.0234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796494740002_full.ts",
+"full_kb": 2208,
+"ref_ok": true,
+"n1": {
+"kb": 201.21875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 206.91015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796292896455_full.ts",
+"full_kb": 3730,
+"ref_ok": true,
+"n1": {
+"kb": 109.23828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 120.4375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Zoom_TV_frames/1796479554998_full.ts",
+"full_kb": 966,
+"ref_ok": true,
+"n1": {
+"kb": 7.52734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 10.6484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796330838381_full.ts",
+"full_kb": 1223,
+"ref_ok": true,
+"n1": {
+"kb": 32.86328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 37.26953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796374822907_full.ts",
+"full_kb": 1520,
+"ref_ok": true,
+"n1": {
+"kb": 30.66015625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 32.6796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Style_frames/1796316188414_full.ts",
+"full_kb": 2463,
+"ref_ok": true,
+"n1": {
+"kb": 187.265625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 231.51171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796463343476_full.ts",
+"full_kb": 4998,
+"ref_ok": true,
+"n1": {
+"kb": 59.66796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 78.578125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Fokus_TV_HD_frames/1796392864003_full.ts",
+"full_kb": 1777,
+"ref_ok": true,
+"n1": {
+"kb": 93.6328125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 103.9140625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Fabula_frames/1796410816286_full.ts",
+"full_kb": 4299,
+"ref_ok": true,
+"n1": {
+"kb": 156.60546875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 185.4296875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796293836142_full.ts",
+"full_kb": 6131,
+"ref_ok": true,
+"n1": {
+"kb": 161.5625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 255.5625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401782594_full.ts",
+"full_kb": 2801,
+"ref_ok": true,
+"n1": {
+"kb": 69.03125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 74.171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796501023231_full.ts",
+"full_kb": 3971,
+"ref_ok": true,
+"n1": {
+"kb": 74.90625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 87.57421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796409188380_full.ts",
+"full_kb": 3831,
+"ref_ok": true,
+"n1": {
+"kb": 25.703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 40.57421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV4_HD_frames/1796463337316_full.ts",
+"full_kb": 3384,
+"ref_ok": true,
+"n1": {
+"kb": 34.8828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 59.66796875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_7_frames/1796297201989_full.ts",
+"full_kb": 2950,
+"ref_ok": true,
+"n1": {
+"kb": 52.140625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 56.73046875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796306424586_full.ts",
+"full_kb": 2865,
+"ref_ok": true,
+"n1": {
+"kb": 82.25,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 185.61328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796414418424_full.ts",
+"full_kb": 5499,
+"ref_ok": true,
+"n1": {
+"kb": 87.57421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 136.9609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310015077_full.ts",
+"full_kb": 3880,
+"ref_ok": true,
+"n1": {
+"kb": 175.33203125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 215.90625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Comedy_Сentral_HD_frames/1796281197380_full.ts",
+"full_kb": 2721,
+"ref_ok": true,
+"n1": {
+"kb": 187.265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 293.015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319542231_full.ts",
+"full_kb": 1582,
+"ref_ok": true,
+"n1": {
+"kb": 31.02734375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 32.3125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_1_HD_frames/1796401755714_full.ts",
+"full_kb": 3043,
+"ref_ok": true,
+"n1": {
+"kb": 131.0859375,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 139.8984375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796310035237_full.ts",
+"full_kb": 3521,
+"ref_ok": true,
+"n1": {
+"kb": 75.45703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 89.77734375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_6_frames/1796452252711_full.ts",
+"full_kb": 5182,
+"ref_ok": true,
+"n1": {
+"kb": 91.0625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 105.93359375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_Info_frames/1796330698284_full.ts",
+"full_kb": 4281,
+"ref_ok": true,
+"n1": {
+"kb": 63.70703125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 69.94921875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Nowa_TV_HD_frames/1796310506945_full.ts",
+"full_kb": 2538,
+"ref_ok": true,
+"n1": {
+"kb": 130.16796875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 178.26953125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_24_frames/1796299252323_full.ts",
+"full_kb": 3155,
+"ref_ok": true,
+"n1": {
+"kb": 109.23828125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 140.81640625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_WP_frames/1796457941224_full.ts",
+"full_kb": 1415,
+"ref_ok": true,
+"n1": {
+"kb": 32.12890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 36.53515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Sport_1_HD_frames/1796322713949_full.ts",
+"full_kb": 1073,
+"ref_ok": true,
+"n1": {
+"kb": 6.79296875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 11.015625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_Turbo_frames/1796391016889_full.ts",
+"full_kb": 6553,
+"ref_ok": true,
+"n1": {
+"kb": 65.7265625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 87.0234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVN_frames/1796391572923_full.ts",
+"full_kb": 4405,
+"ref_ok": true,
+"n1": {
+"kb": 128.515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 170.7421875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796409182380_full.ts",
+"full_kb": 3745,
+"ref_ok": true,
+"n1": {
+"kb": 40.390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 63.5234375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796376639218_full.ts",
+"full_kb": 3899,
+"ref_ok": true,
+"n1": {
+"kb": 16.15625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 32.86328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Puls_2_frames/1796414437117_full.ts",
+"full_kb": 3777,
+"ref_ok": true,
+"n1": {
+"kb": 53.2421875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 66.828125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Eurosport_1_HD_frames/1796408476745_full.ts",
+"full_kb": 4843,
+"ref_ok": true,
+"n1": {
+"kb": 144.85546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 178.453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TVP_2_HD_frames/1796480612019_full.ts",
+"full_kb": 3993,
+"ref_ok": true,
+"n1": {
+"kb": 76.0078125,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 82.6171875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_wPolsce_pl_HD_frames/1796468450187_full.ts",
+"full_kb": 1029,
+"ref_ok": true,
+"n1": {
+"kb": 49.75390625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 56.36328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TV_Republika_frames/1796284899453_full.ts",
+"full_kb": 4034,
+"ref_ok": true,
+"n1": {
+"kb": 16.890625,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 19.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796457604759_full.ts",
+"full_kb": 7129,
+"ref_ok": true,
+"n1": {
+"kb": 135.30859375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 221.96484375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TLC_HD_frames/1796306399466_full.ts",
+"full_kb": 5576,
+"ref_ok": true,
+"n1": {
+"kb": 72.88671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 113.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Super_Polsat_HD_frames/1796470045378_full.ts",
+"full_kb": 3243,
+"ref_ok": true,
+"n1": {
+"kb": 91.61328125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 126.3125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_News_HD_frames/1796392809642_full.ts",
+"full_kb": 3387,
+"ref_ok": true,
+"n1": {
+"kb": 190.203125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 283.28515625,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_TTV_frames/1796501017231_full.ts",
+"full_kb": 3462,
+"ref_ok": true,
+"n1": {
+"kb": 91.24609375,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 119.88671875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Polsat_Cafe_HD_frames/1796476024879_full.ts",
+"full_kb": 2550,
+"ref_ok": true,
+"n1": {
+"kb": 66.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+},
+"n2": {
+"kb": 86.10546875,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+},
+{
+"file": "out_holdout2/PL_Stopklatka_TV_frames/1796319554991_full.ts",
+"full_kb": 2402,
+"ref_ok": true,
+"n1": {
+"kb": 14.13671875,
+"ok": false,
+"diff": null,
+"recognised": true
+},
+"n2": {
+"kb": 19.64453125,
+"ok": true,
+"diff": 0.0,
+"recognised": true
+}
+}
+]
+}

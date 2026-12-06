@@ -1,0 +1,393 @@
+{
+ "channel": "PL: Animal Planet HD",
+ "epg_start_utc": "2026-12-02 16:00",
+ "duration_min": 60.0,
+ "segment_s": 6.36,
+ "segments_in_list": 1691,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 300,
+  "components": 1,
+  "median": 0.936,
+  "always_frac": 0.7,
+  "promo_why": "brak pamięci kanału",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30",
+  "always_frac_memory": []
+ },
+ "model": {
+  "mask_px": 300,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 300,
+    "persist": 0.95,
+    "box_y0y1x0x1": [
+     11,
+     38,
+     19,
+     62
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 8,
+   "probes": 32,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.936,
+    "enter": 0.468,
+    "exit": 0.281
+   },
+   "spec": {
+    "27": 2,
+    "26": 2,
+    "25": 2,
+    "24": 3,
+    "33": 4,
+    "32": 4,
+    "31": 4,
+    "30": 4
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 8.88
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 8,
+   "probes": 24,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.936,
+    "enter": 0.468,
+    "exit": 0.281
+   },
+   "spec": {
+    "27": 3,
+    "26": 3,
+    "25": 3,
+    "33": 4,
+    "32": 4
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 8.56
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "brak",
+   "why": "nie znalazłem przejścia reklamy → program – nie przewijam",
+   "rounds": 7,
+   "probes": 37,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.936,
+    "enter": 0.468,
+    "exit": 0.281
+   },
+   "spec": {
+    "27": 2,
+    "26": 2,
+    "25": 2,
+    "24": 2,
+    "23": 2,
+    "33": 4,
+    "32": 4,
+    "31": 4,
+    "30": 4
+   },
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 8.19
+  }
+ },
+ "window": [
+  {
+   "off": -175.4,
+   "key": "1796227024610",
+   "score": 0.4
+  },
+  {
+   "off": -22.2,
+   "key": "1796227177790",
+   "score": 0.0
+  },
+  {
+   "off": -15.5,
+   "key": "1796227184550",
+   "score": 0.0
+  },
+  {
+   "off": -9.5,
+   "key": "1796227190550",
+   "score": 0.037
+  },
+  {
+   "off": -3.0,
+   "key": "1796227196990",
+   "score": 0.981
+  },
+  {
+   "off": 16.0,
+   "key": "1796227215990",
+   "score": 0.449
+  },
+  {
+   "off": 22.0,
+   "key": "1796227221990",
+   "score": 0.229
+  },
+  {
+   "off": 28.8,
+   "key": "1796227228790",
+   "score": 0.467
+  },
+  {
+   "off": 35.6,
+   "key": "1796227235630",
+   "score": 0.903
+  },
+  {
+   "off": 55.1,
+   "key": "1796227255110",
+   "score": 0.956
+  },
+  {
+   "off": 61.2,
+   "key": "1796227261190",
+   "score": 0.961
+  },
+  {
+   "off": 73.7,
+   "key": "1796227273710",
+   "score": 0.948
+  },
+  {
+   "off": 92.6,
+   "key": "1796227292630",
+   "score": 0.883
+  },
+  {
+   "off": 110.6,
+   "key": "1796227310630",
+   "score": 0.979
+  },
+  {
+   "off": 130.4,
+   "key": "1796227330431",
+   "score": 0.98
+  },
+  {
+   "off": 149.4,
+   "key": "1796227349351",
+   "score": 0.98
+  },
+  {
+   "off": 155.4,
+   "key": "1796227355351",
+   "score": 0.924
+  },
+  {
+   "off": 167.6,
+   "key": "1796227367551",
+   "score": 0.981
+  },
+  {
+   "off": 186.6,
+   "key": "1796227386551",
+   "score": 0.981
+  },
+  {
+   "off": 192.6,
+   "key": "1796227392551",
+   "score": 0.979
+  },
+  {
+   "off": 198.6,
+   "key": "1796227398551",
+   "score": 0.914
+  },
+  {
+   "off": 217.4,
+   "key": "1796227417431",
+   "score": 0.859
+  },
+  {
+   "off": 242.8,
+   "key": "1796227442831",
+   "score": 0.981
+  },
+  {
+   "off": 249.6,
+   "key": "1796227449551",
+   "score": 0.929
+  },
+  {
+   "off": 262.1,
+   "key": "1796227462111",
+   "score": 0.98
+  },
+  {
+   "off": 281.2,
+   "key": "1796227481191",
+   "score": 0.973
+  },
+  {
+   "off": 294.8,
+   "key": "1796227494831",
+   "score": 0.98
+  },
+  {
+   "off": 313.5,
+   "key": "1796227513471",
+   "score": 0.974
+  },
+  {
+   "off": 320.2,
+   "key": "1796227520231",
+   "score": 0.98
+  },
+  {
+   "off": 332.7,
+   "key": "1796227532711",
+   "score": 0.976
+  },
+  {
+   "off": 339.4,
+   "key": "1796227539431",
+   "score": 0.983
+  },
+  {
+   "off": 358.1,
+   "key": "1796227558111",
+   "score": 0.831
+  },
+  {
+   "off": 364.1,
+   "key": "1796227564111",
+   "score": 0.978
+  },
+  {
+   "off": 370.8,
+   "key": "1796227570751",
+   "score": 0.981
+  },
+  {
+   "off": 384.3,
+   "key": "1796227584311",
+   "score": 0.766
+  },
+  {
+   "off": 397.3,
+   "key": "1796227597271",
+   "score": 0.982
+  },
+  {
+   "off": 403.9,
+   "key": "1796227603911",
+   "score": 0.873
+  },
+  {
+   "off": 409.9,
+   "key": "1796227609911",
+   "score": 0.978
+  },
+  {
+   "off": 416.7,
+   "key": "1796227616711",
+   "score": 0.521
+  },
+  {
+   "off": 423.7,
+   "key": "1796227623671",
+   "score": 0.659
+  },
+  {
+   "off": 429.7,
+   "key": "1796227629671",
+   "score": 0.638
+  },
+  {
+   "off": 436.2,
+   "key": "1796227636151",
+   "score": 0.965
+  },
+  {
+   "off": 442.8,
+   "key": "1796227642791",
+   "score": 0.958
+  },
+  {
+   "off": 448.9,
+   "key": "1796227648871",
+   "score": 0.636
+  },
+  {
+   "off": 454.9,
+   "key": "1796227654871",
+   "score": 0.937
+  },
+  {
+   "off": 460.9,
+   "key": "1796227660871",
+   "score": 0.332
+  },
+  {
+   "off": 466.9,
+   "key": "1796227666871",
+   "score": 0.796
+  },
+  {
+   "off": 473.4,
+   "key": "1796227673431",
+   "score": 0.981
+  },
+  {
+   "off": 479.4,
+   "key": "1796227679431",
+   "score": 0.924
+  },
+  {
+   "off": 561.2,
+   "key": "1796227761191",
+   "score": 0.793
+  }
+ ]
+}

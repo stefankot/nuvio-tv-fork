@@ -1,4 +1,15 @@
-# Handoff: pomijanie reklam w catch-upie IPTV (polskie kanały), stan na 6.12.2026
+# Handoff: pomijanie reklam w catch-upie IPTV (polskie kanały), stan na 6.12.2026 (wieczór)
+
+> **Najnowsze (6.12 wieczór): AdSkip v2 i ślepy holdout 3**, szczegóły w `ADSKIP_V2_2026-12-06.md`.
+>
+> Wdrożone rekomendacje #1–#7 z analizy zewnętrznej (`docs/analiza_zewnetrzna_v2/`).
+> - **Holdout 2 (zbiór roboczy):** v2 trafia w 72,6% (v1: 62,1%).
+> - **Ślepy holdout 3** (120 programów, 40 kanałów, 1, 2 i 6.12): v2 trafia w **53,3%** (v1: 55,8%), szkodliwych jest **14,2%** (v1: 8,3%). v2 nie jest lepsze od v1.
+> - **Przyczyna:** leniwa granica #4 (9 z 13 pogorszeń) i krótkie bloki LOW.
+> - **v2.1** (te dwie zmiany wycofane; domyślna w kodzie): 54,2% trafień, 5,8% szkodliwych. Wybrana po obejrzeniu holdoutu 3, więc to nie jest wynik ślepy.
+> - **Cel < 2% szkodliwych:** nieosiągnięty.
+>
+> Sekcje poniżej opisują stan sprzed v2 (holdout 2).
 
 ## Cel
 
@@ -63,7 +74,8 @@ W sieci domowej obok grającego ExoPlayera nadal niezmierzone.
 ## Kluczowe decyzje
 
 - **≥ 90% programów wystarcza: nie komplikuj algorytmu dalej** (decyzja z 5.12). Warunek był taki: wykrywanie planszy końca przerwy (OCR albo szablon) wdrażaj tylko wtedy, gdy na nowym zbiorze wyjdzie < 90%. **Na holdout 2 wyszło 62%, więc warunek jest spełniony** (sekcja 8 `SPRAWDZENIE_2026-12-06.md`).
-- **Holdout 2 jest teraz zbiorem roboczym.** Poprawki mierz na nim, ale skuteczność podawaj dopiero z nowego, zamrożonego holdout 3 (inne dni).
+- **Holdout 2 i holdout 3 są teraz zbiorami roboczymi** (holdout 3 użyty 6.12 do diagnozy v2 i wyboru v2.1). Kolejny ślepy wynik wymaga holdoutu 4 (inne dni, kod i etykiety zamrożone przed przebiegiem).
+- **v2.1 (6.12):** leniwa granica #4 wycofana (granica zawsze do t_rise − 15 s jak v1); bloki 10–15 s odrzucane jak v1, a nie przyjmowane jako LOW. Zostają: maska narożna i bramka migotania (#1), profile i pamięć plansz (#2), lądowanie NEWS_BAR (#3, jedyna zmiana skuteczna na obu zbiorach), okno do +900 s (#5), HIGH/LOW (#6). n_pes=1 odrzucone (dekoduje 146/400).
 - **Przy wątpliwości lepiej nie przewinąć albo wylądować za wcześnie niż uciąć program** (asymetryczny margines −5…+2 s).
 - **Maska z całej listy, nie z jednego programu**, bo inaczej łapie napisy programu. Zimny start: 16 klatek.
 - **Planer:**
@@ -94,7 +106,7 @@ W sieci domowej obok grającego ExoPlayera nadal niezmierzone.
 | `prototype/par_bench.py`, `idr_size.py`, `fail_sim.py`, `compare_opt.py`, `ncc_check.py` | pomiary i porównania z 6.12 (opis w `README.md`) |
 | `prototype/before_opt/` | kod sprzed optymalizacji (do porównań) |
 | `prototype/evaluate.py` | metryki z wyników |
-| `prototype/test_adskip.py` | 57 testów bez sieci (planer, lądowanie, parser ciszy, wynik klatki, regresje P1–P9) |
+| `prototype/test_adskip.py` | 60 testów bez sieci (planer, lądowanie, parser ciszy, wynik klatki, regresje P1–P9, PROMO v2) |
 | `prototype/cold_test.py` | ile klatek uczących na zimny start |
 | `prototype/ground_truth*.json`, `holdout_selection.json` | prawdziwe starty i wybór programów |
 | `prototype/frozen_holdout/`, `holdout_frozen.sha256` | kod zamrożony przed sprawdzianem na 15 kanałach |
@@ -110,8 +122,15 @@ W sieci domowej obok grającego ExoPlayera nadal niezmierzone.
 | `prototype/out_holdout/`, `prototype/out/` | `wyniki.json` z przebiegu zamrożonego i ze strojenia (27 wariantów) |
 | `results/catchup_report.json`, `results.log` | pomiar dostawcy z 5.12 (tokeny zamienione na `<UKRYTE>`) |
 | `.env.example`, `.gitignore` | wzór pliku z linkiem do playlisty |
+| `ADSKIP_V2_2026-12-06.md`, `docs/analiza_zewnetrzna_v2/` | AdSkip v2: rekomendacje, wdrożenie, ślepy holdout 3, v2.1 |
+| `prototype/adprobe_v2.py`, `run_v2.py`, `bumper_ocr.py`, `bumper_memory.py`, `pamiec_kanalow.json` | v2.1 (domyślnie) / v2 (`--lazy-boundary --short-low`), pamięć kanałów |
+| `prototype/frozen_v2/`, `frozen_v2.sha256` | v2 zamrożone przed holdoutem 3 |
+| `prototype/holdout3_select.py`, `holdout3_selection.json`, `ground_truth_holdout3.json` (+ `.sha256`) | holdout 3: reguła wyboru, 120 programów, prawda oznaczona na ślepo |
+| `prototype/eval_v2.py`, `compare_v2.py`, `mechanisms_v2.py`, `roznice_v1_v2.py`, `exp_npes1.py` | ocena v1 vs v2, porównania, test n_pes=1 |
+| `prototype/out_v2_h2*/`, `out_v21*_h2/`, `out_holdout3/`, `out_v2_h3/`, `out_v21*_h3/` | wyniki programów v1/v2/v2.1 na obu zbiorach |
+| `results/v2_2026-12-06/` | tabele ocen v2 (chmura, 100 i 50 Mb/s), ablacje, test n_pes=1 |
 
-W paczce nie ma pamięci podręcznej klatek i fragmentów (~1 GB). `adprobe.py` pobierze je ponownie. Programy z 3.12 znikną z catch-upu około 10.12, z 4.12 około 11.12, a z 5.12 około 12.12. Po tych datach starego zbioru nie da się już przeliczyć od zera; zostają `wyniki.json`.
+W paczce nie ma pamięci podręcznej klatek i fragmentów (~1 GB). `adprobe.py` pobierze je ponownie. Programy z 1.12 znikną z catch-upu około 8.12, z 2.12 około 9.12, z 3.12 około 10.12, z 4.12 około 11.12, a z 5.12 i 6.12 około 12–13.12. Po tych datach starego zbioru nie da się już przeliczyć od zera; zostają `wyniki.json`.
 
 ## Jak zacząć (Mac)
 
@@ -119,7 +138,7 @@ W paczce nie ma pamięci podręcznej klatek i fragmentów (~1 GB). `adprobe.py` 
 brew install python ffmpeg
 pip3 install numpy pillow
 cp .env.example .env   # wpisz PLAYLIST_URL
-python3 -I prototype/test_adskip.py                                              # oczekiwane: WSZYSTKO OK (57)
+python3 -I prototype/test_adskip.py                                              # oczekiwane: WSZYSTKO OK (60)
 python3 -I prototype/eval_holdout2.py                                            # holdout 2, bez sieci
 python3 -I replay.py data/adskip_data_21.json --par 4,6,8                        # bez sieci
 python3 -I prototype/evaluate.py prototype/out_opt prototype/ground_truth_all.json
@@ -136,7 +155,12 @@ python3 -I prototype/par_bench.py pl.m3u8 --programs prototype/holdout_selection
 
 ## Następne kroki
 
-Kolejność według `SPRAWDZENIE_2026-12-06.md`, sekcja 8. Każdy z kroków 1–3 mierz na holdout 2 jako zbiorze roboczym.
+**Po v2 (6.12 wieczór):** kroki 1–4 z listy poniżej zostały zrobione w v2: plansze (#2), lądowanie NEWS_BAR (#3), okno do +900 s (#5) i holdout 3 (#7). Na ślepym zbiorze nie dały poprawy, poza NEWS_BAR. Propozycje w `ADSKIP_V2_2026-12-06.md`, sekcja 4:
+- cache startów (wzorzec SponsorBlock);
+- tryb „tylko przycisk”;
+- holdout 4 przed podaniem wyniku v2.1.
+
+Kroki 5–7 nadal aktualne. Pierwotna lista (według `SPRAWDZENIE_2026-12-06.md`, sekcja 8):
 
 1. **Plansza końca przerwy jako drugi sygnał.** Szablon per kanał albo OCR planszy „Reklama”, „ogłoszenie nadawcy” i podobnych. Cel: 16 programów, w których logo jest na zapowiedziach.
 2. **Bezpieczniejsze lądowanie bez ciszy i czerni.** Ląduj 10–15 s przed narastaniem logo. Cel: 8 ucięć czołówek, głównie na kanałach informacyjnych.

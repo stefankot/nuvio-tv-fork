@@ -1,5 +1,5 @@
-01 Raport ze sprawdzenia 6.12.2026 (najnowszy stan)
-===================================================
+01 Raport ze sprawdzenia 6.12.2026 rano (holdout 2; najnowszy stan: 09)
+=======================================================================
 Zawartość (pliki źródłowe w tej kolejności):
   - SPRAWDZENIE_2026-12-06.md
 

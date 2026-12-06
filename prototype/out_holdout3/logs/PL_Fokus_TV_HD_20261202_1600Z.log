@@ -1,0 +1,6 @@
+══ PL: Fokus TV HD  EPG 2026-12-02 16:00  prawda: None
+  maska ciepła: 122 px, składowe 3, główna 1, stabilne []; zimna: 0 px; koszt {'new_probes': 0, 'wall_s': 0.0, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   -9.9  ląd  -11.4  błąd   None  prób 12 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.48 out 0.29 med 0.96
+  par4:warm/ncc/mainbest     R→P    frag   -9.9  ląd  -11.4  błąd   None  prób 11 rund 4  pełne 4 (na zapas 5)  czas≈  4.7 s  in 0.48 out 0.29 med 0.96
+  par8:warm/ncc/mainbest     R→P    frag   -9.9  ląd  -11.4  błąd   None  prób 14 rund 3  pełne 4 (na zapas 5)  czas≈  3.6 s  in 0.48 out 0.29 med 0.96
+  list16/ncc/mainbest        limit  frag   None  ląd    0.0  błąd   None  prób 39 rund 23  pełne 0 (na zapas 32)  czas≈ 25.5 s  in 0.00 out 0.00 med 0.00

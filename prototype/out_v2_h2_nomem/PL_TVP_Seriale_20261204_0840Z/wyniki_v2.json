@@ -1,0 +1,108 @@
+{
+ "channel": "PL: TVP Seriale",
+ "epg_start_utc": "2026-12-04 08:40",
+ "duration_min": 25.0,
+ "segment_s": 6.4,
+ "segments_in_list": 1697,
+ "profile": {
+  "name": "ALWAYS_ON_LOGO",
+  "news": "False",
+  "always": true,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 434,
+  "components": 2,
+  "median": 0.996,
+  "always_frac": 0.933,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 434,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 98,
+    "persist": 0.96,
+    "box_y0y1x0x1": [
+     16,
+     30,
+     21,
+     36
+    ]
+   },
+   {
+    "px": 336,
+    "persist": 0.97,
+    "box_y0y1x0x1": [
+     16,
+     38,
+     310,
+     350
+    ]
+   }
+  ],
+  "main": 1,
+  "stable": [
+   0
+  ]
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par4": {
+   "par": 4,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  },
+  "par8": {
+   "par": 8,
+   "profile": "ALWAYS_ON_LOGO",
+   "state": "samo P",
+   "why": "ALWAYS_ON_LOGO bez nauczonej planszy – nie przewijam (nauka w tle)",
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "rounds": 0,
+   "probes": 0,
+   "t": 0.0,
+   "full_segments": 0
+  }
+ },
+ "window": [
+  {
+   "off": -174.8,
+   "key": "1796373425163",
+   "score": 0.16
+  },
+  {
+   "off": 197.0,
+   "key": "1796373797043",
+   "score": 0.971
+  },
+  {
+   "off": 565.6,
+   "key": "1796374165603",
+   "score": 0.798
+  }
+ ]
+}

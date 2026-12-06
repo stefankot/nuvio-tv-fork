@@ -1,0 +1,6 @@
+══ PL: wPolsce.pl HD  EPG 2026-12-02 10:00  prawda: None
+  maska ciepła: 12401 px, składowe 4, główna 2, stabilne [3, 1]; zimna: 11294 px; koszt {'new_probes': 0, 'wall_s': 0.1, 'avg_kb': None, 'avg_ttfb_s': None, 'avg_time_s': None, 'avg_decode_s': None, 'failures': 0}
+  warm/ncc/mainbest          R→P    frag   37.9  ląd   31.0  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.40 out 0.24 med 0.79
+  par4:warm/ncc/mainbest     R→P    frag   37.9  ląd   31.0  błąd   None  prób  8 rund 2  pełne 5 (na zapas 0)  czas≈  5.3 s  in 0.40 out 0.24 med 0.79
+  par8:warm/ncc/mainbest     R→P    frag   37.9  ląd   31.0  błąd   None  prób 11 rund 2  pełne 5 (na zapas 5)  czas≈  2.5 s  in 0.40 out 0.24 med 0.79
+  list16/ncc/mainbest        R→P    frag   37.9  ląd   31.0  błąd   None  prób 10 rund 2  pełne 5 (na zapas 2)  czas≈  3.9 s  in 0.43 out 0.26 med 0.86

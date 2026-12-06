@@ -1,0 +1,668 @@
+{
+ "channel": "PL: TVP 2 HD",
+ "epg_start_utc": "2026-12-02 10:35",
+ "duration_min": 35.0,
+ "segment_s": 6.6,
+ "segments_in_list": 1641,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 147,
+  "components": 2,
+  "median": 0.65,
+  "always_frac": 0.767,
+  "promo_why": "drugi blok R w +60…+150 s w 1/3 programach",
+  "bumpers": 1,
+  "bumper_roles": [
+   "AD_START"
+  ],
+  "mask": "ciepła 30",
+  "always_frac_memory": [
+   0.867,
+   0.7,
+   0.867
+  ]
+ },
+ "model": {
+  "mask_px": 147,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 107,
+    "persist": 0.91,
+    "box_y0y1x0x1": [
+     16,
+     30,
+     334,
+     361
+    ]
+   },
+   {
+    "px": 40,
+    "persist": 0.88,
+    "box_y0y1x0x1": [
+     17,
+     30,
+     318,
+     335
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 6,
+   "probes": 27,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 71,
+   "start_seg_off": 291.7,
+   "thr": {
+    "median": 0.65,
+    "enter": 0.325,
+    "exit": 0.195
+   },
+   "spec": {
+    "65": 4,
+    "64": 4,
+    "63": 5,
+    "62": 5,
+    "73": 6,
+    "72": 6
+   },
+   "landing": 285.4,
+   "confidence": "LOW",
+   "conf_why": "krótki blok 13 s; w oknie potwierdzenia pojedyncze R",
+   "boundary": {
+    "landing": 285.4,
+    "t_logo": 287.4,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     70,
+     71
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     70,
+     71
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      296.9,
+      0.26
+     ]
+    ],
+    "silence": [
+     [
+      292.4,
+      293.5
+     ]
+    ],
+    "black": [],
+    "keyframes": [
+     [
+      285.5,
+      0.284
+     ],
+     [
+      287.4,
+      0.901
+     ],
+     [
+      288.5,
+      0.924
+     ],
+     [
+      289.5,
+      0.923
+     ],
+     [
+      290.7,
+      0.806
+     ],
+     [
+      291.7,
+      0.863
+     ],
+     [
+      292.6,
+      0.869
+     ],
+     [
+      293.5,
+      0.433
+     ],
+     [
+      294.5,
+      0.452
+     ],
+     [
+      295.5,
+      0.41
+     ],
+     [
+      296.9,
+      0.814
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    2,
+    0
+   ],
+   "t": 8.34
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 5,
+   "probes": 19,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 65,
+   "start_seg_off": 253.6,
+   "thr": {
+    "median": 0.65,
+    "enter": 0.325,
+    "exit": 0.195
+   },
+   "spec": {
+    "66": 5
+   },
+   "landing": 252.5,
+   "confidence": "HIGH",
+   "conf_why": "",
+   "boundary": {
+    "landing": 252.5,
+    "t_logo": 252.4,
+    "why": "koniec ciszy/czerni",
+    "land_conf": null,
+    "stage1": [
+     64,
+     65
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     64,
+     65
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      249.2,
+      0.4
+     ],
+     [
+      250.3,
+      0.26
+     ],
+     [
+      251.5,
+      0.26
+     ],
+     [
+      252.4,
+      1.98
+     ],
+     [
+      252.5,
+      0.83
+     ],
+     [
+      252.8,
+      1.29
+     ],
+     [
+      255.6,
+      0.26
+     ],
+     [
+      256.7,
+      0.34
+     ],
+     [
+      257.3,
+      0.56
+     ],
+     [
+      258.5,
+      0.28
+     ]
+    ],
+    "silence": [
+     [
+      252.1,
+      252.5
+     ]
+    ],
+    "black": [
+     [
+      252.2,
+      252.3
+     ]
+    ],
+    "keyframes": [
+     [
+      247.4,
+      0.0
+     ],
+     [
+      249.2,
+      0.253
+     ],
+     [
+      250.3,
+      0.0
+     ],
+     [
+      251.5,
+      0.0
+     ],
+     [
+      252.4,
+      0.937
+     ],
+     [
+      252.5,
+      0.933
+     ],
+     [
+      252.8,
+      0.916
+     ],
+     [
+      253.6,
+      0.883
+     ],
+     [
+      254.1,
+      0.291
+     ],
+     [
+      254.4,
+      0.932
+     ],
+     [
+      255.6,
+      0.894
+     ],
+     [
+      256.1,
+      0.704
+     ],
+     [
+      256.7,
+      0.502
+     ],
+     [
+      257.3,
+      0.847
+     ],
+     [
+      258.0,
+      0.898
+     ],
+     [
+      258.5,
+      0.878
+     ],
+     [
+      259.0,
+      0.637
+     ],
+     [
+      259.5,
+      0.935
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    2,
+    0
+   ],
+   "t": 7.03
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "R→P",
+   "why": "przejście reklamy → program",
+   "rounds": 5,
+   "probes": 30,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": 71,
+   "start_seg_off": 291.7,
+   "thr": {
+    "median": 0.65,
+    "enter": 0.325,
+    "exit": 0.195
+   },
+   "spec": {
+    "65": 4,
+    "64": 4,
+    "63": 4,
+    "62": 4,
+    "72": 5,
+    "71": 5,
+    "70": 5,
+    "69": 5,
+    "68": 5
+   },
+   "landing": 285.4,
+   "confidence": "LOW",
+   "conf_why": "krótki blok 13 s; w oknie potwierdzenia pojedyncze R",
+   "boundary": {
+    "landing": 285.4,
+    "t_logo": 287.4,
+    "why": "brak ciszy/czerni: 2.0 s przed logo",
+    "land_conf": null,
+    "stage1": [
+     70,
+     71
+    ],
+    "stage2": [],
+    "stage2_why": "",
+    "used": [
+     70,
+     71
+    ],
+    "full_segments": 2,
+    "board_ends": [],
+    "cuts": [
+     [
+      296.9,
+      0.26
+     ]
+    ],
+    "silence": [
+     [
+      292.4,
+      293.5
+     ]
+    ],
+    "black": [],
+    "keyframes": [
+     [
+      285.5,
+      0.284
+     ],
+     [
+      287.4,
+      0.901
+     ],
+     [
+      288.5,
+      0.924
+     ],
+     [
+      289.5,
+      0.923
+     ],
+     [
+      290.7,
+      0.806
+     ],
+     [
+      291.7,
+      0.863
+     ],
+     [
+      292.6,
+      0.869
+     ],
+     [
+      293.5,
+      0.433
+     ],
+     [
+      294.5,
+      0.452
+     ],
+     [
+      295.5,
+      0.41
+     ],
+     [
+      296.9,
+      0.814
+     ]
+    ]
+   },
+   "full_segments": 2,
+   "stages": [
+    0,
+    0
+   ],
+   "t": 6.53
+  }
+ },
+ "window": [
+  {
+   "off": -174.3,
+   "key": "1796207525742",
+   "score": 0.935
+  },
+  {
+   "off": -24.1,
+   "key": "1796207675942",
+   "score": 0.0
+  },
+  {
+   "off": -4.3,
+   "key": "1796207695702",
+   "score": 0.025
+  },
+  {
+   "off": 16.4,
+   "key": "1796207716422",
+   "score": 0.011
+  },
+  {
+   "off": 36.0,
+   "key": "1796207735982",
+   "score": 0.0
+  },
+  {
+   "off": 55.1,
+   "key": "1796207755142",
+   "score": 0.046
+  },
+  {
+   "off": 74.5,
+   "key": "1796207774462",
+   "score": 0.167
+  },
+  {
+   "off": 94.3,
+   "key": "1796207794342",
+   "score": 0.0
+  },
+  {
+   "off": 114.1,
+   "key": "1796207814062",
+   "score": 0.006
+  },
+  {
+   "off": 134.3,
+   "key": "1796207834262",
+   "score": 0.119
+  },
+  {
+   "off": 140.4,
+   "key": "1796207840422",
+   "score": 0.0
+  },
+  {
+   "off": 153.9,
+   "key": "1796207853862",
+   "score": 0.0
+  },
+  {
+   "off": 161.2,
+   "key": "1796207861182",
+   "score": 0.002
+  },
+  {
+   "off": 193.8,
+   "key": "1796207893782",
+   "score": 0.0
+  },
+  {
+   "off": 207.2,
+   "key": "1796207907222",
+   "score": 0.0
+  },
+  {
+   "off": 214.1,
+   "key": "1796207914142",
+   "score": 0.087
+  },
+  {
+   "off": 221.2,
+   "key": "1796207921222",
+   "score": 0.0
+  },
+  {
+   "off": 228.0,
+   "key": "1796207928022",
+   "score": 0.0
+  },
+  {
+   "off": 234.5,
+   "key": "1796207934462",
+   "score": 0.0
+  },
+  {
+   "off": 241.3,
+   "key": "1796207941342",
+   "score": 0.007
+  },
+  {
+   "off": 247.4,
+   "key": "1796207947422",
+   "score": 0.0
+  },
+  {
+   "off": 253.6,
+   "key": "1796207953582",
+   "score": 0.883
+  },
+  {
+   "off": 259.9,
+   "key": "1796207959942",
+   "score": 0.826
+  },
+  {
+   "off": 272.5,
+   "key": "1796207972542",
+   "score": 0.816
+  },
+  {
+   "off": 278.9,
+   "key": "1796207978862",
+   "score": 0.128
+  },
+  {
+   "off": 285.5,
+   "key": "1796207985542",
+   "score": 0.284
+  },
+  {
+   "off": 291.7,
+   "key": "1796207991662",
+   "score": 0.863
+  },
+  {
+   "off": 298.0,
+   "key": "1796207997982",
+   "score": 0.819
+  },
+  {
+   "off": 304.0,
+   "key": "1796208004022",
+   "score": 0.493
+  },
+  {
+   "off": 310.3,
+   "key": "1796208010262",
+   "score": 0.127
+  },
+  {
+   "off": 317.1,
+   "key": "1796208017102",
+   "score": 0.823
+  },
+  {
+   "off": 323.4,
+   "key": "1796208023422",
+   "score": 0.902
+  },
+  {
+   "off": 330.3,
+   "key": "1796208030342",
+   "score": 0.899
+  },
+  {
+   "off": 350.7,
+   "key": "1796208050662",
+   "score": 0.818
+  },
+  {
+   "off": 356.9,
+   "key": "1796208056902",
+   "score": 0.904
+  },
+  {
+   "off": 363.4,
+   "key": "1796208063422",
+   "score": 0.833
+  },
+  {
+   "off": 389.5,
+   "key": "1796208089462",
+   "score": 0.388
+  },
+  {
+   "off": 566.2,
+   "key": "1796208266182",
+   "score": 0.589
+  },
+  {
+   "off": 600.5,
+   "key": "1796208300542",
+   "score": 0.773
+  },
+  {
+   "off": 764.2,
+   "key": "1796208464182",
+   "score": 0.326
+  }
+ ]
+}

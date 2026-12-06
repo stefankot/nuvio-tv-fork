@@ -1,0 +1,207 @@
+{
+ "channel": "PL: Polsat Sport 1 HD",
+ "epg_start_utc": "2026-12-03 18:30",
+ "duration_min": 30.0,
+ "segment_s": 6.72,
+ "segments_in_list": 1630,
+ "profile": {
+  "name": "STD_LOGO",
+  "news": "False",
+  "always": false,
+  "promo": false,
+  "flicker": false,
+  "mask_px": 576,
+  "components": 1,
+  "median": 0.901,
+  "always_frac": 0.867,
+  "promo_why": "brak pamięci",
+  "bumpers": 0,
+  "bumper_roles": [],
+  "mask": "ciepła 30"
+ },
+ "model": {
+  "mask_px": 576,
+  "learn_frames": 30,
+  "kept_frames": 18,
+  "components": [
+   {
+    "px": 576,
+    "persist": 0.97,
+    "box_y0y1x0x1": [
+     12,
+     55,
+     331,
+     360
+    ]
+   }
+  ],
+  "main": 0,
+  "stable": []
+ },
+ "variants": {
+  "par6": {
+   "par": 6,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 3,
+   "probes": 15,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.901,
+    "enter": 0.451,
+    "exit": 0.27
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 3.33
+  },
+  "par4": {
+   "par": 4,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 4,
+   "probes": 15,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.901,
+    "enter": 0.451,
+    "exit": 0.27
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 4.28
+  },
+  "par8": {
+   "par": 8,
+   "profile": "STD_LOGO",
+   "state": "samo P",
+   "why": "logo przez całe okno – program już trwa, nie przewijam",
+   "rounds": 2,
+   "probes": 15,
+   "extended": false,
+   "flicker": false,
+   "promo_skipped": [],
+   "corner_switch": false,
+   "seg_b": null,
+   "start_seg_off": null,
+   "thr": {
+    "median": 0.901,
+    "enter": 0.451,
+    "exit": 0.27
+   },
+   "spec": {},
+   "landing": 0.0,
+   "confidence": "HIGH",
+   "full_segments": 0,
+   "t": 2.34
+  }
+ },
+ "window": [
+  {
+   "off": -177.1,
+   "key": "1796322422949",
+   "score": 0.832
+  },
+  {
+   "off": -117.9,
+   "key": "1796322482109",
+   "score": 0.831
+  },
+  {
+   "off": -98.7,
+   "key": "1796322501309",
+   "score": 0.903
+  },
+  {
+   "off": -79.4,
+   "key": "1796322520629",
+   "score": 0.883
+  },
+  {
+   "off": -59.7,
+   "key": "1796322540349",
+   "score": 0.827
+  },
+  {
+   "off": -39.5,
+   "key": "1796322560509",
+   "score": 0.811
+  },
+  {
+   "off": -19.9,
+   "key": "1796322580149",
+   "score": 0.977
+  },
+  {
+   "off": -0.0,
+   "key": "1796322599989",
+   "score": 0.798
+  },
+  {
+   "off": 19.9,
+   "key": "1796322619909",
+   "score": 0.811
+  },
+  {
+   "off": 40.4,
+   "key": "1796322640429",
+   "score": 0.976
+  },
+  {
+   "off": 59.2,
+   "key": "1796322659189",
+   "score": 0.797
+  },
+  {
+   "off": 79.5,
+   "key": "1796322679469",
+   "score": 0.843
+  },
+  {
+   "off": 99.7,
+   "key": "1796322699709",
+   "score": 0.855
+  },
+  {
+   "off": 120.1,
+   "key": "1796322720109",
+   "score": 0.512
+  },
+  {
+   "off": 140.1,
+   "key": "1796322740149",
+   "score": 0.985
+  },
+  {
+   "off": 160.3,
+   "key": "1796322760309",
+   "score": 0.715
+  },
+  {
+   "off": 193.9,
+   "key": "1796322793909",
+   "score": 0.721
+  },
+  {
+   "off": 567.8,
+   "key": "1796323167789",
+   "score": 0.985
+  }
+ ]
+}
