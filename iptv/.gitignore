@@ -1,0 +1,2 @@
+# Root .gitignore ignores every docs/ directory; the IPTV app keeps its plan here.
+!docs/
