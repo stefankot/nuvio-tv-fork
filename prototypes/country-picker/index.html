@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wybór kraju · NuvioTV · 4 propozycje</title>
+<link rel="stylesheet" href="shared/core/font-inter.css">
+<link rel="stylesheet" href="shared/core/ui.css">
+<style>
+  /* The launcher: a tvOS-style gallery of the four layouts. The left column describes the focused one. */
+  body { background: #000; }
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .bg img { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(60px) saturate(140%) brightness(0.42); opacity: 0; transform: scale(1.08); transition: opacity 1200ms ease, transform 6000ms ease-out; }
+  .bg img.on { opacity: 1; transform: scale(1); }
+  .bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 20%, transparent, rgba(0, 0, 0, 0.55)); }
+
+  .info { position: absolute; left: 110px; top: 88px; width: 560px; }
+  .info h1 { margin: 14px 0 18px; font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.035em; }
+  .intro { margin: 0; font-size: 25px; line-height: 1.42; font-weight: 500; color: var(--label-2); }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .stats span { height: 46px; padding: 0 20px; border-radius: 23px; display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .stats svg { width: 22px; height: 22px; opacity: 0.8; }
+
+  .focus-info { margin-top: 38px; padding-top: 32px; border-top: 1px solid var(--sep); transition: opacity 260ms ease, transform 420ms var(--ease-out); }
+  .focus-info.swap { opacity: 0; transform: translateY(10px); }
+  .focus-info .num-badge { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; color: #000; font-size: 25px; font-weight: 800; margin-right: 16px; vertical-align: 6px; }
+  .focus-info h2 { margin: 0; font-size: 48px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+  .focus-info .tag { margin-top: 10px; font-size: 25px; font-weight: 600; color: var(--label-2); }
+  .focus-info p { margin: 16px 0 0; font-size: 23px; line-height: 1.45; font-weight: 500; color: rgba(235, 235, 245, 0.78); }
+  .focus-info ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .focus-info li { display: flex; gap: 14px; align-items: flex-start; font-size: 21px; line-height: 1.35; font-weight: 500; color: var(--label-2); }
+  .focus-info li svg { width: 24px; height: 24px; flex: none; margin-top: 2px; color: #fff; }
+
+  .grid { position: absolute; left: 740px; top: 148px; display: grid; grid-template-columns: 520px 520px; gap: 44px 40px; }
+  .card { position: relative; width: 520px; cursor: pointer; text-decoration: none; color: inherit; }
+  .card .shot { position: relative; width: 520px; height: 292.5px; border-radius: 30px; overflow: hidden; background: #111; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transition: transform 480ms var(--ease-out), box-shadow 480ms var(--ease-out); }
+  .card .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 700ms ease; }
+  .card .shot img.b { opacity: 0; }
+  .card .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 58%); background-size: 260% 100%; background-position: 140% 0; opacity: 0; }
+  .card .label { display: flex; align-items: baseline; gap: 14px; margin: 20px 6px 0; transition: transform 480ms var(--ease-out); }
+  .card .label b { font-size: 31px; font-weight: 700; letter-spacing: -0.015em; }
+  .card .label span { font-size: 23px; font-weight: 600; color: var(--label-3); }
+  .card.is-focused .shot { transform: scale(1.07); box-shadow: 0 34px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .card.is-focused .shot::after { opacity: 1; animation: sheen 1100ms var(--ease-out) 120ms both; }
+  .card.is-focused .shot img.b { opacity: 1; transition-delay: 900ms; }
+  .card.is-focused .label { transform: translateY(14px); }
+  .card.is-focused .label span { color: var(--label-2); }
+  @keyframes sheen { from { background-position: 140% 0; } to { background-position: -40% 0; } }
+
+  .foot { position: absolute; left: 740px; right: 96px; bottom: 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .credits { font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--label-3); max-width: 720px; }
+  .credits a { color: var(--label-2); text-decoration: none; }
+  #hints { flex: none; }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="stage" id="stage">
+  <div class="info rise">
+    <div class="eyebrow">NuvioTV · prototyp ekranu</div>
+    <h1>Wybór kraju</h1>
+    <p class="intro">Cztery propozycje: szklany glob, na nim słupki z liczbą kanałów z publicznych list IPTV, zdjęcie kraju w tle i kategorie programów. Steruj jak pilotem.</p>
+    <div class="stats num" id="stats"></div>
+    <div class="focus-info" id="fi">
+      <h2><span class="num-badge" id="fNum"></span><span id="fName"></span></h2>
+      <div class="tag" id="fTag"></div>
+      <p id="fDesc"></p>
+      <ul id="fList"></ul>
+    </div>
+  </div>
+  <div class="grid rise d2" id="grid"></div>
+  <div class="foot rise d3">
+    <div class="credits" id="credits"></div>
+    <div class="hints" id="hints"></div>
+  </div>
+</div>
+<script src="shared/data/iptv-stats.js"></script>
+<script src="shared/data/photos-meta.js"></script>
+<script src="shared/core/icons.js"></script>
+<script src="shared/core/app.js"></script>
+<script>
+(function () {
+  const { fmt, esc } = CP;
+  const $ = (id) => document.getElementById(id);
+  const LAYOUTS = [
+    { href: '1-noc.html', name: 'Noc', tag: 'Kryształ na czerni',
+      desc: 'Przezroczysty glob na głębokiej czerni, a zdjęcie kraju rozmyte za nim jak światła miasta nocą. Kraje to pigułki w szklanym panelu po lewej, z rankingiem, alfabetem i regionami.',
+      list: ['Pigułki z licznikiem i miernikiem kanałów', 'Kula szklana odwraca zdjęcie jak prawdziwa soczewka', 'Szczegóły: fakty o kraju, kategorie i kanały w panelu'] },
+    { href: '2-porcelana.html', name: 'Porcelana', tag: 'Mleczne szkło na bieli',
+      desc: 'Jasna, galeryjna wersja: mleczny glob z grawerem rzuca cień na białe tło jak produkt w studiu. Po wybraniu kraju wysuwa się karta w stylu App Store Today z pełnym zdjęciem.',
+      list: ['Szklana karta z listą krajów po prawej', 'Karta Today: zdjęcie, opis, fakty i kategorie', 'Flagi w szarości, kolor dopiero po wyborze'] },
+    { href: '3-horyzont.html', name: 'Horyzont', tag: 'Planeta wschodzi u dołu',
+      desc: 'Zdjęcie na cały ekran, a ogromna szklana planeta wyłania się u dołu jak horyzont. Słupki świecą jak promienie, a kraj wschodzi przed tobą od strony, z której nadlatujesz.',
+      list: ['Karuzela krajów przy dolnej krawędzi', 'Półki kategorii i kanałów jak w aplikacji Apple TV', 'Kamera lotu działa na obu półkulach'] },
+    { href: '4-kolo.html', name: 'Koło', tag: 'Srebro, potem kolor',
+      desc: 'Czarno-białe zdjęcie, przydymiony glob ze srebrnym grawerem i kółko wyboru jak w iOS: region i kraj. Po otwarciu kraju zdjęcie rozkwita kolorem, a kółko zamienia się w kategorie.',
+      list: ['Bęben 3D z soczewką w pasku wyboru', 'Kółko kategorii z podglądem kanałów obok', 'Przejście z czerni i bieli do pełnego koloru'] },
+  ];
+  const stage = new CP.Stage($('stage'));
+  void stage;
+
+  const T = CP.data.totals;
+  $('stats').innerHTML = [
+    ['globe', fmt.countries(T.countries)], ['antenna', fmt.channels(T.channels)], ['list', `${CP.data.categories.length} kategorii`], ['photo', `${Object.keys(CP.photos.meta).length} zdjęć`],
+  ].map(([ic, t]) => `<span>${CP.icon(ic)}${esc(t)}</span>`).join('');
+  $('credits').innerHTML = `Dane: <a href="https://github.com/iptv-org/iptv">iptv-org</a> i <a href="https://github.com/Free-TV/IPTV">Free-TV/IPTV</a> (GitHub), stan na ${esc(CP.data.generated)}. ` +
+    `Zdjęcia: Wikimedia Commons, autor i licencja przy każdym. Opisy: Wikipedia (pl), CC BY-SA 4.0. Krój Inter (OFL), three.js (MIT).`;
+  $('hints').innerHTML = CP.hints([['dpad', 'Wybierz'], ['ok', 'Otwórz'], ['play', 'Otwórz z podróżą']]);
+
+  // cards
+  const bg = $('bg');
+  const cards = LAYOUTS.map((L, i) => {
+    const base = L.href.replace('.html', '');
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = L.href;
+    a.innerHTML = `<div class="shot"><img class="a" src="shared/previews/${base}-a.webp" alt=""><img class="b" src="shared/previews/${base}-b.webp" alt=""></div>` +
+      `<div class="label"><b>${i + 1} · ${esc(L.name)}</b><span>${esc(L.tag)}</span></div>`;
+    a.addEventListener('pointerenter', () => focus(i));
+    $('grid').appendChild(a);
+    const img = document.createElement('img');
+    img.src = `shared/previews/${base}-a.webp`; img.alt = '';
+    bg.appendChild(img);
+    return { a, img };
+  });
+  let cur = -1, t = null;
+  function focus(i) {
+    if (i === cur) return;
+    cards.forEach((c, j) => { c.a.classList.toggle('is-focused', j === i); c.img.classList.toggle('on', j === i); });
+    cur = i;
+    const L = LAYOUTS[i], fi = $('fi');
+    fi.classList.add('swap');
+    clearTimeout(t);
+    t = setTimeout(() => {
+      $('fNum').textContent = i + 1; $('fName').textContent = L.name; $('fTag').textContent = L.tag; $('fDesc').textContent = L.desc;
+      $('fList').innerHTML = L.list.map((x) => `<li>${CP.icon('check')}<span>${esc(x)}</span></li>`).join('');
+      fi.classList.remove('swap');
+    }, 200);
+  }
+  CP.keys((k) => {
+    const c = cur % 2, r = Math.floor(cur / 2);
+    if (k === 'left' && c > 0) focus(cur - 1);
+    else if (k === 'right' && c < 1) focus(cur + 1);
+    else if (k === 'up' && r > 0) focus(cur - 2);
+    else if (k === 'down' && r < 1) focus(cur + 2);
+    else if (k === 'ok') location.href = LAYOUTS[cur].href;
+    else if (k === 'play') location.href = LAYOUTS[cur].href + '?journey';
+  });
+  const start = Math.max(0, LAYOUTS.findIndex((L) => document.referrer.endsWith(L.href)));
+  focus(start);
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+})();
+</script>
+</body>
+</html>

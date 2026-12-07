@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wybór kraju · 2 · Porcelana</title>
+<link rel="stylesheet" href="shared/core/font-inter.css">
+<link rel="stylesheet" href="shared/core/ui.css">
+<style>
+  /* ---------------------------------------------------------------- 2 · Porcelana
+     White studio: a milk-glass globe with an ink engraving, a soft floor shadow and a caustic.
+     The country photo is a washed print behind it; the detail opens like an App Store "Today" card. */
+  body { background: #f2f2f5; }
+
+  .card { position: absolute; right: 44px; top: 44px; bottom: 44px; width: 640px; border-radius: 48px; display: flex; flex-direction: column; padding-top: 56px;
+    transition: transform 1000ms var(--ease-inout), opacity 700ms ease; }
+  .card.away { transform: translateX(calc(100% + 90px)); opacity: 0; pointer-events: none; }
+  .card.dim { opacity: 0; pointer-events: none; transition: opacity 400ms ease 200ms; }
+  .head { padding: 0 54px; }
+  .head h1 { margin: 12px 0 8px; }
+  .seg-wrap { padding: 30px 40px 4px; }
+  #seg { display: flex; width: 100%; background: rgba(0, 0, 0, 0.05); }
+  #seg .seg { flex: 1; }
+  #list { flex: 1; margin-top: 10px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 96px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 96px), transparent 100%); }
+  #list .list-track { padding: 30px 0 60px; }
+  #list .list-section { margin: 30px 54px 14px; }
+  #list .list-section:first-child { margin-top: 4px; }
+  .foot { display: flex; align-items: center; gap: 12px; padding: 6px 54px 30px; white-space: nowrap; }
+  .foot svg { width: 24px; height: 24px; opacity: 0.6; flex: none; }
+
+  /* editorial label of the focused country, under the globe */
+  #place { position: absolute; left: 96px; bottom: 70px; max-width: 1050px; transition: opacity 600ms ease, transform 900ms var(--ease-out); }
+  #place .p-name { margin: 8px 0 6px; font-size: 76px; line-height: 1.02; font-weight: 700; letter-spacing: -0.03em; }
+  #place.swap { opacity: 0; transform: translateY(10px); transition-duration: 260ms; }
+  #place .p-cap { margin-top: 14px; font-size: 21px; color: var(--label-3); }
+  #hints { position: absolute; left: 96px; top: 56px; transition: opacity 600ms ease; }
+  body.is-detail #place, body.is-detail #hints, body.is-journey #hints { opacity: 0; }
+
+  .callout .bubble { background: rgba(255, 255, 255, 0.72); box-shadow: 0 12px 30px rgba(30, 30, 50, 0.14), inset 0 1px 0 #fff; }
+  .callout.is-focused .bubble { background: #1d1d1f; color: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28); }
+  .callout.is-focused .bubble i { color: rgba(255, 255, 255, 0.6); }
+  .callout .bubble { transition: background-color 300ms ease, color 300ms ease; }
+
+  #jBadge { position: absolute; right: 64px; top: 64px; opacity: 0; transform: translateY(-12px); transition: opacity 900ms ease, transform 900ms var(--ease-out); }
+  body.is-journey #jBadge { opacity: 1; transform: none; }
+
+  /* ---------------------------------------------------------------- Today card */
+  .today { position: absolute; left: 560px; right: 44px; top: 44px; bottom: 44px; border-radius: 48px; overflow: hidden; background: #fff;
+    box-shadow: 0 40px 100px rgba(20, 20, 40, 0.16), 0 8px 24px rgba(20, 20, 40, 0.07);
+    clip-path: inset(0 0 0 676px round 48px); opacity: 0; pointer-events: none;
+    transition: clip-path 900ms cubic-bezier(0.32, 0.72, 0, 1), opacity 260ms ease; }
+  .today.open { clip-path: inset(0 0 0 0 round 48px); opacity: 1; pointer-events: auto; }
+  .t-hero { position: relative; height: 456px; overflow: hidden; background: linear-gradient(135deg, #e6e6ec, #f8f8fa); }
+  .t-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1400ms cubic-bezier(0.32, 0.72, 0, 1), opacity 600ms ease; }
+  .today.open .t-hero img { transform: scale(1.0); animation: kb 26s ease-in-out 1.4s infinite alternate; }
+  @keyframes kb { from { transform: scale(1.0) translate(0, 0); } to { transform: scale(1.07) translate(-1.2%, -0.8%); } }
+  .t-hero .t-flagbg { position: absolute; right: 70px; top: 40px; font-size: 380px; line-height: 1; opacity: 0.18; filter: blur(2px) saturate(0.7); }
+  .t-hero .t-flagbg .mono { font-size: 260px; font-weight: 800; letter-spacing: -0.04em; color: #1d1d1f; font-style: normal; opacity: 0.25; }
+  .t-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.18) 46%, transparent 70%); }
+  .t-hero.nophoto .t-shade { background: none; }
+  .t-over { position: absolute; left: 60px; bottom: 44px; right: 520px; color: #fff; }
+  .t-hero.nophoto .t-over { color: #1d1d1f; }
+  .t-over .eyebrow { color: rgba(255, 255, 255, 0.82); }
+  .t-hero.nophoto .t-over .eyebrow { color: rgba(60, 60, 67, 0.64); }
+  .t-title { display: flex; align-items: center; gap: 24px; margin: 12px 0 0; font-size: 92px; line-height: 1; font-weight: 700; letter-spacing: -0.032em; }
+  .t-flag { width: 74px; height: 74px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 58px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.25); background: rgba(255, 255, 255, 0.2); }
+  .t-flag > span { transform: scale(1.48); display: block; }
+  .t-flag .mono { font-size: 24px; }
+  .t-cta { position: absolute; right: 52px; bottom: 50px; display: flex; gap: 18px; }
+  .t-cta .btn { background: rgba(255, 255, 255, 0.2); color: #fff; -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+  .t-cta .btn.primary { background: rgba(255, 255, 255, 0.92); color: #000; }
+  .t-cta .btn.is-focused { background: #fff; color: #000; }
+  .t-hero.nophoto .t-cta .btn { background: rgba(0, 0, 0, 0.06); color: #1d1d1f; }
+  .t-hero.nophoto .t-cta .btn.primary, .t-hero.nophoto .t-cta .btn.is-focused { background: #1d1d1f; color: #fff; }
+  .t-photo { position: absolute; right: 56px; top: 36px; text-align: right; font-size: 19px; line-height: 1.35; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
+  .t-photo b { display: block; font-size: 22px; color: #fff; font-weight: 600; }
+
+  .t-body { position: absolute; left: 0; right: 0; top: 456px; bottom: 0; display: grid; grid-template-columns: 520px 1fr; gap: 50px; padding: 40px 52px 40px 60px; }
+  .t-lead { margin: 0; color: var(--label-2); font-size: 27px; line-height: 1.42; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .t-src { margin-top: 8px; font-size: 18px; font-weight: 600; letter-spacing: 0.04em; color: var(--label-3); }
+  .t-facts { grid-template-columns: 1fr 1fr; gap: 22px 30px; margin-top: 34px; }
+  .t-facts .fact .v { font-size: 27px; }
+  .t-right { position: relative; }
+  .t-right .pg { position: absolute; inset: 0; transition: transform 700ms var(--ease-inout), opacity 500ms ease; }
+  .t-right .pg.sheet { transform: translateX(60px); opacity: 0; pointer-events: none; }
+  .today.sheet .t-right .pg.main { transform: translateX(-60px); opacity: 0; pointer-events: none; }
+  .today.sheet .t-right .pg.sheet { transform: none; opacity: 1; pointer-events: auto; }
+  .t-right .lbl { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  #tCats { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cat.rowc { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; height: 92px; padding: 0 22px 0 20px; border-radius: 24px; }
+  .cat.rowc .nm { font-size: 25px; }
+  .cat.rowc .ic { width: 38px; height: 38px; flex: none; }
+  .cat.rowc .nm { flex: 1; }
+  .cat.rowc .bar { left: 22px; right: 22px; height: 3px; }
+  .s-head { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+  .s-head .ic { width: 60px; height: 60px; border-radius: 17px; display: grid; place-items: center; background: var(--fill); flex: none; }
+  .s-head .ic svg { width: 34px; height: 34px; }
+  #sList { grid-template-columns: 1fr 1fr; gap: 12px; }
+  #sList .ch-row { height: 70px; border-radius: 20px; }
+  #sList .ch-row .logo { width: 48px; height: 48px; border-radius: 13px; font-size: 18px; }
+  #sList .ch-row .nm { font-size: 25px; }
+  #sList .ch-row .live { display: none; }
+  .s-more { margin-top: 14px; font-size: 22px; color: var(--label-3); }
+</style>
+</head>
+<body class="theme-light">
+<div id="globe"></div>
+
+<div class="stage" id="stage">
+  <div class="hints rise d4" id="hints"></div>
+  <div id="place" class="rise d2"><div class="eyebrow" id="pEyebrow"></div><div class="p-name" id="pName"></div><div class="t-callout t-2 num" id="pMeta"></div><div class="p-cap" id="pCap"></div></div>
+
+  <aside class="card glass" id="card">
+    <header class="head rise">
+      <div class="eyebrow">Telewizja na żywo</div>
+      <h1 class="t-title3">Dokąd dziś?</h1>
+      <div class="t-foot t-2 num" id="sub"></div>
+    </header>
+    <div class="seg-wrap rise d1"><div id="seg"></div></div>
+    <div class="list-viewport rise d2" id="list"></div>
+    <footer class="foot t-caption t-3 rise d3" id="src"></footer>
+  </aside>
+
+  <div class="badge glass" id="jBadge"><span class="dot"></span>Podróż · dowolny przycisk, aby wrócić</div>
+
+  <section class="today" id="today">
+    <div class="t-hero" id="tHero">
+      <img id="tImg" alt="">
+      <div class="t-flagbg" id="tFlagBg"></div>
+      <div class="t-shade"></div>
+      <div class="t-photo" id="tPhoto"></div>
+      <div class="t-over">
+        <div class="eyebrow" id="tEyebrow"></div>
+        <h1 class="t-title"><span class="t-flag" id="tFlag"></span><span id="tName"></span></h1>
+      </div>
+      <div class="t-cta" id="tCta">
+        <button class="btn primary focusable" data-a="watch"><span id="aPlay"></span>Oglądaj</button>
+        <button class="btn focusable" data-a="fav"><span id="aStar"></span>Ulubione</button>
+      </div>
+    </div>
+    <div class="t-body">
+      <div class="t-left">
+        <p class="t-lead" id="tLead"></p>
+        <div class="t-src" id="tSrc"></div>
+        <div class="facts t-facts" id="tFacts"></div>
+      </div>
+      <div class="t-right">
+        <div class="pg main">
+          <div class="lbl"><span class="t-headline">Kategorie</span><span class="t-foot t-2 num" id="tStats"></span></div>
+          <div class="cat-grid" id="tCats"></div>
+        </div>
+        <div class="pg sheet">
+          <div class="s-head"><div class="ic" id="sIc"></div><div><div class="t-headline" id="sName"></div><div class="t-foot t-2 num" id="sCount"></div></div></div>
+          <div class="ch-list" id="sList"></div>
+          <div class="s-more" id="sMore"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="veil"><div class="spinner"></div></div>
+<nav class="proto-nav glass"><a href="index.html">Wszystkie</a><a href="1-noc.html">1 Noc</a><a class="on" href="2-porcelana.html">2 Porcelana</a><a href="3-horyzont.html">3 Horyzont</a><a href="4-kolo.html">4 Koło</a></nav>
+
+<script src="shared/vendor/three.min.js"></script>
+<script src="shared/data/iptv-stats.js"></script>
+<script src="shared/data/countries-geo.js"></script>
+<script src="shared/data/earth-relief.js"></script>
+<script src="shared/data/photos-meta.js"></script>
+<script src="shared/data/country-text.js"></script>
+<script src="shared/core/icons.js"></script>
+<script src="shared/core/glass-globe.js"></script>
+<script src="shared/core/app.js"></script>
+<script>
+(function () {
+  const { fmt, esc } = CP;
+  const q = CP.q;
+  const $ = (id) => document.getElementById(id);
+  const stageEl = $('stage');
+
+  const G = (window.G = new GlassGlobe($('globe'), { data: CP_DATA, theme: 'porcelain' }));
+  const stage = new CP.Stage(stageEl, { onChange: (r) => G.setStage(r) });
+  G.setStage(stage.rect);
+  const FRAME = {
+    browse: { x: 0.38, y: 0.455, size: 0.74 },
+    detail: { x: 0.148, y: 0.47, size: 0.46 },
+    journey: { x: 0.5, y: 0.45, size: 0.78 },
+  };
+  G.setFrame(FRAME.browse, { duration: 0 });
+
+  const state = { mode: 'browse', zone: 'list', code: CP.byCode.has(q.get('c')) ? q.get('c') : 'PL', swallowKey: false };
+  const card = $('card'), hintsEl = $('hints'), today = $('today');
+
+  $('sub').textContent = `${fmt.countries(CP.data.totals.countries)} · ${fmt.channels(CP.data.totals.channels)}`;
+  $('src').innerHTML = `${CP.icon('antenna')}<span>Dane: iptv-org · Free-TV/IPTV · GitHub</span>`;
+  $('aPlay').innerHTML = CP.icon('play'); $('aStar').innerHTML = CP.icon('star');
+
+  // ---------------------------------------------------------------- list + sort
+  const list = new CP.List($('list'), {
+    render: (c) => {
+      const el = document.createElement('div');
+      el.className = 'pill focusable sheen';
+      el.innerHTML = `<span class="flag">${CP.flag(c)}</span><span class="name">${esc(c.n)}</span>` +
+        `<span class="meter"><i style="--v:${Math.sqrt(c.ch / CP.maxCh).toFixed(3)}"></i></span><span class="count num">${fmt.int(c.ch)}</span>`;
+      return el;
+    },
+    onFocus: (c, i, o) => { setCountry(c.c, { from: 'list' }); if (o.pointer) setZone('list'); },
+    onSelect: () => openDetail(),
+  });
+  const seg = new CP.Segmented($('seg'), [{ id: 'top', label: 'Ranking' }, { id: 'az', label: 'A–Z' }, { id: 'region', label: 'Regiony' }], {
+    value: 'top', onChange: (m) => list.setSections(CP.sections(m), state.code, { animate: true }),
+  });
+  list.setSections(CP.sections('top'), state.code);
+  const callout = new CP.Callout(stageEl, stage, G, { stem: 70 });
+
+  // ---------------------------------------------------------------- country focus
+  let photoToken = 0, placeTimer = null;
+  const settle = CP.settle(420, (code) => {
+    applyPhoto(code);
+    G.pulse(code);
+    const i = list.index;
+    CP.photos.preload([list.items[i + 1]?.c.c, list.items[i - 1]?.c.c, list.items[i + 2]?.c.c]);
+  });
+  function setCountry(code, { from } = {}) {
+    if (!CP.byCode.has(code)) return;
+    state.code = code;
+    G.focus(code);
+    G.select(code, { ripple: false });
+    if (state.mode === 'browse') callout.show(code);
+    if (from !== 'list') list.focusCode(code, { silent: true });
+    place(code);
+    settle(code);
+  }
+  function place(code) {
+    const c = CP.byCode.get(code), el = $('place');
+    el.classList.add('swap');
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(() => {
+      $('pEyebrow').textContent = c.reg;
+      $('pName').textContent = c.n;
+      $('pMeta').textContent = `${fmt.channels(c.ch)} · ${fmt.int(c.hd)} HD`;
+      const cap = CP.photos.caption(code);
+      $('pCap').textContent = cap ? `W tle: ${cap.title} · ${cap.credit}` : '';
+      el.classList.remove('swap');
+    }, 280);
+  }
+  async function applyPhoto(code) {
+    const tok = ++photoToken;
+    const img = await CP.photos.load(code);
+    if (tok !== photoToken) return;
+    G.setPhoto(img, { duration: 1700 });
+    const cap = CP.photos.caption(code);
+    $('pCap').textContent = cap ? `W tle: ${cap.title} · ${cap.credit}` : '';
+  }
+
+  // ---------------------------------------------------------------- zones & hints
+  const HINTS = {
+    list: [['dpad', 'Przeglądaj'], ['ok', 'Otwórz'], ['play', 'Podróż']],
+    seg: [['dpad', 'Sortowanie'], ['ok', 'Lista']],
+    globe: [['dpad', 'Lot nad globusem'], ['ok', 'Otwórz'], ['back', 'Lista']],
+  };
+  function setZone(z) {
+    state.zone = z;
+    list.setActive(z === 'list');
+    seg.setActive(z === 'seg');
+    callout.el.classList.toggle('is-focused', z === 'globe');
+    hintsEl.innerHTML = CP.hints(HINTS[z] || []);
+  }
+
+  // ---------------------------------------------------------------- detail (Today card)
+  let dZone = 'cats', actionIdx = 0, sIdx = 0, sheetCat = null;
+  const fav = new Set();
+  const grid = new CP.Grid($('tCats'), { cols: 2, onSelect: (cat) => openSheet(cat) });
+  const actions = Array.from(document.querySelectorAll('#tCta .btn'));
+  actions.forEach((b, i) => b.addEventListener('click', () => { actionIdx = i; setDZone('actions'); doAction(); }));
+
+  async function fillDetail(c) {
+    $('tEyebrow').textContent = `${c.reg}  ·  ${fmt.channels(c.ch)}`;
+    $('tFlag').innerHTML = CP.flag(c);
+    $('tName').textContent = c.n;
+    const lead = CP.text(c.c);
+    $('tLead').textContent = lead || `${c.n} w liczbach: ${fmt.channels(c.ch)} na żywo z publicznych list IPTV, w tym ${c.hd} w jakości HD.`;
+    $('tSrc').textContent = lead ? (window.CP_TEXT_SOURCE || 'Wikipedia') : 'iptv-org · Free-TV/IPTV';
+    const facts = CP.facts(c).slice(0, 5).concat([CP.tvFact(c)]);
+    $('tFacts').innerHTML = facts.map((f) => `<div class="fact"><div class="k">${CP.icon(f.ic)}${esc(f.k)}</div><div class="v">${esc(f.v)}</div></div>`).join('');
+    $('tStats').textContent = `${fmt.channels(c.ch)} · ${fmt.int(c.hd)} HD`;
+    const cats = CP.topCats(c, 8), max = Math.max(...cats.map((k) => k.n));
+    grid.setItems(cats, (cat) => {
+      const el = document.createElement('div');
+      el.className = 'cat rowc focusable';
+      el.innerHTML = `<div class="ic">${CP.icon(cat.id)}</div><span class="nm">${esc(cat.name)}</span><span class="ct num">${fmt.int(cat.n)}</span><i class="bar" style="transform:scaleX(${(0.08 + 0.92 * cat.n / max).toFixed(3)})"></i>`;
+      return el;
+    });
+    actions[1].classList.toggle('is-on', fav.has(c.c));
+    // hero photo (full colour)
+    const hero = $('tHero'), img = $('tImg');
+    const cap = CP.photos.caption(c.c);
+    $('tPhoto').innerHTML = cap ? `<b>${esc(cap.title)}</b>${esc(cap.credit)}` : '';
+    $('tFlagBg').innerHTML = CP.flag(c);
+    const ph = await CP.photos.load(c.c);
+    if (state.code !== c.c) return;
+    hero.classList.toggle('nophoto', !ph);
+    img.style.display = ph ? '' : 'none';
+    $('tFlagBg').style.display = ph ? 'none' : '';
+    if (ph) img.src = ph.src;
+  }
+  function setDZone(z) {
+    dZone = z;
+    grid.setActive(z === 'cats');
+    actions.forEach((b, i) => b.classList.toggle('is-focused', z === 'actions' && i === actionIdx));
+    sheetRows().forEach((r, i) => r.classList.toggle('is-focused', z === 'sheet' && i === sIdx));
+  }
+  function openDetail() {
+    if (state.mode === 'detail') return;
+    const c = CP.byCode.get(state.code);
+    state.mode = 'detail';
+    document.body.classList.add('is-detail');
+    fillDetail(c);
+    card.classList.add('dim');
+    callout.hide();
+    G.setFrame(FRAME.detail, { duration: 1300 });
+    G.setBarFilter((k) => k.c === c.c);
+    G.pulse(c.c);
+    today.classList.remove('sheet');
+    requestAnimationFrame(() => today.classList.add('open'));
+    grid.focus(0);
+    setDZone('cats');
+  }
+  function closeDetail() {
+    if (state.mode !== 'detail') return;
+    state.mode = 'browse';
+    document.body.classList.remove('is-detail');
+    today.classList.remove('open', 'sheet');
+    grid.setActive(false);
+    card.classList.remove('dim');
+    G.setFrame(FRAME.browse, { duration: 1200 });
+    G.setBarFilter(null);
+    callout.show(state.code);
+    setZone(state.zone === 'globe' ? 'globe' : 'list');
+  }
+  function doAction() {
+    const c = CP.byCode.get(state.code);
+    if (actions[actionIdx].dataset.a === 'watch') return watchToast();
+    if (fav.has(c.c)) { fav.delete(c.c); CP.toast(`Usunięto z ulubionych: <b>${esc(c.n)}</b>`, 'star'); }
+    else { fav.add(c.c); CP.toast(`Dodano do ulubionych: <b>${esc(c.n)}</b>`, 'star'); }
+  }
+  function watchToast(channel) {
+    const c = CP.byCode.get(state.code);
+    const what = channel ? `<b>${esc(channel)}</b> · ${esc(c.n)}` : `<b>${esc(c.n)}</b> · ${fmt.channels(c.ch)}`;
+    CP.toast(`Live TV: ${what} <span style="opacity:.55">· playlista iptv-org/${c.io}.m3u</span>`, 'play');
+  }
+  const sheetRows = () => Array.from(document.querySelectorAll('#sList .ch-row'));
+  function openSheet(cat) {
+    sheetCat = cat;
+    $('sIc').innerHTML = CP.icon(cat.id);
+    $('sName').textContent = cat.name;
+    $('sCount').textContent = `${fmt.channels(cat.n)} · ${CP.byCode.get(state.code).n}`;
+    const top = cat.top.slice(0, 8);
+    $('sList').innerHTML = top.map((name) => `<div class="ch-row focusable"><span class="logo" style="--h:${CP.hue(name)}">${esc(CP.mono(name))}</span><span class="nm">${esc(name)}</span><span class="live">NA ŻYWO</span></div>`).join('');
+    const more = cat.n - top.length;
+    $('sMore').textContent = more > 0 ? `i ${fmt.int(more)} ${fmt.plural(more, 'inny kanał', 'inne kanały', 'innych kanałów')}` : '';
+    sheetRows().forEach((r, i) => r.addEventListener('click', () => { sIdx = i; setDZone('sheet'); watchToast(top[i]); }));
+    today.classList.add('sheet');
+    sIdx = 0;
+    setDZone('sheet');
+  }
+  function closeSheet() { today.classList.remove('sheet'); setDZone('cats'); }
+
+  // ---------------------------------------------------------------- journey
+  const journey = new CP.Journey({
+    delay: q.has('idle') ? +q.get('idle') : 45, interval: 11,
+    canStart: () => state.mode === 'browse',
+    onStart: () => {
+      document.body.classList.add('is-journey');
+      card.classList.add('away');
+      G.maxSpeed = 0.85; G.stiffness = 3.2;
+      G.setFrame(FRAME.journey, { duration: 2200 });
+      G.tweak({ grade: [1.0, 0.35, 0.82, 0.18], photoBlur: 0.6 }, { duration: 2400 });
+      list.setActive(false); seg.setActive(false);
+    },
+    onStep: (code) => setCountry(code, { from: 'journey' }),
+    onStop: (code, e) => {
+      document.body.classList.remove('is-journey');
+      card.classList.remove('away');
+      G.maxSpeed = 2.4; G.stiffness = 10;
+      G.setFrame(FRAME.browse, { duration: 1500 });
+      G.setTheme('porcelain', { duration: 1500 });
+      if (code) { list.focusCode(code, { silent: true }); callout.show(code); }
+      setZone('list');
+      if (e && e.type === 'keydown') state.swallowKey = true;
+    },
+  });
+
+  // ---------------------------------------------------------------- input
+  CP.keys((k) => {
+    if (state.swallowKey) { state.swallowKey = false; return; }
+    if (journey.running) return;
+    if (state.mode === 'detail') return detailKey(k);
+    browseKey(k);
+  });
+  function browseKey(k) {
+    if (k === 'play') return journey.toggle(state.code);
+    const z = state.zone;
+    if (z === 'list') {
+      if (k === 'up') { if (!list.move(-1)) setZone('seg'); }
+      else if (k === 'down') list.move(1);
+      else if (k === 'left') setZone('globe');
+      else if (k === 'ok') openDetail();
+    } else if (z === 'seg') {
+      if (k === 'left') seg.move(-1);
+      else if (k === 'right') seg.move(1);
+      else if (k === 'down' || k === 'ok' || k === 'back') setZone('list');
+    } else if (z === 'globe') {
+      if (k === 'ok') openDetail();
+      else if (k === 'back') setZone('list');
+      else if (k === 'left' || k === 'right' || k === 'up' || k === 'down') {
+        const n = G.neighbor(state.code, k);
+        if (n) setCountry(n, { from: 'globe' });
+        else if (k === 'right') setZone('list');
+      }
+    }
+  }
+  function detailKey(k) {
+    if (dZone === 'cats') {
+      if (k === 'back') return closeDetail();
+      if (k === 'ok') return openSheet(grid.item);
+      if (k === 'play') return watchToast();
+      if (!grid.move(k) && k === 'up') { actionIdx = 0; setDZone('actions'); }
+    } else if (dZone === 'actions') {
+      if (k === 'back') return closeDetail();
+      if (k === 'down') return setDZone('cats');
+      if (k === 'left' || k === 'right') { actionIdx = CP.clamp(actionIdx + (k === 'right' ? 1 : -1), 0, actions.length - 1); setDZone('actions'); }
+      if (k === 'ok') doAction();
+    } else if (dZone === 'sheet') {
+      const rows = sheetRows(), cols = 2;
+      if (k === 'back') return closeSheet();
+      if (k === 'left') { if (sIdx % cols === 0) return closeSheet(); sIdx--; }
+      if (k === 'right' && sIdx % cols === 0 && sIdx + 1 < rows.length) sIdx++;
+      if (k === 'up' && sIdx - cols >= 0) sIdx -= cols;
+      if (k === 'down' && sIdx + cols < rows.length) sIdx += cols;
+      if (k === 'ok') watchToast(sheetCat.top[sIdx]);
+      setDZone('sheet');
+    }
+  }
+
+  G.on('pick', (code) => {
+    if (journey.running) return;
+    if (state.mode === 'detail') { if (code !== state.code) { closeDetail(); setCountry(code, { from: 'globe' }); } return; }
+    if (code === state.code) openDetail();
+    else { setCountry(code, { from: 'globe' }); setZone('globe'); }
+  });
+
+  // ---------------------------------------------------------------- go
+  setZone('list');
+  G.intro(state.code, { duration: 2800 });
+  setCountry(state.code);
+  CP.ready(G);
+  if (q.get('view') === 'detail') setTimeout(() => { openDetail(); if (q.has('sheet')) openSheet(grid.item); }, 60);
+  if (q.get('zone')) setZone(q.get('zone'));
+  if (q.has('journey')) setTimeout(() => journey.start(state.code), 60);
+  window.APP = { state, list, seg, grid, journey, openDetail, closeDetail, openSheet, setCountry, setZone };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wybór kraju · 1 · Noc</title>
+<link rel="stylesheet" href="shared/core/font-inter.css">
+<link rel="stylesheet" href="shared/core/ui.css">
+<style>
+  /* ---------------------------------------------------------------- 1 · Noc
+     Black stage, a clear crystal globe, the country photo blurred and dimmed under it.
+     Liquid Glass sidebar with pills on the left. */
+  body { background: #000; }
+
+  .side { position: absolute; left: 44px; top: 44px; bottom: 118px; width: 612px; border-radius: 48px; display: flex; flex-direction: column; padding-top: 54px;
+    transition: transform 1000ms var(--ease-inout), opacity 800ms ease; }
+  .side.away { transform: translateX(calc(-100% - 90px)); opacity: 0; pointer-events: none; }
+  .side-head { padding: 0 54px; }
+  .side-head h1 { margin: 12px 0 8px; }
+  .seg-wrap { padding: 30px 40px 4px; }
+  #seg { display: flex; width: 100%; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+  #seg .seg { flex: 1; }
+  #list { flex: 1; margin-top: 10px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 96px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 96px), transparent 100%); }
+  #list .list-track { padding: 30px 0 60px; }
+  #list .list-section { margin: 30px 54px 14px; }
+  #list .list-section:first-child { margin-top: 4px; }
+  .side-foot { display: flex; align-items: center; gap: 12px; padding: 6px 54px 30px; white-space: nowrap; }
+  .side-foot svg { width: 24px; height: 24px; opacity: 0.7; flex: none; }
+
+  /* callout: dark glass; white when the focus is on the globe */
+  .callout .bubble { background: rgba(28, 28, 32, 0.46); }
+  .callout.is-focused .bubble { background: rgba(255, 255, 255, 0.95); color: #000; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+  .callout.is-focused .bubble i { color: rgba(0, 0, 0, 0.55); }
+  .callout .bubble { transition: background-color 300ms ease, color 300ms ease; }
+
+  #cap { position: absolute; right: 64px; top: 104px; text-align: right; max-width: 620px; transition: opacity 600ms ease, transform 800ms var(--ease-out); }
+  #cap.swap { opacity: 0; transform: translateY(-8px); }
+  #hints { position: absolute; left: 70px; bottom: 44px; height: 50px; transition: opacity 600ms ease; }
+
+  /* idle journey */
+  #jBadge { position: absolute; left: 96px; top: 76px; opacity: 0; transform: translateY(-12px); transition: opacity 900ms ease, transform 900ms var(--ease-out); }
+  #jTitle { position: absolute; left: 96px; bottom: 92px; max-width: 1100px; opacity: 0; transform: translateY(22px); transition: opacity 900ms ease, transform 1200ms var(--ease-out); }
+  #jTitle h2 { margin: 10px 0 10px; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; text-shadow: 0 4px 40px rgba(0, 0, 0, 0.35); }
+  #jTitle p { margin: 0; }
+  #jTitle.swap { opacity: 0 !important; transform: translateY(16px) !important; transition-duration: 450ms; }
+  body.is-journey #jBadge, body.is-journey #jTitle { opacity: 1; transform: none; }
+  body.is-journey #cap, body.is-journey #hints { opacity: 0; }
+  body.is-journey .callout { visibility: hidden; }
+
+  /* ---------------------------------------------------------------- detail */
+  .detail { position: absolute; inset: 0; pointer-events: none; }
+  .detail::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1200ms ease;
+    background: radial-gradient(110% 85% at 0% 0%, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.18) 55%, transparent 75%); }
+  .detail.open::before { opacity: 1; }
+  .d-hero { position: absolute; left: 96px; top: 104px; width: 940px; opacity: 0; transform: translateY(34px); transition: opacity 700ms ease, transform 1100ms var(--ease-out); }
+  .d-title { display: flex; align-items: center; gap: 28px; margin: 16px 0 24px; font-size: 100px; line-height: 1; font-weight: 700; letter-spacing: -0.032em; text-shadow: 0 6px 40px rgba(0, 0, 0, 0.3); }
+  .d-flag { width: 80px; height: 80px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 62px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 10px 30px rgba(0, 0, 0, 0.35); background: rgba(255, 255, 255, 0.12); }
+  .d-flag > span { transform: scale(1.48); display: block; }
+  .d-flag .mono { font-size: 26px; }
+  .d-lead { margin: 0; max-width: 860px; color: rgba(255, 255, 255, 0.8); text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .d-src { margin-top: 10px; font-size: 19px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.42); }
+  .d-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 46px; max-width: 900px; }
+  .d-facts .fact .k { color: rgba(255, 255, 255, 0.5); }
+  .d-facts .fact .v { text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45); }
+  .d-back { position: absolute; left: 96px; top: 40px; width: 52px; height: 52px; border-radius: 26px; display: grid; place-items: center; opacity: 0; transition: opacity 500ms ease; }
+  .d-back svg { width: 26px; height: 26px; }
+  .d-cap { position: absolute; left: 520px; bottom: 54px; max-width: 560px; opacity: 0; transition: opacity 900ms ease 600ms; }
+  body.is-detail #hints { opacity: 0; }
+
+  .d-panel { position: absolute; right: 44px; top: 44px; bottom: 44px; width: 748px; border-radius: 48px; padding: 50px 46px 44px; overflow: hidden;
+    opacity: 0; transform: translateX(70px); transition: opacity 700ms ease, transform 1100ms var(--ease-out); }
+  .detail.open .d-hero { opacity: 1; transform: none; transition-delay: 220ms; pointer-events: auto; }
+  .detail.open .d-panel { opacity: 1; transform: none; transition-delay: 360ms; pointer-events: auto; }
+  .detail.open .d-back { opacity: 1; pointer-events: auto; }
+  .detail.open .d-cap { opacity: 1; }
+
+  .d-pages { position: absolute; inset: 50px 46px 44px; }
+  .d-page { position: absolute; inset: 0; display: flex; flex-direction: column; transition: transform 800ms var(--ease-inout), opacity 600ms ease; }
+  .d-page.sheet { transform: translateX(110%); opacity: 0; pointer-events: none; }
+  .detail.sheet .d-page.main { transform: translateX(-35%); opacity: 0; pointer-events: none; }
+  .detail.sheet .d-page.sheet { transform: none; opacity: 1; pointer-events: auto; }
+  .d-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .d-head .t-headline { margin-bottom: 6px; }
+  #dCats { grid-template-columns: 1fr 1fr; margin-top: 30px; }
+  #dCats .cat .bar { opacity: 0.22; }
+  .d-actions { margin-top: auto; display: flex; gap: 20px; padding-top: 26px; }
+  .btn .on { display: none; }
+  .btn.is-on .on { display: block; }
+  .btn.is-on .off { display: none; }
+  .s-head { display: flex; align-items: center; gap: 22px; }
+  .s-head .ic { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); flex: none; }
+  .s-head .ic svg { width: 40px; height: 40px; }
+  #sList { margin-top: 30px; }
+  .s-more { margin-top: 18px; padding-left: 14px; }
+</style>
+</head>
+<body>
+<div id="globe"></div>
+
+<div class="stage" id="stage">
+  <aside class="side glass" id="side">
+    <header class="side-head rise">
+      <div class="eyebrow">Telewizja na żywo</div>
+      <h1 class="t-title3">Wybierz kraj</h1>
+      <div class="t-foot t-2 num" id="sub"></div>
+    </header>
+    <div class="seg-wrap rise d1"><div id="seg"></div></div>
+    <div class="list-viewport rise d2" id="list"></div>
+    <footer class="side-foot t-caption t-3 rise d3" id="src"></footer>
+  </aside>
+
+  <div class="caption rise d3" id="cap"></div>
+  <div class="hints rise d4" id="hints"></div>
+
+  <div class="badge glass" id="jBadge"><span class="dot"></span>Podróż · dowolny przycisk, aby wrócić</div>
+  <div id="jTitle"><div class="eyebrow" id="jEyebrow"></div><h2 id="jName"></h2><p class="t-callout t-2 num" id="jMeta"></p></div>
+
+  <section class="detail" id="detail">
+    <button class="d-back glass" id="dBack" aria-label="Wróć"></button>
+    <div class="d-hero">
+      <div class="eyebrow" id="dEyebrow"></div>
+      <h1 class="d-title"><span class="d-flag" id="dFlag"></span><span id="dName"></span></h1>
+      <p class="d-lead t-body" id="dLead"></p>
+      <div class="d-src" id="dSrc"></div>
+      <div class="facts d-facts" id="dFacts"></div>
+    </div>
+    <div class="d-cap caption" id="dCap"></div>
+    <div class="d-panel glass">
+      <div class="d-pages">
+        <div class="d-page main">
+          <div class="d-head">
+            <div><div class="t-headline">Kategorie</div><div class="t-foot t-2 num" id="dStats"></div></div>
+          </div>
+          <div class="cat-grid" id="dCats"></div>
+          <div class="d-actions" id="dActions">
+            <button class="btn primary focusable" data-a="watch"><span id="aPlay"></span>Oglądaj wszystkie</button>
+            <button class="btn focusable" data-a="fav"><span class="off" id="aStar"></span><span class="on" id="aCheck"></span>Ulubione</button>
+          </div>
+        </div>
+        <div class="d-page sheet">
+          <div class="s-head"><div class="ic" id="sIc"></div><div><div class="t-headline" id="sName"></div><div class="t-foot t-2 num" id="sCount"></div></div></div>
+          <div class="ch-list" id="sList"></div>
+          <div class="s-more t-foot t-3" id="sMore"></div>
+          <div class="d-actions"><button class="btn primary focusable" id="sOpen"><span id="sPlay"></span>Otwórz w Live TV</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="veil"><div class="spinner"></div></div>
+<nav class="proto-nav glass"><a href="index.html">Wszystkie</a><a class="on" href="1-noc.html">1 Noc</a><a href="2-porcelana.html">2 Porcelana</a><a href="3-horyzont.html">3 Horyzont</a><a href="4-kolo.html">4 Koło</a></nav>
+
+<script src="shared/vendor/three.min.js"></script>
+<script src="shared/data/iptv-stats.js"></script>
+<script src="shared/data/countries-geo.js"></script>
+<script src="shared/data/earth-relief.js"></script>
+<script src="shared/data/photos-meta.js"></script>
+<script src="shared/data/country-text.js"></script>
+<script src="shared/core/icons.js"></script>
+<script src="shared/core/glass-globe.js"></script>
+<script src="shared/core/app.js"></script>
+<script>
+(function () {
+  const { fmt, esc } = CP;
+  const q = CP.q;
+  const $ = (id) => document.getElementById(id);
+  const stageEl = $('stage');
+
+  const G = (window.G = new GlassGlobe($('globe'), { data: CP_DATA, theme: 'night' }));
+  const stage = new CP.Stage(stageEl, { onChange: (r) => G.setStage(r) });
+  G.setStage(stage.rect);
+  const FRAME = {
+    browse: { x: 0.668, y: 0.515, size: 0.92 },
+    detail: { x: 0.15, y: 0.795, size: 0.37 },
+    journey: { x: 0.56, y: 0.47, size: 0.86 },
+  };
+  G.setFrame(FRAME.browse, { duration: 0 });
+
+  const state = { mode: 'browse', zone: 'list', code: CP.byCode.has(q.get('c')) ? q.get('c') : 'PL', swallowKey: false };
+  const side = $('side'), capEl = $('cap'), hintsEl = $('hints'), detail = $('detail');
+
+  $('sub').textContent = `${fmt.countries(CP.data.totals.countries)} · ${fmt.channels(CP.data.totals.channels)}`;
+  $('src').innerHTML = `${CP.icon('antenna')}<span>Dane: iptv-org · Free-TV/IPTV · GitHub</span>`;
+  $('aPlay').innerHTML = CP.icon('play'); $('aStar').innerHTML = CP.icon('star'); $('aCheck').innerHTML = CP.icon('check'); $('sPlay').innerHTML = CP.icon('play');
+  $('dBack').innerHTML = CP.icon('chevronLeft');
+
+  // ---------------------------------------------------------------- list + sort
+  const list = new CP.List($('list'), {
+    render: (c) => {
+      const el = document.createElement('div');
+      el.className = 'pill focusable sheen';
+      el.innerHTML = `<span class="flag">${CP.flag(c)}</span><span class="name">${esc(c.n)}</span>` +
+        `<span class="meter"><i style="--v:${Math.sqrt(c.ch / CP.maxCh).toFixed(3)}"></i></span><span class="count num">${fmt.int(c.ch)}</span>`;
+      return el;
+    },
+    onFocus: (c, i, o) => { setCountry(c.c, { from: 'list' }); if (o.pointer) setZone('list'); },
+    onSelect: () => openDetail(),
+  });
+  const seg = new CP.Segmented($('seg'), [{ id: 'top', label: 'Ranking' }, { id: 'az', label: 'A–Z' }, { id: 'region', label: 'Regiony' }], {
+    value: 'top',
+    onChange: (m) => list.setSections(CP.sections(m), state.code, { animate: true }),
+  });
+  list.setSections(CP.sections('top'), state.code);
+
+  const callout = new CP.Callout(stageEl, stage, G, { stem: 74 });
+
+  // ---------------------------------------------------------------- country focus: flight, light, photo
+  let photoToken = 0;
+  const settle = CP.settle(420, (code) => {
+    applyPhoto(code);
+    G.pulse(code);
+    const i = list.index;
+    CP.photos.preload([list.items[i + 1]?.c.c, list.items[i - 1]?.c.c, list.items[i + 2]?.c.c]);
+  });
+  function setCountry(code, { from } = {}) {
+    if (!CP.byCode.has(code)) return;
+    state.code = code;
+    G.focus(code);
+    G.select(code, { ripple: false });
+    if (state.mode === 'browse') callout.show(code);
+    if (from !== 'list') list.focusCode(code, { silent: true });
+    settle(code);
+  }
+  async function applyPhoto(code) {
+    const tok = ++photoToken;
+    const img = await CP.photos.load(code);
+    if (tok !== photoToken) return;
+    G.setPhoto(img, { duration: 1700 });
+    caption(code);
+  }
+  function caption(code) {
+    const c = CP.byCode.get(code), cap = CP.photos.caption(code);
+    capEl.classList.add('swap');
+    setTimeout(() => {
+      capEl.innerHTML = cap ? `<b>${esc(cap.title)}</b>${esc(c.n)}${cap.credit ? ' · ' + esc(cap.credit) : ''}` : '';
+      capEl.classList.remove('swap');
+    }, 320);
+    $('dCap').innerHTML = cap ? `<b>${esc(cap.title)}</b>${esc(cap.credit)}` : '';
+  }
+
+  // ---------------------------------------------------------------- zones & hints
+  const HINTS = {
+    list: [['dpad', 'Przeglądaj'], ['ok', 'Szczegóły'], ['play', 'Podróż']],
+    seg: [['dpad', 'Sortowanie'], ['ok', 'Lista']],
+    globe: [['dpad', 'Lot nad globusem'], ['ok', 'Szczegóły'], ['back', 'Lista']],
+    detail: [['dpad', 'Kategorie'], ['ok', 'Wybierz'], ['back', 'Wróć']],
+    sheet: [['dpad', 'Kanały'], ['ok', 'Oglądaj'], ['back', 'Kategorie']],
+  };
+  function updateHints() {
+    const key = state.mode === 'detail' ? (dZone === 'sheet' ? 'sheet' : 'detail') : state.zone;
+    hintsEl.innerHTML = CP.hints(HINTS[key] || []);
+  }
+  function setZone(z) {
+    state.zone = z;
+    list.setActive(z === 'list');
+    seg.setActive(z === 'seg');
+    callout.el.classList.toggle('is-focused', z === 'globe');
+    updateHints();
+  }
+
+  // ---------------------------------------------------------------- detail
+  let dZone = 'cats', actionIdx = 0, sIdx = 0, fav = new Set();
+  const grid = new CP.Grid($('dCats'), { cols: 2, onSelect: (cat) => openSheet(cat) });
+  const actions = Array.from(document.querySelectorAll('#dActions .btn'));
+  actions.forEach((b, i) => b.addEventListener('click', () => { actionIdx = i; setDZone('actions'); doAction(); }));
+  $('dBack').addEventListener('click', () => closeDetail());
+  $('sOpen').addEventListener('click', () => watchToast());
+
+  function fillDetail(c) {
+    $('dEyebrow').textContent = `${c.reg}  ·  ${fmt.channels(c.ch)}`;
+    $('dFlag').innerHTML = CP.flag(c);
+    $('dName').textContent = c.n;
+    const lead = CP.text(c.c);
+    $('dLead').textContent = lead || `${c.n} w liczbach: ${fmt.channels(c.ch)} na żywo z publicznych list IPTV, w tym ${c.hd} w jakości HD.`;
+    $('dSrc').textContent = lead ? (window.CP_TEXT_SOURCE || 'Wikipedia') : 'iptv-org · Free-TV/IPTV';
+    const facts = CP.facts(c).slice(0, 5).concat([CP.tvFact(c)]);
+    $('dFacts').innerHTML = facts.map((f) => `<div class="fact"><div class="k">${CP.icon(f.ic)}${esc(f.k)}</div><div class="v">${esc(f.v)}</div></div>`).join('');
+    $('dStats').textContent = `${fmt.channels(c.ch)} · ${fmt.int(c.hd)} HD · ${fmt.streams(c.st)}`;
+    const cats = CP.topCats(c, 8);
+    const max = Math.max(...cats.map((k) => k.n));
+    grid.setItems(cats, (cat) => {
+      const el = document.createElement('div');
+      el.className = 'cat focusable sheen';
+      el.innerHTML = `<div class="ic">${CP.icon(cat.id)}</div><div class="row"><span class="nm">${esc(cat.name)}</span><span class="ct num">${fmt.int(cat.n)}</span></div><i class="bar" style="transform:scaleX(${(0.08 + 0.92 * cat.n / max).toFixed(3)})"></i>`;
+      return el;
+    });
+    actions[1].classList.toggle('is-on', fav.has(c.c));
+  }
+  function setDZone(z) {
+    dZone = z;
+    grid.setActive(z === 'cats');
+    actions.forEach((b, i) => b.classList.toggle('is-focused', z === 'actions' && i === actionIdx));
+    sheetRows().forEach((r, i) => r.classList.toggle('is-focused', z === 'sheet' && i === sIdx));
+    updateHints();
+  }
+  function openDetail() {
+    if (state.mode === 'detail') return;
+    const c = CP.byCode.get(state.code);
+    state.mode = 'detail';
+    document.body.classList.add('is-detail');
+    fillDetail(c);
+    side.classList.add('away');
+    callout.hide();
+    G.setFrame(FRAME.detail, { duration: 1400 });
+    G.setBarFilter((k) => k.c === c.c);
+    if (CP.photos.has(c.c)) G.tweak({ photoBlur: 0.0, grade: [0.82, 1.0, 1.04, -0.01], vignette: 0.32, halo: 0.0 }, { duration: 1500 });
+    G.pulse(c.c);
+    detail.classList.remove('sheet');
+    detail.classList.add('open');
+    grid.focus(0);
+    setDZone('cats');
+  }
+  function closeDetail() {
+    if (state.mode !== 'detail') return;
+    state.mode = 'browse';
+    document.body.classList.remove('is-detail');
+    detail.classList.remove('open', 'sheet');
+    grid.setActive(false);
+    side.classList.remove('away');
+    G.setFrame(FRAME.browse, { duration: 1300 });
+    G.setBarFilter(null);
+    G.setTheme('night', { duration: 1300 });
+    callout.show(state.code);
+    setZone(state.zone === 'globe' ? 'globe' : 'list');
+  }
+  function doAction() {
+    const c = CP.byCode.get(state.code);
+    if (actions[actionIdx].dataset.a === 'watch') return watchToast();
+    if (fav.has(c.c)) { fav.delete(c.c); CP.toast(`Usunięto z ulubionych: <b>${esc(c.n)}</b>`, 'star'); }
+    else { fav.add(c.c); CP.toast(`Dodano do ulubionych: <b>${esc(c.n)}</b>`, 'star'); }
+    actions[1].classList.toggle('is-on', fav.has(c.c));
+  }
+  function watchToast(channel) {
+    const c = CP.byCode.get(state.code);
+    const what = channel ? `<b>${esc(channel)}</b> · ${esc(c.n)}` : `<b>${esc(c.n)}</b> · ${fmt.channels(c.ch)}`;
+    CP.toast(`Live TV: ${what} <span style="opacity:.55">· playlista iptv-org/${c.io}.m3u</span>`, 'play');
+  }
+  // channels of a category
+  let sheetCat = null;
+  const sheetRows = () => Array.from(document.querySelectorAll('#sList .ch-row')).concat([$('sOpen')]);
+  function openSheet(cat) {
+    sheetCat = cat;
+    $('sIc').innerHTML = CP.icon(cat.id);
+    $('sName').textContent = cat.name;
+    $('sCount').textContent = `${fmt.channels(cat.n)} · ${CP.byCode.get(state.code).n}`;
+    $('sList').innerHTML = cat.top.slice(0, 7).map((name) =>
+      `<div class="ch-row focusable"><span class="logo" style="--h:${CP.hue(name)}">${esc(CP.mono(name))}</span><span class="nm">${esc(name)}</span><span class="live">NA ŻYWO</span></div>`).join('');
+    const more = cat.n - Math.min(7, cat.top.length);
+    $('sMore').textContent = more > 0 ? `i ${fmt.int(more)} ${fmt.plural(more, 'inny kanał', 'inne kanały', 'innych kanałów')}` : '';
+    Array.from(document.querySelectorAll('#sList .ch-row')).forEach((r, i) => r.addEventListener('click', () => { sIdx = i; setDZone('sheet'); watchToast(cat.top[i]); }));
+    detail.classList.add('sheet');
+    sIdx = 0;
+    setDZone('sheet');
+  }
+  function closeSheet() { detail.classList.remove('sheet'); setDZone('cats'); }
+
+  // ---------------------------------------------------------------- journey (idle tour)
+  const journey = new CP.Journey({
+    delay: q.has('idle') ? +q.get('idle') : 45,
+    interval: 11,
+    canStart: () => state.mode === 'browse',
+    onStart: () => {
+      document.body.classList.add('is-journey');
+      side.classList.add('away');
+      G.maxSpeed = 0.85; G.stiffness = 3.2;
+      G.setFrame(FRAME.journey, { duration: 2200 });
+      G.tweak({ photoBlur: 1.0, grade: [0.66, 0.95, 1.02, 0.0], vignette: 0.5 }, { duration: 2400 });
+      list.setActive(false); seg.setActive(false);
+      journeyTitle(state.code);
+    },
+    onStep: (code) => { setCountry(code, { from: 'journey' }); journeyTitle(code); },
+    onStop: (code, e) => {
+      document.body.classList.remove('is-journey');
+      side.classList.remove('away');
+      G.maxSpeed = 2.4; G.stiffness = 10;
+      G.setFrame(FRAME.browse, { duration: 1500 });
+      G.setTheme('night', { duration: 1500 });
+      if (code) { list.focusCode(code, { silent: true }); callout.show(code); }
+      setZone('list');
+      if (e && e.type === 'keydown') state.swallowKey = true;
+    },
+  });
+  function journeyTitle(code) {
+    const c = CP.byCode.get(code), cap = CP.photos.caption(code), el = $('jTitle');
+    el.classList.add('swap');
+    setTimeout(() => {
+      $('jEyebrow').textContent = cap ? cap.title : c.reg;
+      $('jName').textContent = c.n;
+      $('jMeta').textContent = `${fmt.channels(c.ch)} · ${c.cap || c.reg}`;
+      el.classList.remove('swap');
+    }, 1500);
+  }
+
+  // ---------------------------------------------------------------- input
+  CP.keys((k) => {
+    if (state.swallowKey) { state.swallowKey = false; return; }
+    if (journey.running) return;
+    if (state.mode === 'detail') return detailKey(k);
+    browseKey(k);
+  });
+  function browseKey(k) {
+    if (k === 'play') return journey.toggle(state.code);
+    const z = state.zone;
+    if (z === 'list') {
+      if (k === 'up') { if (!list.move(-1)) setZone('seg'); }
+      else if (k === 'down') list.move(1);
+      else if (k === 'right') setZone('globe');
+      else if (k === 'ok') openDetail();
+    } else if (z === 'seg') {
+      if (k === 'left') seg.move(-1);
+      else if (k === 'right') seg.move(1);
+      else if (k === 'down' || k === 'ok' || k === 'back') setZone('list');
+    } else if (z === 'globe') {
+      if (k === 'ok') openDetail();
+      else if (k === 'back') setZone('list');
+      else if (k === 'left' || k === 'right' || k === 'up' || k === 'down') {
+        const n = G.neighbor(state.code, k);
+        if (n) setCountry(n, { from: 'globe' });
+        else if (k === 'left') setZone('list');
+      }
+    }
+  }
+  function detailKey(k) {
+    if (dZone === 'cats') {
+      if (k === 'back') return closeDetail();
+      if (k === 'ok') return openSheet(grid.item);
+      if (k === 'play') return watchToast();
+      if (!grid.move(k) && k === 'down') { actionIdx = 0; setDZone('actions'); }
+    } else if (dZone === 'actions') {
+      if (k === 'back') return closeDetail();
+      if (k === 'up') return setDZone('cats');
+      if (k === 'left' || k === 'right') { actionIdx = CP.clamp(actionIdx + (k === 'right' ? 1 : -1), 0, actions.length - 1); setDZone('actions'); }
+      if (k === 'ok') doAction();
+    } else if (dZone === 'sheet') {
+      const rows = sheetRows();
+      if (k === 'back' || k === 'left') return closeSheet();
+      if (k === 'up') { sIdx = Math.max(0, sIdx - 1); setDZone('sheet'); }
+      if (k === 'down') { sIdx = Math.min(rows.length - 1, sIdx + 1); setDZone('sheet'); }
+      if (k === 'ok') { if (sIdx < rows.length - 1) watchToast(sheetCat.top[sIdx]); else watchToast(); }
+    }
+  }
+
+  // mouse on the globe
+  G.on('pick', (code) => {
+    if (journey.running || state.mode !== 'browse') return;
+    if (code === state.code) openDetail();
+    else { setCountry(code, { from: 'globe' }); setZone('globe'); }
+  });
+
+  // ---------------------------------------------------------------- go
+  setZone('list');
+  G.intro(state.code, { duration: 2800 });
+  setCountry(state.code);
+  CP.ready(G);
+  if (q.get('view') === 'detail') setTimeout(() => { openDetail(); if (q.has('sheet')) openSheet(grid.item); }, 60);
+  if (q.get('zone')) setZone(q.get('zone'));
+  if (q.has('journey')) setTimeout(() => journey.start(state.code), 60);
+  window.APP = { state, list, seg, grid, journey, openDetail, closeDetail, openSheet, setCountry, setZone };
+})();
+</script>
+</body>
+</html>
