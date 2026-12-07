@@ -22,6 +22,7 @@
 - JMGO: aplikacja na ekranie głównym, bez wideo; blokada `.stage/jmgo_zajety.txt` zdjęta. Pliki audytu zapisane w gicie NuvioFork (gałąź `aktualizacja-1205`) — sprawdź `git log -3 -- plan/ux/iptv-audyt`.
 
 ## Następne kroki (jeśli wątek urwał się przed końcem)
+0. Partia 3 zrobiona (S21 wydajność, S24 przypomnienia → `PARTIA3-urzadzenie.md`) i wpięta do `WYNIKI.md`. Makieta: wersja `1796660098-bd73` — UWAGA: wcześniej pojawiły się 2 wersje nie z tego wątku (1796658187-4919, 1796659898-b295); moja publikacja `canvas.json` mogła nadpisać zmiany w nich — sprawdzić z właścicielem.
 1. Brak commitu „audyt UX IPTV” w `git log` → commit: `git pull`, `git add plan/ux/iptv-audyt ZASADY-tv.md`, z `plan/DECYZJE.md` tylko linie „07.12 (audyt UX IPTV)…” (`git show HEAD:plan/DECYZJE.md > d.tmp`, dopisać je, `git update-index --cacheinfo 100644,$(git hash-object -w d.tmp),plan/DECYZJE.md`); nie commitować `ZASADY.md`, `fork-tools/*`, linii „05.12 (właściciel, jednorazowo)”. Zwykły push.
 2. Raport końcowy (bez pytania na końcu): pierwsze zdanie „0 poprawek w aplikacji; na urządzeniu sprawdzono 20 ścieżek”; link do makiety; zmiany DS Z-24…Z-26 (niezacommitowane); luki DS; niesprawdzone; uwaga o kluczu SSH; `WYNIKI.md` przez SendUserFile.
 3. Opcjonalnie (partia 3 na JMGO, wpis w blokadzie): S24 przypomnienia (ustawić i odwołać), S21 płynność przewodnika (`dumpsys gfxinfo pl.iptv.owntv`); brak sieci (S25) nie przez ADB po Wi-Fi.
