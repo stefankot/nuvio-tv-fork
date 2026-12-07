@@ -125,17 +125,17 @@
   document.documentElement.classList.toggle('no-emoji-flags', !CP.emojiFlags);
   CP.flag = (c) => (CP.emojiFlags ? `<span>${c.flag}</span>` : `<em class="mono">${c.c}</em>`);
 
-  // ------------------------------------------------------------------ stage: a 1920×1080 board scaled into the window
+  // ------------------------------------------------------------------ stage: a fixed board (1920×1080, or 3840×2160 for the 4K layouts) scaled into the window
   CP.Stage = class {
-    constructor(el, { onChange } = {}) {
-      this.el = el; this.onChange = onChange;
+    constructor(el, { onChange, width = 1920, height = 1080 } = {}) {
+      this.el = el; this.onChange = onChange; this.width = width; this.height = height;
       this.fit = this.fit.bind(this);
       addEventListener('resize', this.fit);
       this.fit();
     }
     fit() {
-      const W = innerWidth, H = innerHeight, s = Math.min(W / 1920, H / 1080);
-      const w = 1920 * s, h = 1080 * s, left = (W - w) / 2, top = (H - h) / 2;
+      const W = innerWidth, H = innerHeight, s = Math.min(W / this.width, H / this.height);
+      const w = this.width * s, h = this.height * s, left = (W - w) / 2, top = (H - h) / 2;
       this.scale = s; this.rect = { left, top, width: w, height: h };
       this.el.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
       this.onChange && this.onChange(this.rect);
@@ -474,7 +474,7 @@
     toggle(from) { if (this.running) this.stop(); else { this.start(from); this.idle = 0; } }
     pick() {
       const cur = CP.byCode.get(this.current) || D.countries[0];
-      const g = window.GlassGlobe;
+      const g = window.EarthGlobe || window.GlassGlobe;
       const a = g.dirFromLatLng(cur.lat, cur.lng);
       const cands = this.pool.filter((c) => !this.visited.includes(c)).map((code) => {
         const c = CP.byCode.get(code), b = g.dirFromLatLng(c.lat, c.lng);

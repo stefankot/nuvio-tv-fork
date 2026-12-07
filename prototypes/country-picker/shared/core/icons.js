@@ -53,6 +53,14 @@
     list: '<path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2"/>',
     photo: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 15.5l-5-5-9 8.5"/>',
     sparkle: '<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/>',
+    moon: '<path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z"/>',
+    sunset: '<path d="M4 18.5h16M7.5 15a4.5 4.5 0 0 1 9 0M12 4v5M9.6 7.4L12 9.6l2.4-2.2M4.6 11.6l1.4 1M19.4 11.6l-1.4 1"/>',
+    sunrise: '<path d="M4 18.5h16M7.5 15a4.5 4.5 0 0 1 9 0M12 9.6V4.4M9.6 6.6L12 4.3l2.4 2.3M4.6 11.6l1.4 1M19.4 11.6l-1.4 1"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    tv: '<rect x="3" y="5" width="18" height="12.5" rx="2.5"/><path d="M8.5 20.5h7"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
   };
   window.CP_ICON = (name, sw) => svg(I[name] || I.other, sw);
   window.CP_ICON_NAMES = Object.keys(I);

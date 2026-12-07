@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wybór kraju · 6 · Pasmo (4K)</title>
+<link rel="stylesheet" href="shared/core/font-inter.css">
+<link rel="stylesheet" href="shared/core/ui4k.css">
+<style>
+  /* ---------------------------------------------------------------- 6 · Pasmo
+     The regions are tabs in a pill bar at the top, like the app's own navigation bar. Under it, the countries of
+     the region with their local time; the planet at dusk on the right. The country screen puts the planet on the
+     left, the categories in one column and the channels of the focused one beside it. */
+  :root { --accent: #ffcf86; }
+  #tabs { position: absolute; left: 120px; top: 96px; transition: transform 900ms var(--ease-inout), opacity 700ms ease; }
+  body.is-detail #tabs { transform: translateY(-260px); opacity: 0; pointer-events: none; }
+
+  .side { position: absolute; left: 120px; top: 360px; bottom: 236px; width: 1440px; border-radius: 96px; display: flex; flex-direction: column; padding-top: 84px;
+    transition: transform 1000ms var(--ease-inout), opacity 800ms ease; }
+  .side.away { transform: translateX(calc(-100% - 180px)); opacity: 0; pointer-events: none; }
+  .side-head { padding: 0 108px; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .side-head .swap { transition: opacity 260ms ease, transform 420ms var(--ease-out); }
+  .side-head .swap.out { opacity: 0; transform: translateY(-14px); }
+  .side-head h1 { margin: 12px 0 10px; }
+  .side-head .legend { display: flex; gap: 36px; padding-bottom: 14px; }
+  #list { flex: 1; margin-top: 26px; }
+  #list .list-track { padding: 60px 0 120px; }
+  .pill.country { gap: 36px; }
+  .pill.country .clock { min-width: 220px; justify-content: flex-start; font-size: 50px; }
+  .pill.country .clock svg { width: 52px; height: 52px; }
+  .pill.country .count { min-width: 120px; text-align: right; }
+  .pill.country .phase { font-size: 44px; font-weight: 600; color: var(--label-3); min-width: 300px; }
+  .pill.country.is-focused .phase { color: rgba(0, 0, 0, 0.45); }
+
+  #now { position: absolute; right: 128px; top: 300px; transition: opacity 600ms ease, transform 800ms var(--ease-out); }
+  #now.swap { opacity: 0; transform: translateY(16px); }
+  #hints { position: absolute; left: 160px; bottom: 88px; height: 100px; transition: opacity 600ms ease; }
+  #sky { position: absolute; right: 128px; top: 112px; text-align: right; transition: opacity 600ms ease; }
+  #sky .t-foot { margin-top: 0; }
+  body.is-detail #hints, body.is-detail #now, body.is-detail #sky { opacity: 0; pointer-events: none; }
+
+  /* ---------------------------------------------------------------- country screen */
+  .detail { position: absolute; inset: 0; pointer-events: none; }
+  .detail > * { opacity: 0; transition: opacity 700ms ease, transform 1100ms var(--ease-out); }
+  .detail.open > * { opacity: 1; transform: none; pointer-events: auto; }
+  .d-top { position: absolute; left: 140px; top: 110px; width: 1300px; transform: translateY(-60px); transition-delay: 200ms; }
+  .d-back { display: inline-flex; align-items: center; gap: 12px; height: 88px; padding: 0 40px 0 22px; border-radius: 44px; font-size: 46px; font-weight: 600; color: var(--label-2); }
+  .d-back svg { width: 48px; height: 48px; }
+  .d-top .eyebrow { margin-top: 44px; }
+  .d-title { display: flex; align-items: center; gap: 44px; margin: 22px 0 0; }
+  .d-title h1 { margin: 0; font-size: 128px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .d-bottom { position: absolute; left: 140px; bottom: 110px; width: 1300px; transform: translateY(60px); transition-delay: 300ms; }
+  .d-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 60px; margin-top: 52px; }
+  .d-facts .fact .v { font-size: 54px; }
+
+  .d-cats { position: absolute; left: 1560px; top: 120px; bottom: 120px; width: 960px; border-radius: 96px; display: flex; flex-direction: column; padding-top: 92px; transform: translateX(120px); transition-delay: 360ms; }
+  .d-cats .p-head { padding: 0 100px; }
+  #dCats { flex: 1; margin-top: 30px; }
+  #dCats .list-track { padding: 50px 0 140px; }
+  #dCats .row .chev { display: none; }
+  .d-ch { position: absolute; left: 2600px; top: 120px; bottom: 120px; width: 1120px; display: flex; flex-direction: column; transform: translateX(160px); transition-delay: 460ms; }
+  .d-ch .photo-card { height: 560px; flex: none; }
+  .d-ch .p-head { margin: 64px 12px 8px; }
+  #dChannels { margin-top: 40px; }
+  .d-ch .ch-row { height: 140px; }
+  .d-ch .ch-row .logo { width: 96px; height: 96px; }
+  .d-hint { position: absolute; right: 140px; bottom: 40px; height: 80px; transition-delay: 600ms; }
+  .d-hint.hints { font-size: 40px; }
+</style>
+</head>
+<body>
+<div id="globe"></div>
+
+<div class="stage" id="stage">
+  <div class="tabs glass rise" id="tabs"></div>
+
+  <aside class="side glass" id="side">
+    <header class="side-head rise d1">
+      <div class="swap" id="headSwap">
+        <div class="eyebrow" id="eyebrow">Region</div>
+        <h1 class="t-title3" id="title">Europa</h1>
+        <div class="t-foot t-2 num" id="sub"></div>
+      </div>
+    </header>
+    <div class="list-viewport rise d2" id="list"></div>
+  </aside>
+
+  <div id="sky" class="rise d3"><div class="t-foot t-2 num" id="skyTime"></div><div class="t-caption t-3">Na żywo: dzień i noc jak teraz</div></div>
+  <div id="now" class="rise d4"></div>
+  <div class="hints rise d4" id="hints"></div>
+
+  <section class="detail" id="detail">
+    <div class="d-top">
+      <button class="d-back glass" id="dBack"></button>
+      <div class="eyebrow" id="dEyebrow"></div>
+      <div class="d-title"><span class="flag-disc" id="dFlag"></span><h1 id="dName"></h1></div>
+    </div>
+    <div class="d-bottom">
+      <div id="dDay"></div>
+      <div class="facts d-facts" id="dFacts"></div>
+    </div>
+    <div class="d-cats glass">
+      <div class="p-head"><div class="t-headline">Kategorie</div><div class="t-foot t-2 num" id="dStats"></div></div>
+      <div class="list-viewport" id="dCats"></div>
+    </div>
+    <div class="d-ch">
+      <div class="photo-card" id="dPhoto"></div>
+      <div class="p-head" id="dChHead"></div>
+      <div class="ch-list" id="dChannels"></div>
+    </div>
+    <div class="hints d-hint" id="dHints"></div>
+  </section>
+</div>
+
+<div class="veil"><div class="spinner"></div></div>
+<nav class="proto-nav"><a href="index.html">Wszystkie</a><a href="5-orbita.html">5 Orbita</a><a class="on" href="6-pasmo.html">6 Pasmo</a><a href="7-atlas.html">7 Atlas</a><a href="8-kino.html">8 Kino</a></nav>
+
+<script src="shared/vendor/three.min.js"></script>
+<script src="shared/data/iptv-stats.js"></script>
+<script src="shared/data/photos-meta.js"></script>
+<script src="shared/data/country-text.js"></script>
+<script src="shared/data/country-tz.js"></script>
+<script src="shared/earth/day.js"></script>
+<script src="shared/earth/water.js"></script>
+<script src="shared/earth/lights.js"></script>
+<script src="shared/earth/clouds.js"></script>
+<script src="shared/earth/relief.js"></script>
+<script src="shared/earth/ids.js"></script>
+<script src="shared/earth/idIso.js"></script>
+<script src="shared/earth/borders.js"></script>
+<script src="shared/earth/milkyway.js"></script>
+<script src="shared/earth/stars.js"></script>
+<script src="shared/core/icons.js"></script>
+<script src="shared/core/earth-globe.js"></script>
+<script src="shared/core/app.js"></script>
+<script src="shared/core/picker4k.js"></script>
+<script>
+(function () {
+  const { fmt, esc } = CP;
+  const q = CP.q;
+  const $ = (id) => document.getElementById(id);
+  const FRAME = { browse: { x: 0.705, y: 0.575, size: 0.74 }, detail: { x: 0.19, y: 0.47, size: 0.46 } };
+  const { G, stage, stageEl } = CP.boot4k({ look: 'dusk', frame: FRAME.browse });
+  const LAT = -14;
+
+  const home = CP.home;
+  const state = { mode: 'browse', zone: 'list', region: CP.regionOf(home), code: home };
+  if (q.get('region')) state.region = CP.regionById(q.get('region'));
+  if (!state.region.set.has(state.code)) state.code = state.region.countries[0].c;
+  const side = $('side'), detail = $('detail');
+  $('dBack').innerHTML = `${CP.icon('chevronLeft')}<span>Kraje</span>`;
+  $('dBack').addEventListener('click', () => closeDetail());
+
+  // ---------------------------------------------------------------- region tabs
+  const tabsEl = $('tabs');
+  tabsEl.innerHTML = '<div class="thumb"></div>' + CP.REGIONS_ALL.map((r) => `<button class="tab" data-id="${r.id}">${esc(r.short)}</button>`).join('');
+  const tabs = Array.from(tabsEl.querySelectorAll('.tab')), thumb = tabsEl.querySelector('.thumb');
+  tabs.forEach((t) => t.addEventListener('click', () => { setRegion(CP.regionById(t.dataset.id)); setZone('list'); }));
+  function placeThumb(instant) {
+    const t = tabs.find((x) => x.dataset.id === state.region.id);
+    tabs.forEach((x) => x.classList.toggle('is-selected', x === t));
+    if (instant) thumb.style.transition = 'none';
+    thumb.style.left = t.offsetLeft + 'px'; thumb.style.width = t.offsetWidth + 'px';
+    if (instant) { void thumb.offsetWidth; thumb.style.transition = ''; }
+  }
+
+  // ---------------------------------------------------------------- the list: countries of the region, with their local time
+  const list = new CP.List($('list'), {
+    focusLine: 0.38,
+    render: (c) => {
+      const el = document.createElement('div');
+      el.className = 'pill country focusable sheen';
+      el.innerHTML = `<span class="flag">${CP.flag(c)}</span><span class="name">${esc(c.n)}</span>` +
+        (c.c === home ? `<span class="here">${CP.icon('pin')}</span>` : '') +
+        `<span class="phase"></span>${CP.clockHtml(c.c, G.now())}<span class="count num">${fmt.int(c.ch)}</span>`;
+      el.querySelector('.phase').textContent = CP.phase(c.c, G.now()).label;
+      return el;
+    },
+    onFocus: (c, i, o) => { if (o.pointer) setZone('list'); setCountry(c.c, { from: 'list' }); },
+    onSelect: () => openDetail(),
+  });
+  function header(r) {
+    const h = $('headSwap');
+    h.classList.add('out');
+    setTimeout(() => {
+      $('eyebrow').textContent = r.world ? 'Ranking' : 'Region';
+      $('title').textContent = r.name;
+      $('sub').textContent = CP.regionLine(r);
+      h.classList.remove('out');
+    }, 200);
+  }
+  function setRegion(r, focus) {
+    state.region = r;
+    placeThumb();
+    header(r);
+    G.setRegion(r.world ? null : r.codes);
+    G.setBarFilter(r.world ? null : (c) => r.set.has(c.c));
+    const code = focus && r.set.has(focus) ? focus : r.set.has(home) ? home : r.countries[0].c;
+    list.setSections(CP.regionSections(r), code, { animate: true });
+    setCountry(code);
+  }
+
+  // ---------------------------------------------------------------- the focused country
+  const callout = new CP.Callout4k(stageEl, stage, G, { stem: 150 });
+  const settle = CP.settle(380, (code) => { showNow(code); CP.photos.preload([code]); });
+  function setCountry(code, { from } = {}) {
+    if (!CP.byCode.has(code)) return;
+    state.code = code;
+    G.focus(code, { latOffset: LAT });
+    G.select(code);
+    callout.show(code);
+    if (from !== 'list') list.focusCode(code, { silent: true });
+    settle(code);
+  }
+  function showNow(code) {
+    const el = $('now');
+    el.classList.add('swap');
+    setTimeout(() => { el.innerHTML = code ? CP.daylightChip(code, G.now()) : ''; el.classList.remove('swap'); }, 240);
+  }
+  function tickClocks() {
+    const ms = G.now(), tz = (window.CP_TZ || {})[home];
+    $('skyTime').textContent = `${CP.cap(CP.dateLine(ms, tz))} · ${CP.localTime(home, ms)}`;
+    list.items.forEach((it) => {
+      const k = it.el.querySelector('.clock'); if (k) k.outerHTML = CP.clockHtml(it.c.c, ms);
+      const p = it.el.querySelector('.phase'); if (p) p.textContent = CP.phase(it.c.c, ms).label;
+    });
+    callout.refresh();
+    if (state.mode === 'browse') $('now').innerHTML = CP.daylightChip(state.code, ms);
+    else $('dDay').innerHTML = CP.daylightBlock(state.code, ms);
+  }
+
+  // ---------------------------------------------------------------- zones & hints
+  const HINTS = {
+    tabs: [['dpad', 'Regiony'], ['ok', 'Kraje']],
+    list: [['dpad', 'Kraje'], ['ok', 'Kanały kraju']],
+    globe: [['dpad', 'Lot nad globem'], ['ok', 'Kanały kraju'], ['back', 'Lista']],
+    cats: [['dpad', 'Kategorie'], ['ok', 'Kanały'], ['back', 'Kraje']],
+    channels: [['dpad', 'Kanały'], ['ok', 'Oglądaj'], ['back', 'Kategorie']],
+  };
+  function updateHints() {
+    if (state.mode === 'detail') $('dHints').innerHTML = CP.hints(HINTS[view.zone]);
+    else $('hints').innerHTML = CP.hints(HINTS[state.zone]);
+  }
+  function setZone(z) {
+    state.zone = z;
+    list.setActive(z === 'list');
+    tabsEl.classList.toggle('is-focused-zone', z === 'tabs');
+    callout.el.classList.toggle('is-focused', z === 'globe');
+    updateHints();
+  }
+
+  // ---------------------------------------------------------------- the country screen
+  const view = new CP.CountryView({
+    cats: $('dCats'), channels: $('dChannels'), head: $('dChHead'), maxChannels: 5,
+    onZone: () => updateHints(),
+    onWatch: (ch, cat) => CP.watchToast(CP.byCode.get(state.code), ch, cat),
+  });
+  function openDetail() {
+    if (state.mode === 'detail') return;
+    const c = CP.byCode.get(state.code);
+    state.mode = 'detail';
+    document.body.classList.add('is-detail');
+    $('dEyebrow').textContent = `${c.reg} · ${fmt.channels(c.ch)}`;
+    $('dFlag').innerHTML = CP.flag(c);
+    $('dName').textContent = c.n;
+    $('dDay').innerHTML = CP.daylightBlock(c.c, G.now());
+    $('dFacts').innerHTML = CP.facts(c).slice(0, 3).map((f) => `<div class="fact"><div class="k">${CP.icon(f.ic)}${esc(f.k)}</div><div class="v">${esc(f.v)}</div></div>`).join('');
+    $('dStats').textContent = `${fmt.channels(c.ch)} · ${fmt.int(c.hd)} HD`;
+    CP.photoCard($('dPhoto'), c.c);
+    view.set(c);
+    side.classList.add('away');
+    callout.hide();
+    G.setFrame(FRAME.detail, { duration: 1400 });
+    G.setBarFilter((k) => k.c === c.c);
+    G.focus(c.c, { latOffset: -8 });
+    detail.classList.add('open');
+    updateHints();
+  }
+  function closeDetail() {
+    if (state.mode !== 'detail') return;
+    state.mode = 'browse';
+    document.body.classList.remove('is-detail');
+    detail.classList.remove('open');
+    side.classList.remove('away');
+    G.setFrame(FRAME.browse, { duration: 1300 });
+    G.setBarFilter(state.region.world ? null : (c) => state.region.set.has(c.c));
+    setCountry(state.code, { from: 'back' });
+    setZone(state.zone === 'globe' ? 'globe' : 'list');
+  }
+
+  // ---------------------------------------------------------------- input
+  const regionIndex = () => CP.REGIONS_ALL.indexOf(state.region);
+  CP.keys((k) => {
+    if (state.mode === 'detail') {
+      if (!view.key(k) && (k === 'back' || k === 'left')) closeDetail();
+      return;
+    }
+    const z = state.zone;
+    if (z === 'tabs') {
+      const i = regionIndex();
+      if (k === 'left' && i > 0) setRegion(CP.REGIONS_ALL[i - 1]);
+      else if (k === 'right' && i < CP.REGIONS_ALL.length - 1) setRegion(CP.REGIONS_ALL[i + 1]);
+      else if (k === 'down' || k === 'ok' || k === 'back') setZone('list');
+    } else if (z === 'list') {
+      if (k === 'up') { if (!list.move(-1)) setZone('tabs'); }
+      else if (k === 'down') list.move(1);
+      else if (k === 'right') setZone('globe');
+      else if (k === 'ok') openDetail();
+      else if (k === 'back') setZone('tabs');
+    } else if (z === 'globe') {
+      if (k === 'ok') return openDetail();
+      if (k === 'back') return setZone('list');
+      const r = state.region;
+      const n = G.neighbor(state.code, k, { filter: r.world ? null : (c) => r.set.has(c.c) });
+      if (n) setCountry(n, { from: 'globe' });
+      else if (k === 'left') setZone('list');
+      else if (k === 'up') setZone('tabs');
+    }
+  });
+  G.on('pick', (code) => {
+    if (state.mode !== 'browse') return;
+    if (code === state.code) return openDetail();
+    if (!state.region.set.has(code)) setRegion(CP.regionOf(code), code);
+    setCountry(code, { from: 'globe' });
+    setZone('globe');
+  });
+
+  // ---------------------------------------------------------------- go
+  setRegion(state.region, state.code);
+  placeThumb(true);
+  G.intro(state.code, { duration: 3000 });
+  setZone('list');
+  tickClocks();
+  CP.everyMinute(tickClocks);
+  CP.ready(G, () => placeThumb(true));
+  if (q.get('view') === 'detail') setTimeout(() => { openDetail(); if (q.has('sheet')) view.setZone('channels'); }, 60);
+  if (q.get('zone')) setZone(q.get('zone'));
+  window.APP = { state, list, view, openDetail, closeDetail, setRegion, setCountry, setZone };
+})();
+</script>
+</body>
+</html>
