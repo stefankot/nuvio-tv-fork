@@ -1,6 +1,6 @@
 # Aplikacja IPTV „Niunia” (`pl.iptv.owntv`) — struktura, funkcje, wyróżniki i braki względem forka (07.12.2026)
 
-0 poprawek w aplikacji (sam opis). Źródła: kod, 20 ścieżek sprawdzonych na JMGO 07.12 i kod forka NuvioFork.
+0 poprawek w aplikacji (sam opis). Źródła: kod, 22 ścieżki sprawdzone na JMGO 07.12 (S01–S21, S24) i kod forka NuvioFork.
 
 **Po co ten plik:** to materiał wejściowy dla modelu, który ma od nowa zaprojektować optymalną strukturę aplikacji. Opisuje stan obecny i nie proponuje rozwiązań. Propozycje są tylko w starszej makiecie (pkt 9) i nie są wiążące.
 
@@ -638,7 +638,7 @@ Wg `NuvioFork/plan/DECYZJE.md`:
 
 ## 9. Materiały
 
-- **Audyt:** `WYNIKI.md` (17 rekomendacji, słownik „jedna nazwa”, tabela przycisków pilota, luki DS), `PARTIA1A.md`, `PARTIA1B.md`, `PARTIA2.md`, `PARTIA3-spojnosc.md`, `PARTIA3-urzadzenie.md` (wydajnoÅÄ S21, przypomnienia S24), zrzuty 960 px w `shots/`.
+- **Audyt:** `WYNIKI.md` (17 rekomendacji, słownik „jedna nazwa”, tabela przycisków pilota, luki DS), `PARTIA1A.md`, `PARTIA1B.md`, `PARTIA2.md`, `PARTIA3-spojnosc.md`, `PARTIA3-urzadzenie.md` (wydajność S21, przypomnienia S24), zrzuty 960 px w `shots/`.
 - **Design system:** `NIUNIA-DS.md`; źródło DS w `nuvio-tv-interface` (gałąź `interface-rebuild`).
 - **Makiety** (canvas): https://claude.ai/artifact/7jmauaCFuQ5yLMHoCqK8cE.
   - Strona „Stara makieta IPTV (kopia)”: 17 ekranów z czasów forka, np. LiveTV, LiveTVRow, LiveTVFav, LiveTVDiscover, LiveTVOptions, PlayerLiveGroup, LiveTVGuide, LiveTVRegion, LiveTVSearch, PlayerLive, PlayerLiveDelay, PlayerLiveArchive, PlayerLiveError.
