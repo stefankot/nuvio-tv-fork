@@ -10,7 +10,8 @@ This script optionally downloads the originals (politely: one at a time, honouri
 The photos are wrapped in JavaScript so that WebGL can use them even when a layout is opened straight from disk
 (an <img> loaded from a file:// URL would taint the canvas).
 
-  python3 tools/build-photos.py --raw /tmp/photos_raw --download
+  python3 tools/build-photos.py --raw /tmp/photos_raw --download   # fetch countries that have no photos/XX.js yet
+  python3 tools/build-photos.py --raw /tmp/photos_raw --download --refresh   # fetch every photo again (new crop)
   python3 tools/build-photos.py --raw /tmp/photos_raw            # process what is already downloaded
   python3 tools/build-photos.py --raw /tmp/photos_raw --format webp   # WebP for viewers without AVIF (~35% larger)
 """
@@ -73,7 +74,8 @@ def crop_16x9(im, fx=0.5, fy=0.5, W=1280, H=720):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--raw', required=True, help='directory with downloaded originals named XX.jpg')
-    ap.add_argument('--download', action='store_true')
+    ap.add_argument('--download', action='store_true', help='fetch the photos that photos/ does not have yet')
+    ap.add_argument('--refresh', action='store_true', help='with --download: fetch every photo again, e.g. after changing a crop')
     ap.add_argument('--format', choices=['avif', 'webp'], default='avif')
     ap.add_argument('--quality', type=int, default=None, help='default: AVIF 50 (~95 KB a photo, foliage and stone keep their detail), WebP 64 (~125 KB)')
     args = ap.parse_args()
@@ -84,10 +86,11 @@ def main():
     rank = {c['c']: i for i, c in enumerate(data['countries'])}
     order = sorted((k for k, v in picks.items() if not v.get('skip')), key=lambda k: rank.get(k, 999))
     os.makedirs(args.raw, exist_ok=True)
-    if args.download:
-        download(picks, args.raw, order)
-
     out_dir = os.path.join(ROOT, 'photos')
+    if args.download:
+        built = set() if args.refresh else {c for c in order if os.path.exists(os.path.join(out_dir, c + '.js'))}
+        download(picks, args.raw, [c for c in order if c not in built])
+
     os.makedirs(out_dir, exist_ok=True)
     meta = {}
     total = 0

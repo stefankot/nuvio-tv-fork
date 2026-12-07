@@ -76,6 +76,8 @@ tools/                       skrypty, które budują dane
 | `photos/*.js`, `shared/data/photos-meta.js` | `python3 tools/build-photos.py --raw <katalog> --download` | Wikimedia Commons, wybór w `tools/photos.json` |
 | `shared/data/country-text.js` | `python3 tools/build-text.py` | Wikipedia (pl) |
 
+Część krajów nie ma jeszcze zdjęcia, bo Wikimedia ograniczała tempo pobierania. Takie kraje wyświetlają się bez zdjęcia. `--download` pobiera tylko brakujące zdjęcia, a z `--refresh` wszystkie od nowa (to jest potrzebne, gdy zmienisz kadr w `photos.json`).
+
 Kanał liczy się jako „grywalny”, gdy w iptv-org ma co najmniej jeden strumień i nie jest zamknięty, zablokowany ani NSFW. Dane są ze stanu z 7 grudnia 2026 r.: 181 krajów i 10 528 kanałów.
 
 ## Licencje i autorzy
